@@ -104,7 +104,7 @@ window.__scrapeEngagers = async (limit = 5) => {
       if (!x || !x.slug) return;
       const q = people[x.slug] = people[x.slug] || { name: x.name, id: x.slug, headline: x.headline, sources: [], posts: [] };
       if (!q.sources.includes(src)) q.sources.push(src);
-      if (!q.posts.includes(p.date)) q.posts.push(p.date);
+      if (!q.posts.includes(p.id)) q.posts.push(p.id);   // by post id: two posts on one date are two posts
     });
   });
   window.__engagerPeople = Object.values(people);

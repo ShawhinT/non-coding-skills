@@ -57,7 +57,7 @@ Two ways I'd recommend using this repo:
 | **text-helper** | Read and draft iMessages, WhatsApp messages, and texts in a consistent voice | Claude Chat or Cowork | iMessage connector or Chrome tool |
 | **extract-chatgpt-transcript** | Extract a shared ChatGPT conversation into a clean Markdown transcript | Claude Code or Cowork | Chrome tool |
 | **linkedin-post-analytics** | Pull and analyze LinkedIn post performance from the creator analytics dashboard | Claude Code or Cowork | Chrome tool |
-| **linkedin-audience** | Weekly sweep of LinkedIn engagers, followers, and new connections, qualified against an ICP into DM/Connect tiers | Claude Code or Cowork | Chrome tool, Notion MCP |
+| **linkedin-audience** | Weekly sweep of LinkedIn engagers, followers, viewers, and new connections, scored for ICP fit and warmth and published as a Connect/DM/Nurture board; drafts DMs from templates | Claude Code or Cowork | Chrome tool, Notion MCP |
 | **upwork** | Source and qualify leads from Upwork job postings, then draft a proposal for the ones worth applying to | Claude Code or Cowork | Chrome tool, Notion MCP |
 | **medium-helper** | Move a finished blog draft from Notion into a Medium draft, with cover graphics, data lookups, tags, and SEO title | Claude Code or Cowork | Chrome tool, Notion MCP, Python |
 | **cost-optimizer** | Estimate a conversation's token usage, dollar cost, and break-even hourly wage | Claude Code or Cowork | Python |

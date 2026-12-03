@@ -1,97 +1,96 @@
 ---
 name: "linkedin-audience"
-description: Weekly ICP sweep of Shaw's LinkedIn audience. Pull everyone who reacted, commented, voted, followed, viewed his profile, newly connected in a window, or sent a pending invite, qualify them against the ABA ICP page in Notion using LinkedIn's own data (current role, company headcount, HQ country, connection degree — no Apollo), and return two tables in chat — Tier 1 people at companies that match the ICP and Tier 2 people at adjacent companies, each row marked DM or Connect — plus which of the week's new connections are worth a DM. Use whenever Shaw asks who in his audience fits the ICP, "run the sweep", "any prospects this week", "who showed up that I should connect with", "who's worth following up with from LinkedIn", "any interesting new connections", "look at my connection requests", or when the LinkedIn sales motion page needs its weekly list. Do NOT use for post performance metrics or reach analysis (linkedin-post-analytics), and do not produce audience lists, cross-channel breakdowns, or dashboards.
+description: Weekly ICP sweep of Shaw's LinkedIn audience. Pull everyone who reacted, commented, voted, followed, viewed his profile, newly connected, or sent a pending invite; enrich them from LinkedIn's own data (role, company headcount, HQ, location, degree — no Apollo); score fit and warmth in code; check DM state; and publish the sweep board (Connect / DM / Nurture tabs, faces, scores, who needs action). Also connects with people and drafts DMs from Shaw's templates. Use whenever Shaw asks who in his audience fits the ICP, "run the sweep", "any prospects this week", "who showed up that I should connect with", "who should I DM", "any interesting new connections", "look at my connection requests", "update the board", or asks to connect with or draft DMs to LinkedIn contacts. Do NOT use for post performance metrics or reach analysis (linkedin-post-analytics).
 ---
 
-# LinkedIn audience — the weekly ICP sweep
+# LinkedIn audience — the weekly sweep
 
-One job: turn a week of LinkedIn activity into a short list of people worth contacting. Everything in the pipeline exists to feed that list; anything that doesn't feed it is not part of the deliverable.
+One job: turn a week of LinkedIn activity into the people Shaw should act on (connect, DM, reply, keep in touch) and show them on one board he reviews by face. Everything in the pipeline feeds that board.
 
-**Requires Chrome tools** (Claude in Chrome): `navigate`, `javascript_tool`, and `computer` for the one page that still needs real scrolling.
+**Browser:** either Claude in Chrome or the Claude desktop app's built-in browser, whichever has LinkedIn logged in. The scripts are plain `javascript_tool` calls and run the same in both. Only stop when neither browser is reachable or LinkedIn shows a login wall.
 
 ## Run it through subagents
 
-The sweep is two kinds of work: hundreds of mechanical calls (signal pulls, enrichment, inbox and Notion lookups) and a few minutes of judgment at the end (who is worth Shaw's time). Done in one context, the mechanical work fills it with tool output, and the judgment — the only part Shaw sees — gets made with what's left. So delegate the mechanical phases to subagents and keep the main thread for scoring and writing.
+The sweep is hundreds of mechanical calls (signal pulls, enrichment, inbox and Notion lookups) and a little judgment at the end. Done in one context, the mechanical work crowds out the judgment. Delegate the mechanical phases to subagents with self-contained briefs (which script, which tab, which localStorage keys) that return counts and completeness checks, never row dumps. The data stays in the browser's `__aba_*` keys. Phases on different pages can run in parallel; phases on the same tab run in order. Give each parallel subagent its own tab and namespaced `window` variables.
 
-Each subagent gets a self-contained brief (which script, which tab, which localStorage keys to write) and returns a short summary — counts, completeness checks, anything that failed — never row dumps. The data stays in the browser's `__aba_*` keys, where the next phase reads it. Phases that touch different pages can run in parallel (the Notion context pull alongside the LinkedIn pulls); phases that drive the same tab run one after another. The main thread then reads only the filtered survivors and the in-motion context, and scores them.
+## The deliverable: the sweep board
 
-## The deliverable
+A published artifact, republished each run to the same URL so Shaw keeps one bookmark: **[artifact-url]** (read it before republishing from a new conversation). The page is `assets/board/index.html` (ABA design system); each run supplies `people.json` and `photos/`, built by `scripts/build-board.js` (its header documents the record shape). Then publish the built `index.html` with `root` at the build folder and `files` = people.json + photos. LinkedIn's image CDN can't load inside an artifact, which is why photos ship as files.
 
-Two tables and one short list, in chat, nothing else:
+The layout Shaw settled on, and why:
 
-**Tier 1 — ICP companies.** The company meets every company criterion on the ICP page.
-**Tier 2 — adjacent companies.** The company misses one criterion: just outside the size band, or a neighbouring type or vertical.
+- **Tabs: Connect, DM, Nurture.** Connect = people worth a request; DM = new connections and open threads; Nurture = existing connections who keep engaging.
+- **Inside each tab: "Needs your attention" and "No action needed".** Attention means Shaw owes an action (rules below). Classification is not a section; it's a badge.
+- **Card:** photo, name linking to the profile, role, company, location; a fit score at the right whose hover shows the four multipliers; a mono breakdown line; red "Review:" chips for flags. Badge row 1: last action or contact (yellow) then classification (Customer green, Peer blue, Talent purple). Row 2: Warmth, then each engagement signal as its own chip. For replies owed, their latest message in a tinted box with a thread link. Cards sort by fit, then warmth.
+- **Nothing to fill in.** Shaw gives feedback by dictating, not through the page; templates and process notes live in this skill, not on the board.
 
-The tiers describe the company, not the person. Who at the company counts is the page's call (see below); when it admits any role, role only orders the rows.
+The push or chat summary is a one-liner pointing at the board: counts needing attention per tab and the top fits.
 
-| Person | Role | Company | Size | Engaged | Next | Profile |
-|---|---|---|---|---|---|---|
+## Classification: three tracks
 
-- *Role* is the current position title, not the headline.
-- *Company* is the name plus a three-word description and the HQ city, e.g. "[Company] — litigation law firm ([City])". The description comes from the company's own tagline or About text, condensed.
-- *Size* is LinkedIn's employee count for the company.
-- *Engaged* is single words from {reacted, commented, voted, followed, viewed, connected, invited}, comma-separated if several. When someone engaged on more than one post, add the post count (`reacted ×6`), and list repeat engagers first within a tier — someone who keeps showing up across posts is a warmer lead than one reaction. Among equals, senior seats (founder, executive, whoever owns AI) go above individual contributors.
-- *Next* is the move the degree allows: **DM** for 1st-degree, **Connect** for 2nd/3rd, **Accept + DM** for a pending invite. Group each tier's rows by it, Accept + DM and DMs first — the groups are different work (a message now vs. a request that has to be accepted first), and Shaw works them as separate batches.
-- *Profile* is a link. Followers arrive as opaque `ACoAA…` member URNs rather than vanity slugs; they open fine.
+Every person gets one badge, Customer, Peer or Talent, independent of fit:
 
-If a tier is empty, say so in one line. Empty is a finding about the week, not a failure of the sweep.
+- **Customer** — at a company that could buy (ICP or adjacent).
+- **Peer** — founders, partners and referral routes (dev shops, AWS/MSP partners, investors), community hosts, Anthropic folks, people local to Shaw.
+- **Talent** — builders who could contract for Shaw later (AI/data engineers, designers), wherever they work.
 
-**New connections worth a DM** — every person who connected this week is a live relationship in a way a reactor isn't (they just said yes to Shaw), so this section answers, for all of them, whether a DM is worth sending. One line each for those who are: what they do and why they're worth it — a non-buyer at a company outside the tiers, an investor or firm serving PE/VC portfolios (a route to portfolio intros), a likely referral or channel partner, someone at Anthropic. Then one line accounting for the rest by reason (already in a DM thread or in Notion, no current position, company far off the ICP), so Shaw can see the list was walked rather than skimmed. Anyone already in a tier table isn't repeated here.
+A peer can have low customer fit and still be worth his time; the score answers "how far is this from a contract", the badge answers "why talk to them".
+
+## Scoring (`scripts/score.js`)
+
+Code, so it's consistent and tunable; the weights and their evidence live in the file's comments.
+
+- **Fit (0–100) = seat × company size × company type × geography.** It represents distance from a contract, so the company matters more than the title: an IC at the right company can introduce Shaw to the decision maker; a solo founder can't become a contract. Seat is proximity to the final decision maker (mid-sized companies often have VPs/Heads reporting straight to the CEO), discounted at large companies where a VP is further from the top.
+- The weights were calibrated against real clients and pipeline (Nov 2026 audit of CRM Clients, Active Leads and the Engagements DB). When Shaw questions a score, re-run that audit before changing weights by feel: score the CRM's clients and leads and check that the people who paid rank high.
+- **Warmth (0–100)**, Shaw's ranking: followed ≈ met in person > viewed profile ≈ commented > reacted (per post, capped). Invites, them writing last, and connecting this week add a little.
+- **Flags, not exclusions:** possible seller (agencies, consultants, dev shops, recruiters; a judgment call Shaw makes), thin data (no role, no headcount, stealth, unknown location), referral hub (investors), path to buyer (linked to a client's investor or portfolio, or referred by a client). Flagged people are still scored and shown.
+- LinkedIn's industry label is often wrong; a software-sounding tagline overrides it. The ICP page in Notion still defines the target; when it moves, change the weights in one place.
 
 ## Read the ICP before scoring — the whole page
 
-The ICP lives on the ABA ICP page in Notion (find it by title; it moves between quarters). Fetch the page in full with `notion-fetch` before scoring anyone. A search highlight is not the page: it truncates, and one sweep qualified against a snippet that had dropped "US-based" from the first line and produced four wrong rows. The page owns who qualifies, and this skill carries no criteria of its own: the size bounds and how soft their edges are, which verticals count and which are adjacent, and whether role gates at all are read from the page each run. The strategy behind the sweep changes by quarter — one aimed at closing buyers gates on the avatar seats the page defines, one aimed at building relationships admits anyone at the right company — and a criterion copied into this file would keep enforcing last quarter's strategy after the page has moved on. If the page is silent on something the sweep needs (a size tolerance, whether role matters), ask rather than assume the stricter reading.
+The ICP lives on the ABA ICP page in Notion (find it by title; it moves between quarters). Fetch the page in full with `notion-fetch`: a search highlight truncates and once dropped "US-based". If the page's target (size band, verticals, seats, geography) differs from what `score.js` encodes, update the weights there rather than overriding per person, and say so.
 
 ## Pipeline
 
-Order matters: cheap filters run before expensive ones, and the expensive step is the per-person enrichment.
+Cheap filters before expensive ones; per-person enrichment is the expensive step.
 
-Start each sweep by clearing the per-run `__aba_*` keys in localStorage — engagers, engagerPeople, voters, followers, connected, invites, enriched, dms. The scripts persist there so a run can resume after a tab drop, and they read it back on load, so a previous sweep's voters and enrichment records are still present and merge silently into this one's candidates. Keep `__aba_orgs`: it is a cache of company records, and reusing it across sweeps saves a call per employer.
+Start each sweep by clearing the per-run `__aba_*` keys in localStorage (engagers, engagerPeople, voters, followers, connected, invites, enriched, dms). Keep `__aba_orgs`, a cache of company records.
 
-### 1. Pull the seven raw signals
+### 1. Pull the signals
 
-- **Reacted / commented** — `scripts/scrape-engagers.js`, run in batches of a few posts until `remaining` is 0 (a full window overruns the ~45-second tool limit, the same constraint as enrichment), over **every post in the analytics window** (the trailing 28 days the post-analytics report covers), not just the posts published this week. Reactions carry no timestamp, so the only way to see everyone who engaged is to walk each post's full list; restricting to this week's posts misses everyone who reacted this week to an older post, which is usually where the biggest posts' audiences are. The post list, with each post's `ugc` urn, comes from `linkedin-post-analytics/scripts/scrape-feed-api.js`; that skill owns the Voyager auth and the feed pull, so borrow rather than reimplement. Pass `ugc` through: a post whose counts are keyed by its ugcPost urn also serves its reactions and comments only under that urn. Per-post counts should match the numbers LinkedIn shows on each post. Strip Shaw's own replies.
-- **Voted** — a poll's voters are not in its reactions or comments; LinkedIn shows them only to the author, in the poll's "N votes" dialog. `scripts/scrape-poll-voters.js` pages the endpoint behind that dialog, option by option, rather than scrolling it: the dialog stops loading the moment a page comes back short, and LinkedIn withholds the odd voter, so a 30-voter tab can freeze at 9 however far it is scrolled. A tab may come back one or two under its count for the same reason; a whole page missing means the pull is incomplete.
-- **Followed** — `scripts/walk-followers.js` on the followers page. It pages the list newest-first and dates each person through the memberRelationship endpoint, stopping at the first connection older than the window. This replaces the old notification-feed join: nearly every follower who matters is a connection (connecting auto-follows), and the same call returns the degree the table needs.
-- **Connected** — `scripts/recent-connections.js`. New 1st-degree connections with exact connection dates, from the endpoint behind the connections page (the page itself lazy-loads and won't page by script). Walk-followers only sees a connection if they still follow and stops at the first older connection it meets, so it isn't a complete record of who connected this week; this is.
-- **Invited** — `scripts/pending-invites.js`. People who sent Shaw a connection request he hasn't answered. They reached out first, so they're the warmest strangers in the pool, but the queue is large and mostly far from the ICP — check each sender's own location against the sweep's geography before enriching anyone, since that one cheap lookup clears most of the backlog. Profile lookups are rate-limited; the script's header has the pacing.
-- **Viewed** — `scripts/scrape-viewers.js` on the Premium profile-views page. The list virtualizes and ignores scripted scrolling, so drive real scrolls from the tool layer and harvest between them; stop when the oldest harvested row is past the window, not when the count stops moving. Private viewers surface as "Someone at X" and cannot be named — count them, don't chase them.
+Reacted, commented, voted, followed, connected, invited, viewed — one script each. `references/signals.md` has how each is pulled and what to check. Followers, connections and viewers use the trailing 7 days; engagers and voters the 28-day analytics window; invites the whole pending backlog. Pull the post list with `linkedin-post-analytics/scripts/scrape-feed-api.js`.
 
-Followers, connections and viewers stay on the sweep's own window (the trailing 7 days); engagers and voters cover the analytics window; invites cover the whole pending backlog, since a request stays live until Shaw answers it. Union the seven into one candidate list, carrying every source a person appeared in. Profile id alone will not dedupe it: LinkedIn hands back two id forms for the same person — followers and connections arrive as opaque `ACoAA…` member URNs (so those two dedupe directly), engagers and viewers as vanity slugs — so anyone who both followed and viewed enters twice under different keys. The ids can't be reconciled before enrichment, so carry the duplicates through and merge on name plus current company once step 2 has resolved both, unioning their sources onto one row. Skip it and the same person appears twice in a Tier table, which overstates the week's yield and spends a contact twice.
+Union into one candidate list carrying every source. Followers and connections arrive as `ACoAA…` URNs, engagers and viewers as vanity slugs, so the same person can enter twice; merge on name plus current company after enrichment.
 
-### 2. Enrich from LinkedIn, in that order
+### 2. Enrich from LinkedIn
 
-`scripts/enrich-candidates.js`, run in batches of ~20 until `remaining` is 0 — javascript_tool times out around 45 seconds, and each person costs up to three calls. Per person: current position from `positionGroups`, company record (headcount, HQ, industries, tagline) from the organization endpoint, degree from `memberRelationship`. A headline pre-filter drops people with no employer to qualify — students, job-seekers, self-described freelancers — before any call is spent on them; anyone ambiguous goes through.
+`scripts/enrich-candidates.js` in time-boxed batches until `remaining` is 0. Current position from `positionGroups` (open-ended positions only; whoever has none has no employer), company record (headcount, HQ, industries, tagline), degree from `memberRelationship`. A headline pre-filter drops students, job-seekers and freelancers before any call. For anyone who reaches the board, also fetch location and photo from `identity/dash/profiles?…WebTopCardCore-19` (pick the Profile entity whose `publicIdentifier` isn't Shaw's own; `profilePicture` → rootUrl + the 200px artifact). Profile lookups rate-limit: one at a time, ~1 s apart, stop on 429 and resume later.
 
-Positions, not headlines. A headline advertises a function and often names no employer; the current position names the company, and the company record gives the size. One sweep's standout follower by headline ("[Big Co] Partner | [Big Co] AI Transformation Lead") was, by position, founder of a two-person company. Current means open-ended: someone whose positions have all ended has no employer to qualify, however recent or impressive the last one was.
+### 3. Score and classify
 
-### 3. Filter, then score
+Run `score.js` on everyone enriched and assign the track. Geography (Africa and India score 0) and the score do the filtering; nobody is hand-dropped for fit.
 
-`window.__inBand(min, max)` applies the criteria that need no judgment — US HQ, headcount inside the bounds — and hands back the survivors with everything the table needs. Pass the widest bounds the page allows, tolerance included, so a company just outside the core band survives to be scored as adjacent instead of vanishing here.
+### 4. Who goes on the board, and whether they need Shaw
 
-Score the survivors by reading, against the ICP page fetched before scoring: does the company match the type, vertical and core size band? All of them → Tier 1. One miss → Tier 2. More than one → out. A consultancy, agency or training shop that sells AI help is out on company type, however its people are titled, and so is anyone whose invite note is a pitch — a seller, not a lead; someone leading AI inside a qualifying company is in. Apply a role gate only if the page sets one.
+- **Connect tab:** unconnected people worth a request — decent fit, or a clear peer/talent reason. Pending invites to Shaw count (Accept). Attention = Shaw hasn't requested or accepted yet; once a request is out, it's "No action needed" until they accept.
+- **DM tab:** every connection from the **last two weeks** (so last week's stragglers don't vanish) plus anyone with an open thread. Check DM state per person:
+  - no thread → opener (or a personal note if Shaw met them) → attention;
+  - they wrote last and Shaw neither replied nor reacted → reply → attention. A reaction from Shaw on their last message (`reactionSummaries[].viewerReacted`) counts as a reply; so does a message that closes the loop ("Much appreciated", "Looking forward!") — show it, but no action needed;
+  - Shaw wrote last → no action needed.
+  Confirm "no thread" by opening the thread-new URL (see `references/send-dm.md`); the inbox list misses the Other folder.
+- **Nurture tab:** 1st-degree connections from before the window who engaged repeatedly; attention by default.
+- **Already in motion** (Notion: Friends, Clients, Active Leads, Companies, any Outreach Tracker; search each name and company and count title matches only) is shown with that context rather than presented as a cold find. Shaw works fast, so re-check DM state right before publishing.
 
-The page states criteria; Shaw's Active Leads and Clients show what fit actually looks like. Read them before scoring, because the two drift apart — real deals have come through investor and referral chains, from companies headquartered abroad with a US presence, and above the page's size band. When a candidate resembles the pipeline but fails the page's letter, surface it with the reason rather than dropping it, and when they disagree in a way that keeps recurring, say so — the page is what should change. IT services shops, MSPs and dev shops are usually partners rather than buyers: route their people to the new-connections section as referral or channel contacts instead of out.
+### 5. Build and publish
 
-### 4. Drop anyone already in motion — last, by person and by company
+Write the records file, run `node scripts/build-board.js records.json <dir>`, publish to the board URL, and give Shaw the one-line summary. When he dictates feedback ("skip [Name]", "I met [Name] Wednesday"), update the records and republish rather than writing tables in chat.
 
-Remove anyone Shaw is already working with, and anyone at a company he already has a relationship with. A colleague of a client, a lead, or a Friend isn't a cold find: the relationship runs through the person Shaw already knows, and opening a second thread around them crosses it. The sources:
+## Acting on the board
 
-- Notion: Clients, Active Leads, Friends, the Companies database they link to, and every campaign's Outreach Tracker — finished campaigns too, since everyone in them has already been contacted.
-- LinkedIn DMs: `scripts/dm-inbox.js` lists every 1:1 conversation back to a cutoff. A DM Shaw sent this morning is in no Notion page.
-
-This runs after scoring, on the short list, because the company match needs the company enrichment resolves, and because Shaw works fast — people get DM'd the same day they show up. Match people on name, loosely (trackers store Sales Navigator lead ids, which never equal profile ids, and names carry credentials and emoji, e.g. "[Person], M.Ed."), and match companies on name.
-
-### 5. Write the tables
-
-Straight from the survivors. A `connected` row is someone Shaw connected with this week, not someone who discovered him through a post — it changes how he'd open the DM, so the Engaged column should show it. The new-connections section covers every `connected` row not already in a tier table, plus the partner-type rows routed there in step 3.
-
-## What not to do
-
-Don't build an artifact or dashboard — the tables are read once and acted on. Don't shuttle the full candidate list out of the browser; javascript_tool truncates output around 1,000 characters, so keep the data on `window` and localStorage and only export the qualified rows. Don't spend enrichment calls before the headline pre-filter, and don't score before fetching the page. Use namespaced `__aba_*` localStorage keys — LinkedIn keeps its own state there, and a bare key once collided with it.
+- **Connect:** on the profile, "Invite {Name} to connect" is a primary button or under More (…). Check for "Pending" first; Shaw often already sent one. Send without a note unless he gives one.
+- **Accept** a pending invite from the profile's Accept button.
+- **DMs:** templates and drafting mechanics are in `references/send-dm.md`. Draft, never send without his OK; after he sends, read back what he actually sent and treat his edits as template feedback.
 
 ## If something breaks
 
-`linkedin-post-analytics/references/troubleshooting.md` covers the shared plumbing: un-awaited IIFEs returning `{}`, output truncation, tab-ID drift, and the stalled-scroll trap on the viewers page.
-
-Per-person profile lookups hit a rate limit long before the other endpoints do: parallel calls draw 429s after a couple hundred and stay blocked for about a minute. Run them one at a time with a gap of a second or so, and when a 429 lands, stop, keep progress, and resume after a pause rather than retrying straight away.
+`linkedin-post-analytics/references/troubleshooting.md` covers the shared plumbing: un-awaited IIFEs returning `{}`, output truncation, tab-ID drift, the stalled-scroll trap. The profile-views page loads more via a "Load more" button that a scripted `.click()` triggers. When the built-in browser pane is hidden, keyboard input and coordinate clicks don't reach the page; use ref clicks, `javascript_tool`, and the paste method for text. Use namespaced `__aba_*` localStorage keys; a bare key once collided with LinkedIn's own state.

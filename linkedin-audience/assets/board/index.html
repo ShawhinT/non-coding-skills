@@ -1,0 +1,214 @@
+<title>LinkedIn Sweep Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* ABA brand. Layout: sticky header with tabs, then sections of person cards (face, who, status, engagement). Dark-first. */
+:root{
+  --bg:#010413; --surface:oklch(20% 0.042 265.755); --line:oklch(27% 0.041 260.031);
+  --ink:oklch(100% 0 0); --ink-2:color-mix(in srgb,white 80%,transparent); --muted:color-mix(in srgb,white 55%,transparent); --faint:color-mix(in srgb,white 8%,transparent);
+  --primary:#087CA7; --primary-ink:#4fb3db; --red:#EE6352; --stat-y:#e8b84a; --lime:#8FC93A; --gold:#D19C1D; --coral:#EE6352;
+  --cust:var(--lime); --cust-soft:color-mix(in srgb,#8FC93A 16%,transparent);
+  --peer:var(--primary-ink); --peer-soft:color-mix(in srgb,#087CA7 24%,transparent);
+  --tal:#b39cf0; --tal-soft:color-mix(in srgb,#8b6fe0 22%,transparent);
+  --stat:var(--ink-2); --stat-soft:color-mix(in srgb,#087CA7 12%,transparent);
+  --display:"Manrope",ui-sans-serif,system-ui,sans-serif;
+  --body:"Libre Franklin",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#FAFAF7; --surface:#ffffff; --line:rgba(1,4,19,0.12);
+  --ink:#010413; --ink-2:rgba(1,4,19,0.8); --muted:rgba(1,4,19,0.55); --faint:rgba(1,4,19,0.06);
+  --primary-ink:#087CA7; --red:#B80C09; --stat-y:#8a6200; --cust:#4d7a14; --peer:#087CA7; --tal:#6b4bbf; --stat:rgba(1,4,19,0.8);
+  color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#FAFAF7; --surface:#ffffff; --line:rgba(1,4,19,0.12);
+  --ink:#010413; --ink-2:rgba(1,4,19,0.8); --muted:rgba(1,4,19,0.55); --faint:rgba(1,4,19,0.06);
+  --primary-ink:#087CA7; --red:#B80C09; --stat-y:#8a6200; --cust:#4d7a14; --peer:#087CA7; --tal:#6b4bbf; --stat:rgba(1,4,19,0.8);
+  color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink-2);font-family:var(--body);font-size:14px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 0;border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px}
+.eyebrow{font:800 12px var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--primary-ink)}
+h1{font-family:var(--display);font-weight:800;font-size:28px;margin:2px 0 0;letter-spacing:-.02em;color:var(--ink)}
+.sub{color:var(--muted);font-size:13px;font-family:var(--mono)}
+.progress{font-family:var(--mono);color:var(--muted);font-size:12px}
+.progress b{color:var(--ink);font-weight:500}
+.tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+.tab{appearance:none;border:0;background:none;color:var(--muted);font:700 14px var(--display);padding:10px 14px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;transition:color .15s}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--primary)}
+.tab .n{font:500 12px var(--mono);color:var(--muted);margin-left:6px}
+.tab:focus-visible,.fchip:focus-visible,a:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.fchip{appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:2rem;padding:4px 12px;font:500 12px var(--mono);cursor:pointer;transition:color .15s,border-color .15s}
+.fchip[aria-pressed="true"]{border-color:var(--primary);color:var(--ink)}
+section.group{margin-top:32px}
+.ghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:12px}
+h2{font-family:var(--display);font-weight:800;font-size:18px;margin:0;letter-spacing:-.01em;color:var(--ink)}
+h2 .sub{font-size:12px;margin-left:4px}
+.gdesc{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);font-size:13px;padding:14px 16px;border:1px dashed var(--line);border-radius:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;transition:border-color .15s}
+.card:hover{border-color:color-mix(in srgb,var(--primary) 50%,var(--line))}
+.who{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.face{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;background:var(--line)}
+.initials{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--cust-soft);color:var(--cust);font:800 20px var(--display)}
+.id{min-width:0;flex:1}
+.name{font:800 16px var(--display);letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.name:hover{color:var(--primary-ink)}
+.role{font-weight:500;color:var(--ink-2)}
+.company,.loc{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 11px var(--mono);padding:2px 9px;border-radius:.75rem;white-space:nowrap}
+.t-customer{background:var(--cust-soft);color:var(--cust)}
+.t-peer{background:var(--peer-soft);color:var(--peer)}
+.t-talent{background:var(--tal-soft);color:var(--tal)}
+.c-status{background:color-mix(in srgb,#D19C1D 18%,transparent);color:var(--stat-y);font-weight:600}
+.c-signal{background:var(--faint);color:var(--muted)}
+.next{font:700 13px var(--display);color:var(--muted)}
+.next.on{color:var(--red)}
+.score{flex:none;text-align:center;min-width:52px;padding:6px 8px;border:1px solid var(--line);border-radius:.75rem}
+.score .fit{font:800 22px var(--display);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.score .fit.hi{color:var(--lime)} .score .fit.mid{color:var(--stat-y)} .score .fit.lo{color:var(--muted)}
+.score .slab{font:500 10px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.score .warm{font:600 12px var(--mono);color:var(--ink-2);margin-top:4px;border-top:1px solid var(--line);padding-top:4px}
+.score .warm span{font-weight:400;color:var(--muted);font-size:10px}
+.score{position:relative;cursor:help}
+.score .tip{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:300px;max-width:80vw;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:.75rem;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.score:hover .tip,.score:focus .tip,.score:focus-within .tip{display:block}
+.score:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.tip .tiph{font:800 12px var(--display);color:var(--ink);margin-bottom:6px}
+.tip .tr{display:grid;grid-template-columns:96px 1fr auto;gap:8px;font-size:12px;color:var(--ink-2);padding:3px 0;border-top:1px solid var(--faint)}
+.tip .tl{color:var(--muted);overflow-wrap:anywhere}
+.tip .tw{font:500 12px var(--mono);color:var(--ink);text-align:right}
+.tip .tot{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-weight:600}
+.fitwhy{font:500 11.5px var(--mono);color:var(--muted)}
+.c-warm{background:color-mix(in srgb,#EE6352 14%,transparent);color:var(--ink);font-weight:600}
+.c-flag{background:color-mix(in srgb,#EE6352 16%,transparent);color:var(--red)}
+.why{font-size:13px;color:var(--ink-2)}
+.msg{background:var(--stat-soft);border:1px solid var(--line);border-radius:.75rem;padding:10px 12px;font-size:13px;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg .when{display:block;font:500 11px var(--mono);color:var(--muted);margin-bottom:4px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.open{margin-left:auto;font-size:13px;font-weight:600;color:var(--primary-ink);text-decoration:none;white-space:nowrap}
+.open:hover{text-decoration:underline}
+.banner{margin-top:14px;padding:10px 12px;border-radius:.75rem;background:var(--tal-soft);color:var(--tal);font-size:13px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="top">
+      <div>
+        <div class="eyebrow">AI Builder Academy</div>
+        <h1>LinkedIn sweep</h1>
+        <div class="sub" id="week">Loading this week's people…</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+  </header>
+  <div id="notice"></div>
+  <div class="filters" id="filters" aria-label="Filter by track"></div>
+  <main id="main"></main>
+</div>
+
+<script>
+const SECTIONS = {
+  connect:{need:"Nothing to do here: every request is sent.", wait:"No requests out."},
+  dm:{need:"Every DM is handled.", wait:"Nothing parked."},
+  nurture:{need:"No one to check in with.", wait:"Nothing parked."},
+};
+const TABS = [
+  {key:"connect", label:"Connect", desc:"People worth connecting with."},
+  {key:"dm", label:"DM", desc:"Replies owed, personal notes and openers."},
+  {key:"nurture", label:"Nurture", desc:"Existing connections who keep engaging."},
+];
+const TRACKS = [["customer","Customer"],["peer","Peer"],["talent","Talent"]];
+let people = [], feedback = {}, tab = "connect", track = "all", db = null, meta = {};
+try { const s = localStorage.getItem("sweep-tab"); if (s) tab = s; } catch(e) {}
+const hashTab = location.hash.slice(1); if (TABS.some(t => t.key === hashTab)) tab = hashTab;
+
+const docId = id => id.replace(/[^A-Za-z0-9_-]/g, "_").replace(/-+$/, "") || "x";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fb = p => feedback[docId(p.id)] || {};
+const effTrack = p => fb(p).track || p.track;
+
+function renderTabs(){
+  const el = document.getElementById("tabs"); el.innerHTML = "";
+  for (const t of TABS){
+    const list = people.filter(p => p.tab === t.key && p.attention);
+    const b = document.createElement("button");
+    b.className = "tab"; b.setAttribute("role","tab"); b.id = "tab-"+t.key;
+    b.setAttribute("aria-selected", String(t.key === tab));
+    b.innerHTML = `${t.label}<span class="n">${list.length}</span>`;
+    b.onclick = () => { tab = t.key; try{localStorage.setItem("sweep-tab",tab)}catch(e){}; history.replaceState(null,"","#"+tab); render(); };
+    el.appendChild(b);
+  }
+  document.getElementById("progress").innerHTML = `<b>${people.length}</b> people`;
+}
+function renderFilters(){
+  const el = document.getElementById("filters"); el.innerHTML = "";
+  for (const [k,l] of [["all","All tracks"],...TRACKS]){
+    const n = k === "all" ? people.filter(p=>p.tab===tab).length : people.filter(p=>p.tab===tab && effTrack(p)===k).length;
+    const b = document.createElement("button"); b.className = "fchip"; b.setAttribute("aria-pressed", String(track===k));
+    b.textContent = `${l} · ${n}`; b.onclick = () => { track = k; renderMain(); renderFilters(); }; el.appendChild(b);
+  }
+}
+function card(p){
+  const f = fb(p), et = effTrack(p);
+  const face = p.photo ? `<img class="face" src="${esc(p.photo)}" alt="" loading="lazy">` :
+    `<div class="initials" aria-hidden="true">${esc(p.name.split(/\s+/).map(w=>w[0]).slice(0,2).join(""))}</div>`;
+  const d = document.createElement("article");
+  d.className = "card";
+  d.innerHTML = `
+    <div class="who">${face}<div class="id">
+      <a class="name" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>
+      <div class="role">${esc(p.role)}</div>
+      <div class="company">${esc(p.company)}</div>
+      <div class="loc">${esc(p.loc)}</div></div>
+      <div class="score" tabindex="0" aria-label="Fit ${p.fit}, hover for breakdown"><div class="fit ${p.fit>=60?"hi":p.fit>=30?"mid":"lo"}">${p.fit ?? "?"}</div><div class="slab">fit</div>
+        <div class="tip" role="tooltip"><div class="tiph">How fit is scored</div>${(p.fitParts||[]).map(x=>`<div class="tr"><span>${esc(x.factor)}</span><span class="tl">${esc(x.label)}</span><span class="tw">× ${x.weight.toFixed(2)}</span></div>`).join("")}<div class="tr tot"><span>Fit</span><span class="tl">${(p.fitParts||[]).map(x=>x.weight.toFixed(2)).join(" × ")} × 100</span><span class="tw">= ${p.fit}</span></div></div></div></div>
+    <div class="fitwhy">${esc(p.fitWhy||"")}</div>
+    ${(p.flags||[]).length ? `<div class="chips">${p.flags.map(f=>`<span class="chip c-flag">Review: ${esc(f)}</span>`).join("")}</div>` : ""}
+    <div class="chips"><span class="chip c-status">${esc(p.status)}</span><span class="chip t-${et}">${esc(TRACKS.find(t=>t[0]===et)[1])}</span></div>
+    <div class="chips" aria-label="Engagement"><span class="chip c-warm">Warmth ${p.warmth ?? 0}</span>${p.signal.split(/\s*[·,+]\s*/).filter(Boolean).map(s => `<span class="chip c-signal">${esc(s.charAt(0).toUpperCase()+s.slice(1))}</span>`).join("")}</div>
+    <div class="why">${esc(p.why)}</div>
+    ${p.last ? `<div class="msg"><span class="when">Their last message · ${esc(p.last.date)}</span>${esc(p.last.text)}</div>` : ""}
+    <div class="actions">${p.last ? `<a class="open" style="margin-left:0" href="${esc(p.last.thread)}" target="_blank" rel="noopener">Thread →</a>` : ""}<a class="open" href="${esc(p.url)}" target="_blank" rel="noopener">Profile →</a></div>`;
+  return d;
+}
+function renderMain(){
+  const m = document.getElementById("main"); m.innerHTML = "";
+
+  const groups = [
+    {title:"Needs your attention", desc:"You have something to do.", on:true, empty:SECTIONS[tab].need},
+    {title:"No action needed", desc:"Waiting on them, or the thread is wrapped up.", on:false, empty:SECTIONS[tab].wait},
+  ];
+  for (const s of groups){
+    const list = people.filter(p => p.tab === tab && !!p.attention === s.on && (track === "all" || effTrack(p) === track));
+    const sec = document.createElement("section"); sec.className = "group";
+    sec.innerHTML = `<div class="ghead"><h2>${esc(s.title)} <span class="sub">${list.length}</span></h2></div>`;
+    if (!list.length){ const e = document.createElement("div"); e.className = "empty"; e.textContent = track === "all" ? s.empty : "No one on this track here."; sec.appendChild(e); }
+    else { const g = document.createElement("div"); g.className = "grid"; [...list].sort((a,b)=>(b.fit-a.fit)||(b.warmth-a.warmth)).forEach(p => g.appendChild(card(p))); sec.appendChild(g); }
+    m.appendChild(sec);
+  }
+}
+function render(){ renderTabs(); renderFilters(); renderMain(); }
+
+
+async function boot(){
+  try {
+    const r = await fetch("people.json"); const j = await r.json();
+    people = j.people; meta = j;
+    document.getElementById("week").textContent = `Week of ${j.week} · updated ${new Date(j.updated+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})}`;
+  } catch(e){ document.getElementById("week").textContent = "Couldn't load this week's people."; }
+  render();
+}
+boot();
+</script>
