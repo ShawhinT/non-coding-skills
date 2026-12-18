@@ -8,7 +8,7 @@ Modes:
   report-pii:  judgment-layer audit on TARGET; flags denylist "leaks" (real names that
                should already be scrubbed) and unknown proper-noun candidates for review.
 
-Deterministic categories (regex): Notion IDs, emails, phones, Calendly + Google Doc/Sheet
+Deterministic categories (regex): Notion IDs, emails, phones, Calendly + Google Doc/Sheet + claude.ai artifact
 URLs, forms.gle links. Person/company names come from a PRIVATE denylist that is NOT
 committed (see DEFAULT_DENYLIST). Genuinely-new names still need human/agent review — that's
 what report-pii surfaces.
@@ -115,6 +115,11 @@ RE_GOOGLE_DOC_URL = re.compile(
 )
 # Google Forms short links.
 RE_FORMS_GLE = re.compile(r"https?://forms\.gle/[A-Za-z0-9_\-]+", re.IGNORECASE)
+
+# Private claude.ai artifact / project / chat links — the ID portion is a private identifier.
+RE_CLAUDE_LINK = re.compile(
+    r"(?P<pre>https?://claude\.ai/(?:artifact|project|chat)/)(?P<id>[A-Za-z0-9_\-]{8,})"
+)
 
 # Candidate proper-noun shapes for the report (NOT auto-scrubbed).
 RE_PROPER_PAIR = re.compile(r"\b([A-Z][a-z]+)\s+([A-Z][a-z]+)\b")
@@ -226,10 +231,15 @@ def scrub_text(
         log.append((rel_path, "forms_gle", m.group(0), "[form-url]"))
         return "[form-url]"
 
+    def sub_claude_link(m: re.Match) -> str:
+        log.append((rel_path, "claude_link", m.group(0), "[artifact-id]"))
+        return m.group("pre") + "[artifact-id]"
+
     out = RE_NOTION_HEX.sub(sub_notion_hex, text)
     out = RE_UUID.sub(sub_uuid, out)
     out = RE_GOOGLE_DOC_URL.sub(sub_google_doc, out)
     out = RE_FORMS_GLE.sub(sub_forms_gle, out)
+    out = RE_CLAUDE_LINK.sub(sub_claude_link, out)
     out = RE_EMAIL.sub(sub_email, out)
     out = RE_PHONE.sub(sub_phone, out)
     out = RE_CALENDLY.sub(sub_calendly, out)
@@ -341,6 +351,7 @@ def cmd_scrub(args: argparse.Namespace) -> int:
                     continue
                 scrubbed = scrub_text(content, rel_path_str, log, denylist)
                 tp.write_text(scrubbed, encoding="utf-8")
+                shutil.copymode(sp, tp)  # keep executable bits on scripts
                 files_written += 1
             else:
                 shutil.copy2(sp, tp)
@@ -403,6 +414,8 @@ def cmd_verify(args: argparse.Namespace) -> int:
                     findings.append(("google_doc_id", rel, i, line.strip()))
                 if RE_FORMS_GLE.search(line):
                     findings.append(("forms_gle", rel, i, line.strip()))
+                if RE_CLAUDE_LINK.search(line):
+                    findings.append(("claude_link", rel, i, line.strip()))
                 for m in RE_EMAIL.finditer(line):
                     if not email_is_allowed(m.group(0)):
                         findings.append(("email", rel, i, line.strip()))

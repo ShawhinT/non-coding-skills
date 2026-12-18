@@ -20,7 +20,7 @@ Workflow for bringing skills from Shaw's canonical skills repo into this public 
 - Creating a skill from scratch → skill-creator
 - Editing one file inside a single already-imported skill → just edit it directly
 
-Note: a full sync draws from **three** sources (details under "Source location"): the canonical repo, the Code-native skills in `~/.claude/skills/` (animation-builder, client-docs, graphic-builder, keynote, video-editor), and the public `aba-skills` plugin (cost-optimizer, skill-helper, skill-updater) from its local `aba-plugins` clone. All are in scope for this skill. (History: July 2026 `infographic-builder` → `graphic-builder`; Oct 2026 `pre-call-research` → `meeting-prep`, `referrals` + `testimonials` → `reviews-referrals`, `training-proposal` + `proposal-deck-creator` → `client-docs`, and `skill-sync` + `night-transcript-linker` were deleted upstream.)
+Note: a full sync draws from **three** sources (details under "Source location"): the canonical repo, the Code-native skills in `~/.claude/skills/` (animation-builder, client-docs, design-builder, keynote, video-editor), and the public `aba-skills` plugin (cost-optimizer, skill-helper, skill-updater) from its local `aba-plugins` clone. All are in scope for this skill. (History: July 2026 `infographic-builder` → `graphic-builder`, Nov 2026 → `design-builder`; Oct 2026 `pre-call-research` → `meeting-prep`, `referrals` + `testimonials` → `reviews-referrals`, `training-proposal` + `proposal-deck-creator` → `client-docs`, and `skill-sync` + `night-transcript-linker` were deleted upstream; Nov–Dec 2026 `google-drive-helper` → `google-helper`, `tactical-negotiation` → `negotiation`, `youtube-strategy` → `youtube`, and `executive-briefing` + `extract-chatgpt-transcript` were deleted.)
 
 ## Source location
 
@@ -45,26 +45,27 @@ Target is always this repo's root (the directory this `.claude/skills/` dir live
 Shaw maintains **three** skill sources, and a full sync covers all of them:
 
 1. `~/agents/shaws-skills/skills/` — the canonical repo above. The "portable" skills (run on any surface / Chat / Cowork). The `scrub.py` script targets this source.
-2. `~/.claude/skills/` — his live Claude Code skills. This is the ONLY source for the **Code-native** skills that have no canonical copy: `animation-builder`, `client-docs`, `graphic-builder`, `keynote`, `video-editor`. (It also contains Code-only skills that are intentionally NOT published — e.g. `fasthtml`, `playwright-mcp-guidance`, `claude-trace-helper`, `generate-video-ideas`, `coding-standards`, `audit-code`, `pages`, `skill-pipeline` — and a `synced/<uuid>/` tree that is claude.ai's copy of the canonical set. Don't add the Code-only ones without Shaw's say-so; never source from `synced/`.)
+2. `~/.claude/skills/` — his live Claude Code skills. This is the ONLY source for the **Code-native** skills that have no canonical copy: `animation-builder`, `client-docs`, `design-builder`, `keynote`, `video-editor`. (It also contains Code-only skills that are intentionally NOT published — e.g. `fasthtml`, `playwright-mcp-guidance`, `claude-trace-helper`, `generate-video-ideas`, `coding-standards`, `audit-code`, `pages`, `skill-pipeline` — and a `synced/<uuid>/` tree that is claude.ai's copy of the canonical set. Don't add the Code-only ones without Shaw's say-so; never source from `synced/`.)
 3. `~/Documents/_code/_stv/_repos/aba-plugins/plugins/aba-skills/skills/` — the local clone of the public `aba-skills` plugin (`ShawhinT/aba-plugins`): `cost-optimizer`, `skill-helper`, `skill-updater`. Confirm the clone is at the same commit as `~/.claude/plugins/marketplaces/aba` before copying (`git log -1` in both). Plain `rsync -a --delete` with the junk excludes; these have historically needed zero PII edits.
 
 For the canonical set, compare against source 1. For the Code-native and plugin skills, compare against sources 2 and 3. To tell which truly changed (vs. PII-scrub noise), scrub a temp copy of the source and diff *that* against the repo.
 
-**iCloud conflict copies.** This repo lives under `~/Documents`, which is iCloud-synced. A bulk copy can make Finder spawn `<name> 2.md` duplicates of files being written, and `git rm` may first complain about phantom "local modifications" (a `git status` refresh clears it). Before auditing or committing: `find . -name '* 2.*' -not -path './.git/*'` and delete every hit — they exist in no source.
+**iCloud conflict copies.** This repo lives under `~/Documents`, which is iCloud-synced. A bulk copy can make Finder spawn `<name> 2.md` duplicates of files being written, and `git rm` may first complain about phantom "local modifications" (a `git status` refresh clears it). Before auditing and again right before `git add`: `find . -name '* 2.*' -not -path './.git/*'` and delete every hit — they exist in no source, and they keep reappearing while agents write files.
 
 **Syncing Code-native and plugin skills (`scrub.py` does NOT handle these — it copies only from the canonical source):**
 
 - Use `rsync -a --delete` per skill so upstream *deletions* propagate (e.g. video-editor dropped `analyze.py`/`propose_edits.py`). **Pass each `--exclude` as its own argument inline** — do NOT collect them in a shell variable and expand it: zsh does not word-split unquoted variables, so `$EXC` arrives as one bogus pattern and every exclude silently no-ops (this leaked full `.venv` trees and a real `.env` in one run). 
 - **Exclude junk/secrets/generated:** `.DS_Store __pycache__ *.pyc .venv *.egg-info build dist wheels .env uv.lock output transcripts claude-edits .gitkeep`. (`uv.lock`/`.python-version`: don't churn them — restore whatever the repo already committed with `git checkout`; the repo's footprint is deliberate and you can't run `uv` to regen a lock.)
+- **Then run the deterministic scrub on them in place** — `scrub.py` only reads from a source dir, so point it at the repo: `scrub.py scrub --source . --target <scratchpad>/cn --skills <code-native + plugin list>`, then `rsync -a <scratchpad>/cn/<skill>/ <skill>/` for each. Without this, denylisted names in these skills are left to the judgment agents.
 - **Protect repo adaptations from `--delete`** by also `--exclude`-ing them (so they're neither overwritten nor removed), then reconcile by hand:
   - `keynote/` — repo renamed `shaw-style-guide.md` → `style-guide.md` and de-personalizes the whole SKILL.md to **zero "Shaw" mentions** ("When Shaw asks" → "When asked", `"author": "Shaw Talebi"` → `"Your Name"`, "hand the step back to Shaw" → "to the user", etc.). Exclude `shaw-style-guide.md`, `style-guide.md` and `assets/logos` from the rsync (the logo PNGs are deliberately not published; `rmdir keynote/assets` afterwards), port new style-guide bullets into the renamed file, and fix the SKILL.md reference to `style-guide.md`. The upstream "verified-good logo cache" paragraphs assume the shipped `assets/logos/` folder — replace them with the committed version's "verified-good sources" wording (pull it from `git show HEAD:keynote/SKILL.md`) rather than describing a folder that isn't there. (The `shawhintalebi@gmail.com` curl-UA contact is KEEP — allowlisted + matches the committed graphic-builder precedent.)
   - `video-editor/` — keep the sanitized `.env.example`, `README.md`, `.gitignore`; never copy the real `.env`.
   - `client-docs/` (Oct 2026 successor to `training-proposal` + `proposal-deck-creator`) — keep `scripts/LOGO-README.md` (placeholder for the excluded `logo-square.png`); exclude `.venv`, `uv.lock`, `evals/` and the real logo binary. Upstream SKILL.md, `references/*-format-reference.md` and `deck/*.md` embed **real client names** (filename examples, "freshest proposal" anecdotes, even the frontmatter description) and point at Shaw's local proposals/SOW folders — scrub names to `[Company]`/fictional placeholders and genericize personal absolute paths (`/Users/shaw/...` → `~/...` or "your proposals directory"); also strip the `shawhintalebi.com` `<a>` wrappers around the header/footer logos in `scripts/md-to-pdf.py`. Grep case-insensitively: one run missed a CamelCase client name by grepping lowercase.
-  - `graphic-builder/` (renamed from `infographic-builder` in July 2026) — `@shawhintalebi` footer handle, `shawhintalebi@gmail.com` curl-UA, and `aibuilder.academy` are KEEP (public). Genericize personal folder paths (`/Users/shaw/...` → `~/...`). The `billing@acme-invoices.net` in the prompt-injection example graphic is fictional payload — allowlisted in scrub.py.
+  - `design-builder/` (successor to `graphic-builder`, Nov 2026; its example graphics are the same files) — `@shawhintalebi` footer handle, `shawhintalebi@gmail.com` curl-UA, and `aibuilder.academy` are KEEP (public). Genericize personal folder paths (`/Users/shaw/...` → `~/...`). The `billing@acme-invoices.net` in the prompt-injection example graphic is fictional payload — allowlisted in scrub.py.
 
 **Heads-up — prior-pass misses surface here.** Earlier syncs left some PII in the *committed* repo (e.g. `crm/workflows/workflow-4-link-calls.md` and `workflow-1-sync.md` had real lead/company names; `pre-call-research/SKILL.md` (now `meeting-prep`) had a private Google Sheets ID; `crm/SKILL.md` had a bare first-name example). Re-scan the whole file even when a name appears unchanged vs HEAD, and scrub for consistency. The `report-pii` mode + the private denylist exist to catch exactly these — run it after every sync. Note: the deterministic overwrite *reintroduces* real names where the committed repo had placeholders — check each name against the committed version and restore its placeholder.
 
-**Google Drive / Forms IDs:** `scrub.py` only catches Notion 32-hex/UUID. Google Form/Sheet/Doc IDs (43-char mixed-case with `-`/`_`) and `forms.gle` / `docs.google.com/.../d/<id>` URLs must be scrubbed by hand → `[form-id]`/`[sheet-id]`/`[page-id]`. EXCEPTION: `google-drive-helper`'s "Known Folders" table IDs are load-bearing and KEEP (committed precedent — folder IDs aren't access grants).
+**Google Drive / Forms IDs:** `scrub.py` only catches Notion 32-hex/UUID. Google Form/Sheet/Doc IDs (43-char mixed-case with `-`/`_`) and `forms.gle` / `docs.google.com/.../d/<id>` URLs must be scrubbed by hand → `[form-id]`/`[sheet-id]`/`[page-id]`. EXCEPTION: `google-helper`'s "Known Folders" table IDs are load-bearing and KEEP (committed precedent — folder IDs aren't access grants).
 
 ## Workflow
 
@@ -99,7 +100,8 @@ Present the plan to Shaw **before** writing anything. Include:
 - **Notion page and database IDs (32-char hex or UUID form, anywhere they appear — URLs, `<mention-page>` tags, code blocks)** → `[page-id]` / `[database-id]`
 - Phone numbers → `[phone]`
 - Personal booking links with tokens → `[calendar-link]`
-- URLs to private Google Docs / Notion pages → strip the identifier portion
+- URLs to private Google Docs / Notion pages / claude.ai artifacts → strip the identifier portion (`scrub.py` handles `claude.ai/artifact|project|chat/<id>`)
+- A **filename** containing a real client/company name (e.g. `example-<client>.md`) → rename it generically and update every reference
 - LinkedIn profile URLs of non-public-figure leads → `[linkedin-url]`
 - Auth tokens, cookies, session IDs, hardcoded usernames in scripts → `[token]`
 - Dollar figures tied to a real named engagement (e.g., "$40K deal with AcmeCo") → `$[amount]`
@@ -139,12 +141,13 @@ Notion-ID replacement uses a small left-context heuristic: `[database-id]` if th
 
 ### 4. Parallel sub-agents (judgment-only)
 
-After the script runs, spawn ~3 `general-purpose` sub-agents in parallel for judgment-only categories: real person names, company names, dollar amounts tied to real engagements, LinkedIn profile URLs of non-public-figures, and the carve-out files. The script has already handled deterministic patterns — agents must NOT re-do that work.
+After the script runs, spawn ~4 `general-purpose` sub-agents in parallel for judgment-only categories: real person names, company names, dollar amounts tied to real engagements, LinkedIn profile URLs of non-public-figures, and the carve-out files. The script has already handled deterministic patterns — agents must NOT re-do that work.
 
 Typical batches (rough volume balance):
-- **Batch A — Notion-heavy:** crm, outreach, notion-helper, executive-briefing, sop-helper, engagements, reviews-referrals, stripe-helper, calendar-helper, meeting-prep, slack-helper, convo-mining, campaign-retrospective, call-follow-up (most names live here; calendar-helper's title-composition examples and slack-helper's channel table are dense with bare first names, company slugs and Slack IDs)
-- **Batch B — voice + people-heavy:** email-helper (three-way-intros template carve-out; expert-network-replies and SKILL.md "based on a real send (Name, date)" examples), client-support, sfc-helper (built from client-call research — read every line), google-drive-helper, event-finder, linkedin-audience, text-helper, social-replies, upwork, medium-helper, aba-plugin-updater, business-strategy
-- **Batch C — copy-heavy + Code-native + plugin:** conversion-copy, linkedin-voice, linkedin-post-analytics, sales-letter-writer, newsletter-writer, workshop-use-case-researcher, youtube-strategy, aba-brand-system, skimmable-summary, tactical-negotiation, extract-chatgpt-transcript, plus animation-builder, graphic-builder, keynote, video-editor, client-docs, cost-optimizer, skill-helper, skill-updater (historically near-zero edits — but freshly synced upstream prose DOES reintroduce real client names in client-docs, so still read everything)
+- **Batch A — Notion-heavy:** crm, outreach, notion-helper, sop-helper, engagements, reviews-referrals, stripe-helper, calendar-helper, meeting-prep, slack-helper, convo-mining, campaign-retrospective, call-follow-up, gives, balance-sheet (most names live here; calendar-helper's title-composition examples and slack-helper's channel table are dense with bare first names, company slugs and Slack IDs)
+- **Batch B — voice + people-heavy:** email-helper (three-way-intros template carve-out; expert-network-replies and SKILL.md "based on a real send (Name, date)" examples), client-support, sfc-helper (built from client-call research — read every line), google-helper, event-finder, linkedin-audience, text-helper, social-replies, upwork, medium-helper, aba-plugin-updater, business-strategy, case-study-writer (built from a real client arc — scrub the client, its industry/size and exact figures), luma-helper, kit-helper
+- **Batch C — copy-heavy:** conversion-copy, linkedin-voice, linkedin-post-analytics, sales-letter-writer, newsletter-writer, workshop-use-case-researcher, youtube, aba-brand-system, skimmable-summary, negotiation, design-helper, doc-helper, slide-helper
+- **Batch D — Code-native + plugin:** animation-builder, design-builder, keynote (the de-personalization and logo-cache reconciliation above), video-editor, client-docs, cost-optimizer, skill-helper, skill-updater (historically near-zero edits — but freshly synced upstream prose DOES reintroduce real client names in client-docs, so still read everything)
 
 Write the shared rules (inputs, scrub/keep lists, carve-outs, boundaries, report format) to ONE brief file in the scratchpad and point all three agents at it; also drop `git show HEAD:<path>` copies of every modified file under `<scratchpad>/head/` so agents can reuse the placeholder the last public version chose. Agents must NOT edit the denylist themselves (concurrent writes) — they report new names and the orchestrator adds them.
 
@@ -158,7 +161,9 @@ Each sub-agent prompt must include:
 
 ### 5. Consolidation audit
 
-After all agents return:
+**All verification runs on a Fable sub-agent** (`Agent` with `model: "fable"`), as Shaw prefers. That covers this audit, the `report-pii`/`verify` gate, and the §7 checklist. It is read-only: it reports PASS/FAIL with file:line, you apply the fixes, then send it back via SendMessage to re-check. Commit only once it returns READY. Brief it with the repo root, the three sources, the intended renames/additions/removals, the repo adaptations, and the checks in this section and §7. Don't send your own verdict. A verifier that isn't anchored on your view catches what the editing agents and you missed (in Dec 2026 it found client details left in a new skill, an SVG path the phone regex had mangled, and a `__pycache__` about to be committed).
+
+The verifier checks, after all agents return:
 - Run the same PII greps across the whole repo (not just touched skills) to catch cross-skill inconsistencies
 - Surface **disagreements** between agents — one agent may keep a pattern another scrubbed. If the committed public version (`git show HEAD:<path>`) already took a position on that name, follow it and apply uniformly; ask Shaw only on genuinely new items.
 - Flag any stale files in target that don't exist in source (likely renamed upstream). Ask Shaw before deleting.
@@ -187,6 +192,8 @@ Alphabetize within each tier. Within tier 4, order by number of deps ascending, 
 For each new skill, add a row. For deleted skills, remove the row. Update install-example URLs at the bottom if they point to a skill that no longer exists.
 
 ### 7. Pre-commit checklist
+
+Run by the Fable verifier from §5, which also checks completeness against the sources, the README table, the keynote and client-docs adaptations, and what `git add -A` would pick up outside the skill dirs.
 
 - `git diff --stat` — sanity check file counts
 - No `.DS_Store`, no `.env`, no files outside intended skill dirs
