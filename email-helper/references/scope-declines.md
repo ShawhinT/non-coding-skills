@@ -49,7 +49,7 @@ Also skip hedging the focus statement. "I may not be the best fit" is fine; "I'm
 | May 2026 | [Person] | Independent AI project help, post-grad | *"I've refocused to helping businesses with AI transformation, so the content is more..."* |
 | Jul 2026 | [Person] | Technical guidance on a personal trading system | *"I'm focused on helping companies roll out AI across their teams, so 1:1 technical guidance on a single use case isn't the best fit for how I work."* |
 
-Note the Apr 2026 reply got a *question* instead of an immediate resource ("What types of roles are you looking for?") because his ask was too vague to redirect on. Asking one clarifying question is a valid substitute for the redirect when you genuinely can't tell what would help — Shaw sent the actual playlist a week later once he knew.
+Note [Person] got a *question* instead of an immediate resource ("What types of roles are you looking for?") because his ask was too vague to redirect on. Asking one clarifying question is a valid substitute for the redirect when you genuinely can't tell what would help — Shaw sent the actual playlist a week later once he knew.
 
 ---
 
@@ -148,7 +148,7 @@ Nothing unusual, but two things specific to this pattern:
 
 **Context:** [Person] reached out via the ABA contact form about a real-time SEC filing analysis system, attached a detailed architecture doc, and clarified in a follow-up that it's a solo personal project with no team.
 
-> Hi [First Name],
+> Hi [Person],
 >
 > Thanks for your reply!
 >

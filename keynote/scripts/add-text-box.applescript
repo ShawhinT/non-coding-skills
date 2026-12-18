@@ -44,7 +44,9 @@ on run argv
 			set boxWidth to (item 1 of opts) as integer
 		end try
 	end if
-	if (count of opts) ≥ 2 then set theFont to (item 2 of opts)
+	if (count of opts) ≥ 2 then
+		if (item 2 of opts) is not "" then set theFont to (item 2 of opts)
+	end if
 	if (count of opts) ≥ 3 then
 		try
 			set theSize to (item 3 of opts) as integer

@@ -6,7 +6,7 @@ Downstream of tracker setup: turning the base script + personalization menu into
 
 For each row: read its page-body **Context** → pick the single best-fit `{Personalization}` menu option **verbatim** → write the finished script into the row's page body as a `plain text` code block → add a one-line italic note.
 
-**Pick the opener from the live thread, not just Context.** Context is a snapshot from when the row was sourced; the DM or text thread is the current state of the relationship — a recent call, an unanswered ask in either direction, a ghost, a role change. Read it before choosing an option (LinkedIn via the Chrome sweep under Browser policy, texts via `text-helper`). The thread also surfaces rows that should wait, such as one where Shaw's last message is an open, sensitive ask.
+**Pick the opener from the live thread, not just Context.** Context is a snapshot from when the row was sourced; the DM or text thread is the current state of the relationship — a recent call, an unanswered ask in either direction, a ghost, a role change. Read it before choosing an option (LinkedIn via the DM-history sweep in SKILL.md, texts via `text-helper`). The thread also surfaces rows that should wait, such as one where Shaw's last message is an open, sensitive ask.
 
 **The note is a closed set, not a summary.** It may contain three things: which script and slot the copy came from, what was swapped and for what, and a live pre-send warning. Nothing else. "Recording the option **and why**" is the same unbounded-slot bug this file warns about two sections down — "why" has no wrong answer, so it drifts from one clause on row 1 to a sourcing audit on row 40 (a real one ran 150 words: where a stat came from, which seat it mirrored, how the sent version differed from the draft). The rationale is worth *thinking*; it isn't worth writing on the row. It goes in chat, where Shaw can act on it while it's live.
 
@@ -18,7 +18,7 @@ Never in the note: an instruction back to Shaw ("revert if you'd rather", "Shaw'
 
 Shaw fills in the specifics (the literal "X", any tweaks) himself. **Pick the option; don't rewrite it** — rewording an opener he's about to edit is wasted work and he'll correct it.
 
-**Re-check `disqualified.md` at the top of the loop, not only before enrichment.** A row that's already sourced, enriched and tracked still gets read once more against the anti-ICP before you write copy for it — cutting at draft time costs one skipped row; cutting at send time costs a judgment call per message with the drafting work already spent.
+**Re-check the non-negotiables at the top of the loop, not only before enrichment** — the size band, the anti-ICP, and `disqualified.md`. A row that's already sourced and tracked still gets checked against all three before you write copy for it, including rows added straight to an invite segment that never went through enrichment — cutting at draft time costs one skipped row; cutting at send time costs a judgment call per message with the drafting work already spent.
 
 **The exception is a line the row's own data falsifies.** A script's audience qualifier ("for ops leaders at midsized B2B SaaS companies") is a claim about the recipient, so wherever a segment is broader than its qualifier the template contradicts some rows outright — and a prospect who reads that he isn't the person being described is a harder no than one who was never written to. Adapt that clause to what Context actually says, record the swap in the italic note, raise the mismatch with Shaw directly, and fix it on the campaign page: a qualifier narrower than its segment's filter is a page-level bug, and patching it row by row hides it. This covers claims the data falsifies and nothing else — copy you'd merely word differently still goes out verbatim.
 
@@ -94,6 +94,16 @@ Watch for **stale addresses** — an archived-lead email can predate the person'
 - **When drafting is split across parallel agents, have each agent fetch the script from the campaign page itself** rather than pasting the copy into their prompts. Pasting feels safer and is the opposite: it converts one unverified assumption into N identical errors and removes the only thing fan-out gives you free — independent reads that disagree when something's wrong. A prompt-literal guarantees nothing in the batch will ever contradict you.
 - **Once a batch is handed off, Shaw may start sending at any moment.** Drafts are shared mutable state, not your workspace. Batch-wide edits after handoff race his sends: some drafts will already be gone, and any that ship mid-edit go out in the pre-edit form. Re-read the mailbox immediately before dispatching edit work and expect the set to have shrunk. For a small fix, amend the campaign page and tell him rather than mutating drafts under him — a one-character change is rarely worth the race.
 - **A draft that has vanished was almost certainly sent, not deleted.** Check sent mail before reporting loss or re-creating it.
+
+## Queueing LinkedIn DMs
+
+The LinkedIn counterpart to Gmail drafts: Shaw reviews and hits Send, so put each finished message in its own tab instead of leaving him to copy from row bodies.
+
+- **Chrome extension, one tab at a time.** Create a tab, load it, fill it, then the next. Parallel calls against the extension dropped the whole tab group mid-queue.
+- **Find the thread** with `linkedin.com/messaging/?searchTerm=<name>` and open the result. If the thread already holds this ask, skip it — he may have sent it.
+- **No thread yet:** take the Message link from their profile (`/messaging/compose/?profileUrn=…&recipient=…`), drop `&interop=msgOverlay`, and open that as a full-page compose with the recipient filled in.
+- **Fill `main .msg-form__contenteditable`** by setting its HTML to one `<p>` per line (`<p><br></p>` for blank lines) and dispatching an `input` event. Never press Enter or click Send.
+- The built-in browser caps at 9 tabs, so it can't hold a full batch.
 
 ## Logging the sends
 

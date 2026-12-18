@@ -31,7 +31,8 @@ Each check is tagged with how the sync may act on it:
 
 **Idempotency contract for every AUTO fix:** compute the target from the source of truth and
 apply only if the current value differs. Never append free text, never change money. Re-running
-the same day must be a no-op.
+the same day must be a no-op. A Check 9 template migration doesn't break this rule: it moves
+text that's already on the page and composes none.
 
 **Page creation is permitted in exactly one place — Check 10.** Every other check copies a value
 between records, and creating a page reads like a categorically different act, which is why this
@@ -62,7 +63,8 @@ to copy and the finding is SURFACE.
 - **Fix (SURFACE):** when all dated 1:1 sessions are past but a scoped deliverable is still open —
   e.g. a wrap-up call that Program Scope lists but that isn't booked or held yet — do **not** flip to
   `Delivered`. Hold `Active` and surface "wrap-up call not booked" (or the specific missing
-  deliverable) as the real next action. Group-workshop engagements (E004, E006, E008) routinely sell
+  deliverable — e.g. post-session check-ins whose pages went `⚠️`/`❌` without a new date) as
+  the real next action. Group-workshop engagements (E004, E006, E008) routinely sell
   a wrap-up call as the closing deliverable, so the last participant 1:1 passing is not the finish
   line. An explicit hold note in the body (e.g. E009's "hold until 7/7 wrap-up call") is the same
   judgment written down — honor it; absence of such a note is not permission to auto-flip.
@@ -85,6 +87,8 @@ to copy and the finding is SURFACE.
 - **Source of truth:** the latest linked session/call date.
 - **Fix:** set `End Date` to the true last-session date (extend if a later session was added).
 - **Traps:** leave open for ongoing `AI Advisory`. Don't shorten past a booked future session.
+  End Date marks the end of *delivery*: once a row is `Delivered`, later calls on it (a results
+  check-in weeks after the wrap) are nurture, not sessions, so they don't move the date.
 
 ### 3. Reviews & Referrals 4R ↔ Reviews/Referrals DB — AUTO (link only)
 - **Rule:** `### Reviews & Referrals` lists one mention-page per Reviews/Referrals record whose
@@ -179,24 +183,27 @@ to copy and the finding is SURFACE.
   prose. (Note: an inbound referral that *created* this engagement belongs in `Source` + the
   referring engagement's Reviews & Referrals prose, not here.)
 
-### 9. Body completeness + 4Rs content — SURFACE
+### 9. Body completeness + 4Rs content — SURFACE / AUTO (template migration)
 - **Rule:** body has all sections in order; a `Delivered` engagement has its 4Rs filled, not `TBD`.
 - **"All sections" means the required ones.** The body template's optional sections — Engagement
-  Goal, Deliverable Tracker, Metrics, Ideas & Parking Lot — appear only when the deliverables call
+  Goal, Deliverable Tracker, Metrics, Opportunities — appear only when the deliverables call
   for them, so their absence is the template working, not a gap: a 1:1 workshop has no engagement
   goal and a two-session engagement has no tracker. Cosmetic variance between rows is not a finding
   either — a framework-reference line on some rows and not others, `Guarantee` vs `Guarantees`,
   `*TBD*` vs `*TBD at wrap*`, the order of Context bullets. The rows differ because the work
   differed. Only a missing **required** section is a finding: Context, Program Scope, Calls,
   Sessions, 4Rs.
-- **Template drift is one finding, not one per row.** When the body template itself changes, every
-  row written before it becomes non-conforming at once — a fleet-wide condition, not a
-  per-engagement defect. Surfacing it per row means N identical lines every morning until someone
-  migrates them, which is the Check 7 installment failure mode: a recurring false-positive block
-  trains the reader to skim the whole check, and that is how a real discrepancy gets missed.
-  Collapse drift into a single line naming the affected range (`E001-E012 predate the current
-  template`), and weigh whether it's worth surfacing at all — a long-closed `Delivered` row is an
-  archive record, not a work surface.
+- **Template drift — AUTO: migrate it, don't report it.** When the body template changes, Shaw
+  wants every row brought onto the current shape, archived `Delivered` rows included. Reporting
+  drift instead turns it into a finding that recurs every morning until someone fixes it, and a
+  recurring block trains the reader to skim the whole check (the Check 7 installment failure
+  mode). A migration only reorganizes text the page already has. It can rename or merge headings,
+  move existing lines and mentions under the new heading, and prefix a template label onto
+  existing text. For example, separate `### Referrals` + `### Reviews` become one
+  `### Reviews & Referrals`: the review mentions come first, then the old referral text as
+  `Landed referrals: …`. Every word and mention survives. Count the mentions before and after,
+  and touch nothing outside the drifted section. If a migration would need new wording, or a call
+  about what to drop, it becomes SURFACE as one line naming the affected range, not one per row.
 - **Fix:** surface missing structural sections and any `Delivered` engagement still showing `TBD`
   in Results / Re-up / Reviews & Referrals. Composing that prose is non-deterministic → human review.
 - **Note:** once `Delivered`, the 4Rs are filled **once** at wrap; ongoing nurture lives in the
@@ -205,6 +212,12 @@ to copy and the finding is SURFACE.
 - **Re-up exception:** when the client has a later engagement that is still `Sold` or `Active`,
   the older row's wrap-up rolls forward — don't surface its `TBD` 4Rs; fill them at the newest
   engagement's wrap (e.g., E002 defers to E005).
+- **4Rs are a sequence, not a box filled at the flip.** Wrap-up often runs for weeks after the
+  last call — review asks first, then feedback and case studies, then referral asks — and Shaw
+  orders those on purpose. A `TBD` on a `Delivered` row is a finding only when nothing shows the
+  wrap-up is moving: no linked Reviews/Referrals row at `Asked` or later, no dated note saying
+  it's in progress, no scheduled touch in the CRM. Where that evidence exists, report the row as
+  covered rather than asking about it.
 
 ### 10. Booking feed ↔ paired pages — AUTO (clear) / SURFACE (ambiguous)
 - **Rule:** every booked session or call belonging to a client with a `Sold`/`Active` engagement
@@ -233,11 +246,41 @@ to copy and the finding is SURFACE.
   carve-out and hand off to CRM Workflow 7, not here. And this check only ever runs
   calendar → Notion: never create a calendar event from a Notion row.
 
+### 11. Opportunities ↔ new client evidence — SURFACE (propose, then write on approval)
+- **Rule:** each `Sold`/`Active` engagement's Opportunities database reflects every problem the
+  client has raised so far, clustered and valued per `references/opportunities.md`, and each row
+  reads as of the latest evidence: a problem a later result solved shows as solved, not as open
+  value.
+- **Scope:** `Sold`/`Active` engagements, plus a `Delivered` one whose page already carries an
+  Opportunities database (re-ups and the build pitch keep drawing on it).
+- **Evidence since the last run** (about two days of overlap; re-reading is harmless because
+  proposals are checked against the live database):
+  - new 💢 Pain Points and 🏆 Wins rows whose `Company` is the engagement's company — the nightly
+    transcript mining has already read the transcripts, so don't read them twice
+  - new or updated ABA Calls / ABA Trainings pages linked in the engagement body
+  - Gmail threads with the client's email domain
+  - new intake-form responses
+- **Fix (SURFACE):** propose; never write in the scheduled run. Each proposal is one of: *merge*
+  into an existing row (new source, sub-pain bullet, value change), *new row*, *value update*
+  (a number the client just gave), or *refresh* (a later result solved a sub-pain or cleared a
+  blocker, a cited source never happened, or a figure predates evidence that changed it). Re-read
+  existing rows against the run's evidence, not just the new evidence against the rows. Read the
+  live database first and prefer a merge. Write every
+  proposal, with its source links and value formula, to `opportunities_<YYYY-MM-DD>.md` and deliver
+  it with SendUserFile, so the session acting on Shaw's reply files from it without re-reading
+  anything. Nothing new → no file, and the engagement reads clean.
+- **Writes happen on Shaw's reply** ("log all" / "log <titles>" / corrections): re-read the
+  database, apply merges before new rows, report what landed. "Log all" means everything proposed,
+  never the exclusions.
+- **Traps:** an engagement with no Opportunities database yet gets one proposed only when there is
+  a real opportunity to put in it — an empty database isn't a deliverable. A win for an existing
+  row is evidence for its value (and the pitch), not a reason to remove it.
+
 ---
 
 ## Digest contract
 
-Every run produces three groups:
+Every run produces five groups (see `workflow-5-sync.md` step 6 for Outstanding deliverables and Opportunities):
 
 - **Changes I made** — each AUTO fix: `E### · field · old → new · (source that drove it)`. A
   Check 10 handoff logs what was created or moved rather than a field diff — e.g.

@@ -19,10 +19,11 @@ This file is the **universal core** — colors, type, voice, icons, logos, the a
 |---|---|
 | A website, marketing page, course page, LMS surface, HTML email | `references/web-composition.md` + `references/components.md` |
 | A still infographic (LinkedIn graphic, social-feed image, PNG one-pager, cheatsheet) | `references/infographic-composition.md` |
-| An embedded figure in an ABA blog post, slide, or doc | `references/infographic-composition.md` (same still-scale composition tokens; `graphic-builder`'s embedded-graphic mode strips the social packaging) |
+| An embedded figure in an ABA blog post, slide, or doc | `references/infographic-composition.md` (same still-scale composition tokens; `design-builder`'s embedded-graphic mode strips the social packaging) |
 | A motion-graphic clip (B-roll, intro card, lower-third overlay, MP4 / `.mov`) | `references/animation-motion.md` |
 | An event / sponsor slide (QR + headshot, 16:9, often handed to a partner or exported to PPTX) | `references/event-slide-composition.md` |
 | A printable document for a partner or client (one-pager, reference sheet, handout PDF) | `references/document-composition.md` |
+| A restyle of an existing slide deck to ABA (Keynote or similar) | `references/deck-restyle.md` |
 | Any voice/copy decision | `references/voice-and-tone.md` |
 
 **Same brand, different rhythms.** The website's hero stack (eyebrow → 2-line H1 → subhead → CTA) does not transfer to a 2-second LinkedIn still or a 4-second B-roll clip — the surface-specific files exist to make that clear.
@@ -39,19 +40,36 @@ This file is the **universal core** — colors, type, voice, icons, logos, the a
 
 | Token | Value | Where it shows up |
 |---|---|---|
-| `--aba-primary` | `#087CA7` | Cerulean. **The brand color.** CTAs, links, focus rings, hero glow, eyebrows, default accent in stills. |
+| `--aba-primary` | `#087CA7` | Cerulean. **The brand color.** CTAs, links, focus rings, eyebrows, default accent in stills. |
 | `--aba-secondary` | `#B80C09` | Cardinal red. Used sparingly — the wordmark red, occasional accents. |
 | `--aba-accent` | `#8FC93A` | Lime. "Available" / "Free" / success / live-event dot / course progress. |
 | `--aba-warning` | `#D19C1D` | Goldenrod. Paid course prices, ★ ratings. |
-| `--aba-error` | `#EE6352` | Coral. Pain-point cards, form errors, ABA chat-bubble color for Claude / AI sender. |
+| `--aba-error` | `#EE6352` | Coral. Pain-point cards, form errors. |
 | `--aba-success` | `#519872` | Forest. Form success states. |
 | `--aba-base-100` | `#010413` | **Page background on dark surfaces.** Near-black with a hair of blue. |
-| `--aba-base-200` | `oklch(20% 0.042 265.755)` | Slightly lifted card surface. |
-| `--aba-base-300` | `oklch(27% 0.041 260.031)` | Borders, dividers, neutral chrome. |
+| `--aba-base-200` | `#0F172B` | Slightly lifted card surface. |
+| `--aba-base-300` | `#1D293D` | Borders, dividers, neutral chrome. |
+
+`--color-claude: #D97757` (Claude's terracotta) exists on the site for **one use only: Claude's logo mark** (e.g. the hero's "Approved Claude SMB Trainer" pill). It is the same in both themes and is not a sixth brand color; never use it for text, fills, or accents.
 
 Foreground text uses **opacity-on-white** on dark surfaces, **opacity-on-`#010413`** on light surfaces. Full scale (`--fg-1` through `--fg-7`) is in `references/colors_and_type.css`.
 
 Behavior at scale (large fills, infographic-sized blocks) and the light-bg inverse palette are covered in `references/infographic-composition.md`.
+
+**Website light theme.** aibuilder.academy defaults to dark (`ABA`) and offers an opt-in light theme (`ABA-light`) via the header's sun/moon icon button. The two themes differ only in the neutrals and the text inks:
+
+| Token | Dark (`ABA`) | Light (`ABA-light`) |
+|---|---|---|
+| base-100 | `#010413` | `#FAFAF7` (paper) |
+| base-200 | `#0F172B` | `#F1F0EA` |
+| base-300 | `#1D293D` | `#E1DFD6` |
+| base-content | `#FAFAF7` | `#010413` (navy) |
+| `--ink-primary` | `#3FA9D6` | `#076A8F` |
+| `--ink-accent` | `#8FC93A` | `#3F6E0E` |
+| `--ink-error` | `#EE6352` | `#B5301E` |
+| `--ink-warning` | `#D19C1D` | `#855A00` |
+
+Brand fills (primary, secondary, accent `#8FC93A` with navy content, status colors) are the same in both themes. The **inks** are the per-theme shade of a brand color used *as text*, because the raw fills fail contrast as text on one of the two backgrounds (lime is ~1.9:1 on paper). The light theme matches the print/still palette (`#FAFAF7` + navy ink). How a web design stays theme-agnostic is in `references/web-composition.md`.
 
 ### Type
 
@@ -70,11 +88,10 @@ Load from Google Fonts:
 
 ### Radii
 
-- `--radius-box`: `0.25rem` — code blocks
-- `--radius-lg`: `0.5rem` — small chips
-- `--radius-xl`: `0.75rem` — status badges, FAQ accordion items
-- `--radius-2xl`: `1rem` — **cards**. The dominant corner on every ABA surface.
-- `--radius-field`: `2rem` — **fully-pilled buttons & input pills** (web only — infographics typically have no buttons).
+- `--radius-box` / `rounded-2xl`: `1rem` — **cards and panels**. The dominant corner on every ABA surface.
+- `--radius-field`: `0.5rem` — **buttons, inputs, the theme toggle, the hero's label pill** (web only — infographics typically have no buttons). Same in both themes. Buttons are softly rounded rectangles, not full pills.
+- `--radius-selector`: `1rem` — badges, checkboxes.
+- `0.25rem` — code blocks.
 
 ### Iconography
 
@@ -82,13 +99,13 @@ Load from Google Fonts:
 
 **Default sizes:**
 - Inline UI icons: `20px` or `22px` (`size-5`)
-- Thumbnail centerpieces (inside card gradient tiles): `48px` (`size-12`)
+- Service-card tier icon (top-right corner of the card, primary ink): `28px` (`size-7`)
 - Live-event dot: `10–12px`
-- Infographic flow arrows: bump `stroke-width` to `2.5–3` — the default 1.5 reads as a hairline render glitch at 22–32px on-canvas. See `graphic-builder` Gotchas.
+- Infographic flow arrows: bump `stroke-width` to `2.5–3` — the default 1.5 reads as a hairline render glitch at 22–32px on-canvas. See `design-builder` Gotchas.
 
 **Coloring:** icons inherit `currentColor`. Tint with `color: #087CA7` / `#8FC93A` / `#EE6352` / `#D19C1D` — never with a stroke override.
 
-Full path constants for the icons used on the live site (`arrowRight`, `check`, `play`, `tools`, `bulb`, `rocket`, `clock`, `calendar`, `envelope`, `user`, `chart`, `chat-bubble`, `bolt`, `cog`, `light-bulb`, `academic-cap`, `sparkles`, `lock`, etc.) are in `references/icons.md`. Social brand marks (`linkedin`, `youtube`, `github`, `x`) are filled, `currentColor`, also in that file.
+Full path constants for the icons used on the live site (`arrowRight`, `check`, `play`, `tools`, `bulb`, `rocket`, `clock`, `calendar`, `envelope`, `user`, `chart`, `chat-bubble`, `bolt`, `cog`, `light-bulb`, `academic-cap`, `sparkles`, `lock`, etc.) are in `references/icons.md`. Social brand marks (`linkedin`, `youtube`, `github`, `x`) and the Claude mark (`claude`, the only icon tinted `--color-claude`) are filled, `currentColor`, also in that file.
 
 **Do not draw new SVGs from scratch.** If a needed icon isn't in the list, copy an equivalent **Heroicons outline** path at 1.5 stroke.
 
@@ -98,7 +115,7 @@ The dark-variant logo is the default (most ABA surfaces are dark).
 
 - **Wordmark (navbar):** wide PNG at `height: 54px`. The skill's `assets/` folder has reference PNGs (`logo-wide-dark.png`, `logo-wide-light.png`). Wordmark is a web/marketing element — not used as decoration in stills or motion graphics.
 - **Square mark (footer / favicon / app icon / corner stamp on stills):** `assets/logo-square-dark-192.png` and `logo-square-dark-512.png`. Render at 40×40 rounded for footer, 32×32 for chips. Straight-corner versions (no rounding baked in): `logo-square-dark-512-sharp.png` / `logo-square-dark-192-sharp.png`.
-- **Partner / "taught at" logos** are always rendered with `filter: brightness(0) invert(1); opacity: 0.4` (marquee) or `opacity: 0.7` (taught-at grid). They never appear in native colors.
+- **Partner / "taught at" logos** are always monochrome, never native colors: `opacity: 0.6` (marquee, `0.8` on hover) or `0.7` (taught-at grid). On the website use the `.mono-logo` class (white on dark, black on light); for a one-off dark surface, `filter: brightness(0) invert(1)`.
 
 ### Drop-in CSS
 
@@ -140,7 +157,7 @@ If you're about to write any of these, rewrite the element with different struct
 - **Side-stripe borders.** Colored `border-left`/`border-right` greater than 1px as accents on cards or callouts. Use full borders, background tints, or nothing.
 
 **Motion:**
-- **Bounce, spring, elastic, scale-overshoot entrances.** Hover/press at 150–200ms color transitions is the whole web motion budget. Animation surfaces extend this slightly (see `references/animation-motion.md`) but the principle — *quiet* — is the same.
+- **Bounce, spring, elastic, scale-overshoot entrances.** Hover/press at 150–200ms color transitions, the logo marquee, and the theme toggle's icon swap are the whole web motion budget. Animation surfaces extend this slightly (see `references/animation-motion.md`) but the principle — *quiet* — is the same.
 
 **Color:**
 - **Pure `#000` or `#fff`.** Page background is `#010413`, foreground is `rgba(255,255,255,0.X)` — never raw black/white. On light surfaces, use `#FAFAF7` and `rgba(1,4,19,0.X)`.
@@ -169,7 +186,7 @@ Before shipping, run two altitudes. The brand is genuinely positioned in a satur
 5. ☐ One accent doing the chromatic work (Cerulean by default).
 6. ☐ Icons are inline SVG, Heroicons outline, stroke 1.5 (or 2.5–3 for emphasis arrows on stills).
 7. ☐ Copy is direct second-person, sentence-case, no AI-hype words, no exclamation points, no emoji (except 🥖 in Shaw's signature line).
-8. ☐ No gradient anywhere except the hero radial glow (web) and the diagonal thumbnail tiles inside service cards (web).
+8. ☐ No color gradients anywhere. (Fade masks on the grid backdrop and marquee edges are transparency ramps, not gradients.)
 9. ☐ No backdrop-blur, no decorative illustrations, no big hero images, no bounce/scale animations.
 10. ☐ Em dashes removed; sentence case for body.
 

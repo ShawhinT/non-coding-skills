@@ -4,7 +4,7 @@ Load this when building a motion-graphic clip (B-roll, intro card, lower-third o
 
 ## The brand motion principle: quiet
 
-ABA's website motion budget is tiny — color-tint hover transitions at 150–200ms, the hero radial-blue glow as a static backdrop, one marquee for partner logos. That restraint carries into animation: ABA motion is **quiet**, not theatrical.
+ABA's website motion budget is tiny — color-tint hover transitions at 150–200ms and one marquee for partner logos; no background glows. That restraint carries into animation: ABA motion is **quiet**, not theatrical.
 
 - **Color transitions, opacity fades, short translates.** That's the motion vocabulary.
 - **No bounces, no spring physics, no elastic / back easings, no overshoot.** Even on display-sized type morphs.
@@ -34,7 +34,7 @@ If the clip needs energy, it comes from the *idea* (a wrench resolving into a sc
 The website allows one moving accent (a marquee, a hover tint). Carry the rule into animations:
 
 - **Stagger, don't choreograph a swarm.** If the composition has five elements, they fade in one by one with a 150ms stagger — they don't all wiggle simultaneously.
-- **Glow-as-entry-signal, not pulse.** A faint Cerulean glow (matching the hero radial) on an element's arrival is allowed. Pulsing the glow on/off as decoration is not.
+- **Glow-as-entry-signal, not pulse.** A faint Cerulean glow on an element's arrival is allowed. Pulsing the glow on/off as decoration is not.
 - **Stillness is the default state.** Held frames are not empty — they're the asset. Don't add idle motion to "keep the clip alive."
 
 ## Overlay accent for karaoke captions (ABA-specific)
@@ -68,7 +68,7 @@ When building a chapter slate for an ABA-tagged video:
 
 - **Never `#000` or `#fff`** on encoded output. Pure black crushes under H.264 and produces banding around Cerulean glows. Use `oklch(0.16 0.01 250)` for dark backgrounds (already in `colors_and_type.css` as the conceptual equivalent of `--aba-base-100`).
 - **Hairline strokes shimmer.** A 1px Cerulean stroke on near-black flickers after compression. Use ≥1.5px, or pair the stroke with a faint same-color glow.
-- **One accent per clip.** Cerulean by default. Brand-mark colors of depicted products (Claude coral, Stripe purple) are fine; they don't count as a second accent.
+- **One accent per clip.** Cerulean by default. Brand-mark colors of depicted products (Claude orange, Stripe purple) are fine; they don't count as a second accent.
 
 ## Quick checklist before rendering an ABA clip
 

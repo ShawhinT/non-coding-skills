@@ -1,7 +1,7 @@
 # 🏆 Wins
 
 Results people report from AI work — time saved, output shipped, a capability unlocked, a change
-in how someone works. One row per win, verbatim in the body. Any AI win from someone Shaw has
+in how someone works. One row per use case (the skill, workflow, or habit that produced the result), verbatim in the body. Any AI win from someone Shaw has
 delivered to counts, whether or not ABA work caused it; attribution lives in the body, not a
 property.
 
@@ -15,18 +15,24 @@ Beyond the title, one property is specific to this database:
 
 | Property | Type | Note |
 |---|---|---|
-| Win | Title | The spine's title property. Three words max |
+| Win | Title | The spine's title property. Three words max, named for the use case ("Credit card recon"), not the feeling ("Saves me neurons") |
 | Avatar | Select | `Founder/CEO` / `Leader` / `IC`. Same scheme and same rules as Q&A, ABA Q&A, and Pain Points — one value, most senior wins, blank when the record doesn't say — so all four tables segment together |
 
-No `Type` and no metric field, deliberately. The quantified bit stays verbatim in the body where
-it can't drift from what was said, and the three-word title carries the topic.
+No `Type` and no metric field, deliberately. The body opens with one bold **Result:** line: the
+before → after in the speaker's own numbers when they gave any, marked qualitative when they
+didn't. The quotes underneath are the evidence, and the three-word title carries the use case.
 
 ## Body template
 
 ```markdown
 ## Win
 
+**Result:** <before → after, in their numbers; or "qualitative:" plus the change>
+
 > <verbatim utterance, blockquoted, unsmoothed>
+
+**Supporting quotes** <optional: smaller results and the before-half, each a bullet with its
+verbatim quote nested under it>
 
 *<one italic line of provenance: where it was said, who relayed it, what surrounded it>*
 
@@ -49,8 +55,7 @@ Two gates, in order. The first asks about the speaker, the second about the utte
 **Is this someone Shaw has delivered to?** A client, a trainee, a workshop participant — anyone
 inside or downstream of delivery. Everything this database feeds assumes that relationship: a
 testimonial needs someone who worked with him, renewal evidence needs a retainer, and "what works"
-needs a result his teaching can be read against. A peer or prospect describing results from their
-own unrelated stack clears every utterance test below and still has nowhere to go — that is a good
+needs a result his teaching can be read against. A peer or a prospect — anyone without a sold engagement, whatever free session they've had — describing results clears every utterance test below and still has nowhere to go — that is a good
 coffee chat, not a win. This is why the attribution-agnostic rule above is narrower than it reads:
 a *client's* win that ABA didn't cause still counts, because the relationship is what earns the
 row, not the cause.
@@ -62,6 +67,10 @@ so everything they report from before it — however cleanly it clears realized,
 quantified — is a win their own stack earned. There is nothing for a testimonial, a renewal, or a
 what-works read to attach to. Their wins start accruing at the *next* session; what a first session
 yields is pain points and questions.
+
+**Group by use case.** Everything one speaker says about one use case in one record is one row:
+the strongest quantified statement leads, other results become supporting quotes. Results that
+don't map to a distinct use case go into one combined row, not several thin ones.
 
 Past that gate, an utterance earns a row when the speaker reports a result that has landed — in
 their work, their team's, or their numbers. Understatement counts, and so does a win relayed

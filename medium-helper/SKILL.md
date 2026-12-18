@@ -87,7 +87,7 @@ as flat PNGs named for what they show (`validation-dms.png`, `bad-approach.png`)
 source and fonts in a `<figure>-src/` subfolder beside them. Re-render from the filed source so the
 folder is self-contained; a Downloads scratch folder is for exploring and goes once he's picked.
 
-**Concept diagrams** (a before/after pair, a process, a tree) are `graphic-builder` work in its
+**Concept diagrams** (a before/after pair, a process, a tree) are `design-builder` work in its
 embedded-graphic mode; this skill supplies the Medium constraints. White background rather than the
 builder's cream, Medium green `#1a8917` for the good or forward side and a muted red `#B4473A` for
 the bad or backward side, 1080px wide, no title or caption chrome because the Medium caption

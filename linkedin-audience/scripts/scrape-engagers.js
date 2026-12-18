@@ -22,6 +22,10 @@
 // person (with the posts they engaged on) on window.__engagerPeople — both also
 // in localStorage under __aba_* keys. Dump them in slices; the whole set will
 // truncate javascript_tool's output.
+//
+// Shaw's own replies under his posts are kept in the per-post rows (so counts
+// still compare against LinkedIn's numComments) but never enter the people
+// list. His vanity slug comes from /voyager/api/me on the first call.
 
 window.__engagers = window.__engagers && !Array.isArray(window.__engagers)
   ? window.__engagers : JSON.parse(localStorage.getItem('__aba_engagers') || '{}');
@@ -38,6 +42,12 @@ window.__scrapeEngagers = async (limit = 5) => {
     'accept': 'application/vnd.linkedin.normalized+json+2.1'
   };
   const pause = ms => new Promise(r => setTimeout(r, ms));
+
+  if (!window.__abaSelf) {
+    const me = await fetch('/voyager/api/me', { headers, credentials: 'include' });
+    const j = me.ok ? JSON.stringify(await me.json()) : '';
+    window.__abaSelf = (j.match(/"publicIdentifier":"([^"]+)"/) || [])[1] || '';
+  }
 
   // MiniProfile entities carry the name, headline and vanity slug. They arrive
   // in included[] and are referenced by entityUrn from the reaction/comment.
@@ -101,7 +111,7 @@ window.__scrapeEngagers = async (limit = 5) => {
   const people = {};
   Object.values(window.__engagers).forEach(p => {
     [...p.reactions.map(r => [r, 'reacted']), ...p.comments.map(c => [c, 'commented'])].forEach(([x, src]) => {
-      if (!x || !x.slug) return;
+      if (!x || !x.slug || x.slug === window.__abaSelf) return;
       const q = people[x.slug] = people[x.slug] || { name: x.name, id: x.slug, headline: x.headline, sources: [], posts: [] };
       if (!q.sources.includes(src)) q.sources.push(src);
       if (!q.posts.includes(p.id)) q.posts.push(p.id);   // by post id: two posts on one date are two posts
@@ -115,6 +125,7 @@ window.__scrapeEngagers = async (limit = 5) => {
   return {
     pulled: todo.map(p => { const e = window.__engagers[p.id]; return p.date + ' ' + e.reactions.length + '/' + e.comments.length; }),
     remaining: POSTS.filter(p => !window.__engagers[p.id]).length,
-    people: window.__engagerPeople.length
+    people: window.__engagerPeople.length,
+    self: window.__abaSelf || 'NOT RESOLVED: Shaw may be in the people list'
   };
 };

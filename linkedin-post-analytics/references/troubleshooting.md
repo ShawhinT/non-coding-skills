@@ -100,7 +100,7 @@ Array.from(li.querySelectorAll('span')).map(s => s.innerText.trim()).filter(t =>
 
 **Cause:** LinkedIn has been moving identity off both places it used to be readable. Two symptoms, one root:
 
-- `scrape-feed-api.js` returns `missing csrf or profileUrn` — your *own* profile URN is no longer in the recent-activity page HTML, so the regex over `document.documentElement.innerHTML` finds nothing even though you're logged in.
+- `scrape-feed-api.js` finds no profile URN, or finds the wrong one — your *own* URN is often missing from the recent-activity page HTML, and in a freshly loaded tab the HTML can carry another member's URN first, so a regex over `document.documentElement.innerHTML` returns zero of your posts with no error. The script now asks `/voyager/api/me` first and uses the HTML only as a fallback.
 - A per-person endpoint 403s — `voyagerRelationshipsDashMemberRelationships` (the degree lookup) rejects a vanity slug. It accepts only the opaque `ACoAA…` member URN. Followers already arrive as URNs, so this fails precisely on the slug-keyed rows: engagers and profile viewers, i.e. every genuinely inbound person in a sweep.
 
 **Fix:** resolve the URN, then call. For your own, `/voyager/api/me` returns it. For anyone else, `positionGroups` still accepts either id form and its response carries the person's `ACoAA…` urn, so one call yields the URN and the current position together — resolve it there and key the record on the URN from then on. Both bundled scripts now do this.

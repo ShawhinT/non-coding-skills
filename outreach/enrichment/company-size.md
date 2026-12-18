@@ -42,13 +42,4 @@ Web search alone lands roughly nine in ten; the misses are common names, hidden 
 
 ## Profile lookup (1–9 contacts, or the cleanup pass)
 
-One tab, sequentially — the browser policy in SKILL.md applies. For each profile, navigate to `linkedin.com/in/<slug>` and read the page text. The employer sits in the first few lines:
-
-```
-[Full Name]
-[Title]
-[Company Name] · [School or other org]
-[Location]
-```
-
-Then search `"[Company] number of employees"` and map to a bucket. Edge cases: no employer shown → profile is private, between jobs, or freelance — mark `Unknown` or `Self-Employed` (`1-10`); a login wall means Shaw isn't signed in — stop and tell him; a redirected slug — confirm the landing URL is the person you meant. URL and identity gotchas are in SKILL.md under "LinkedIn scraping gotchas."
+One tab, sequentially — the browser policy in SKILL.md applies. For each profile, read `linkedin.com/in/<slug>/details/experience/`: it lists every current position with its company link, where the top card shows only one (often a school, side venture or volunteer seat). Pick the primary position per "A sourced row is a position, not a person" in SKILL.md, then open its `/company/<id>/about/` page and read **Company size** (declared range) and **associated members** (member count) — the two headcounts the band is checked against. Map to a bucket. Edge cases: no employer shown → profile is private, between jobs, or freelance — mark `Unknown` or `Self-Employed` (`1-10`); a login wall means Shaw isn't signed in — stop and tell him; a redirected slug — confirm the landing URL is the person you meant. URL and identity gotchas are in SKILL.md under "LinkedIn scraping gotchas."

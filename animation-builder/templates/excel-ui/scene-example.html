@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Excel scene</title>
+<link rel="stylesheet" href="../shared/claude-ui.css">
+<link rel="stylesheet" href="../shared/excel-ui.css">
+<style>
+  /* Rows fill in, then the restyled version of the same sheet fades in over it at 4s. */
+  :root { --cap-x: 960px; --cap-b: 80px; }
+</style></head>
+<body>
+<div id="before"></div>
+<div class="xlb" style="--at:4s"><div id="after"></div></div>
+<div class="caption capio" style="--d:.4s;--e:3.7s">Rows land in your spreadsheet</div>
+<div class="caption capio" style="--d:4.4s">Same data, easier to read</div>
+<script src="../shared/claude-ui.js"></script>
+<script src="../shared/excel-ui.js"></script>
+<script>
+  const sheet = { cols: [['Date', 160], ['Vendor', 520], ['Amount', 240], ['Notes', 940]], num: 2 };
+  const data = [['11/03', 'Acme Rental', 642.5, ''], ['11/04', 'Acme Fuel', 118.32, 'Missing job number'], ['11/06', 'Acme Supply', 287.9, '']];
+  const usd = v => '$' + v.toFixed(2);
+  const base = { file: 'Expense Log.xlsx', tabs: ['November'], sheet };
+  document.getElementById('before').outerHTML = xl({ ...base, rows: data, reveal: 0.4, hl: [{ row: 1, col: 3, at: 2 }] });
+  document.getElementById('after').outerHTML = xl({ ...base, cls: 'styled', rows: data.map(r => [r[0], r[1], usd(r[2]), r[3]]), hl: [{ row: 1, col: 3, at: 0 }] });
+</script>
+</body></html>

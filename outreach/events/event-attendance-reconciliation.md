@@ -4,7 +4,7 @@ Turning a finished Zoom event into a segmented attendee list. This is the mechan
 
 The core problem: **the Zoom participant export usually has no emails.** Guests join without authenticating, so Zoom records only a display name, and every attendee has to be matched to a registrant by name — fuzzy, error-prone, and where all the time goes. Prevent it when you can: turning on Zoom registration or authentication is a *pre*-event setting (Event Series SOP) that removes this whole file's worth of work.
 
-Related: `luma-guest-list.md` (the registration list), `../campaign/tracker-setup.md` (tracker schema, including the post-event columns), `../sync/outreach-sync.md` (advancing status once outreach starts).
+Related: the `luma-helper` skill (the registration list), `../campaign/tracker-setup.md` (tracker schema, including the post-event columns), `../sync/outreach-sync.md` (advancing status once outreach starts).
 
 ## Inputs
 

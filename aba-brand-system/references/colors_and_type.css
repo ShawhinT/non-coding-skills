@@ -18,6 +18,7 @@
   --aba-error:     #EE6352;                      /* Coral red — pain points, errors */
   --aba-success:   #519872;                      /* Forest green — completion */
   --aba-info:      #2573A4;                      /* Steel blue — info */
+  --aba-claude:    #D97757;                      /* Claude's logo mark ONLY; not a brand color */
 
   /* --- Surfaces (dark theme) --------------------------------- */
   --aba-base-100: #010413;                       /* near-black blue page bg */
@@ -53,12 +54,11 @@
   --fs-eyebrow: 0.875rem; /* uppercase eyebrow with 0.2em tracking */
 
   /* --- Radii ------------------------------------------------ */
-  --radius-box: 0.25rem;        /* code blocks */
-  --radius-lg: 0.5rem;          /* small chips */
-  --radius-xl: 0.75rem;         /* status badges, FAQ items */
-  --radius-card: 1rem;          /* rounded-2xl on cards */
-  --radius-selector: 1rem;      /* checkbox/radio container */
-  --radius-field: 2rem;         /* full-pill buttons & inputs */
+  --radius-code: 0.25rem;       /* code blocks */
+  --radius-box: 1rem;           /* cards, panels (rounded-box) */
+  --radius-card: 1rem;          /* rounded-2xl on cards (same as box) */
+  --radius-selector: 1rem;      /* badges, checkbox/radio container */
+  --radius-field: 0.5rem;       /* buttons, inputs, toggle (soft rectangle, not a pill) */
 
   /* --- Spacing rhythm (Tailwind defaults; documented for reference) --- */
   --space-1: 0.25rem;
@@ -73,7 +73,6 @@
 
   /* --- Elevation -------------------------------------------- */
   --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-card-hover: 0 10px 25px -5px color-mix(in srgb, var(--aba-primary) 8%, transparent);
 
   /* --- Motion ----------------------------------------------- */
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
@@ -123,7 +122,7 @@ code, pre, kbd, samp {
 pre {
   background: var(--aba-base-200);
   padding: 1rem;
-  border-radius: var(--radius-box);
+  border-radius: var(--radius-code);
   overflow-x: auto;
 }
 
@@ -160,13 +159,32 @@ pre {
   position: absolute;
   inset: auto 0 0.03em 0;
   height: 0.25em;
-  background: color-mix(in srgb, var(--aba-primary) 90%, transparent);
+  background: color-mix(in srgb, var(--aba-primary) 80%, transparent);
   z-index: -1;
 }
 
-/* Hero radial glow — the one and only gradient on marketing surfaces */
-.hero-glow {
-  background: radial-gradient(ellipse 60% 50% at 50% 40%, rgba(8,124,167,0.12) 0%, transparent 70%);
+
+/* Marker — the site's `marker` utility: thick primary underline behind a phrase */
+.marker {
+  text-decoration: underline 0.28em color-mix(in oklab, var(--aba-primary) 80%, transparent);
+  text-underline-offset: -0.14em;
+  text-decoration-skip-ink: none;
+}
+
+/* Grid backdrop — 56px ruled grid in the ink color, fading out downward.
+   Hero / final-CTA backdrop: an absolutely positioned, aria-hidden layer. */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--aba-base-content) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--aba-base-content) 7%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: -1px -1px;
+  mask-image: linear-gradient(to bottom, black 30%, transparent);
+}
+
+/* Edge fade — masks a horizontal strip (logo marquee) out at both ends */
+.fade-x {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
 }
 
 /* Card base — every card on the marketing site inherits from this */
@@ -174,14 +192,13 @@ pre {
   background: var(--aba-base-200);
   border: 1px solid var(--aba-base-300);
   border-radius: var(--radius-card);
-  transition: border-color var(--dur-base), box-shadow var(--dur-base);
+  transition: border-color var(--dur-base);
 }
 .aba-card:hover {
-  border-color: color-mix(in srgb, var(--aba-primary) 50%, transparent);
-  box-shadow: var(--shadow-card-hover);
+  border-color: var(--aba-primary);
 }
 
-/* Primary CTA pill */
+/* Primary CTA button */
 .btn-primary {
   background: var(--aba-primary);
   color: white;

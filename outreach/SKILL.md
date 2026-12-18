@@ -25,13 +25,12 @@ The folders follow the phases of the flow below. **Find the row for the ask and 
 | Per-row scripts, email-vs-DM formats, follow-up templates, Gmail drafts | `campaign/per-prospect-scripting.md` |
 | Syncing a live campaign — replies, registrations, "move it forward" | `sync/outreach-sync.md` |
 | Reviewing a DM campaign's numbers | `sync/linkedin-benchmarks.md` |
-| Setting up or cloning a Luma event page | `events/luma-page-setup.md` |
-| Who registered for a Luma event | `events/luma-guest-list.md` |
+| Anything inside Luma — guest lists, registrations, waitlists, event page setup | the `luma-helper` skill |
 | Post-event attendee follow-up from a Zoom export | `events/event-attendance-reconciliation.md` |
 
 ## Browser policy
 
-Two browsers are available and the choice is per task, not a default: the **built-in browser** for Sales Navigator work (each read returns the page title with the data, so a mis-navigation is self-evident rather than silently mislabeled, and its DOM reads stay current where the extension's screenshots lag and its batch calls time out); the **Chrome extension** for LinkedIn search sourcing, profile lookups, and DM sweeps, where Shaw's signed-in session lives. **That split assumes Claude Desktop, whose built-in browser is signed in. In Claude Code the built-in browser is Playwright and is NOT signed into LinkedIn — it redirects to `/sales/login` and returns an empty DOM rather than an error — so every LinkedIn task there, Sales Navigator included, runs in the Chrome extension** (`sales-navigator/api-access.md`, Browser). This is a standing instruction and overrides the app's preferred-browser default. Whichever browser: **one tab, sequentially**. Concurrent tabs have tripped LinkedIn's rate limiting, and parallel agents against the extension crash it (it serves one connection) — parallelism is for web-search agents only. A single sequential agent reliably finishes 10–18 lookups; chain batches of ~15.
+On Claude Desktop both browsers are signed into LinkedIn. Use the **built-in browser** for everything Claude only reads — Sales Navigator, profiles, DM threads, company pages (each read returns the page title with the data, so a mis-navigation is self-evident, and its DOM reads stay current where the extension's screenshots lag). Use the **Chrome extension** only for work Shaw finishes by hand in his own browser, such as DMs queued for him to send (`campaign/per-prospect-scripting.md`, Queueing LinkedIn DMs). **In Claude Code the split doesn't hold: the built-in browser there is Playwright and is NOT signed into LinkedIn — it redirects to `/sales/login` and returns an empty DOM rather than an error — so every LinkedIn task there, Sales Navigator included, runs in the Chrome extension** (`sales-navigator/api-access.md`, Browser). This is a standing instruction and overrides the app's preferred-browser default. Whichever browser: **one tab, sequentially**. Concurrent tabs have tripped LinkedIn's rate limiting, and parallel agents against the extension crash it (it serves one connection) — parallelism is for web-search agents only. A single sequential agent reliably finishes 10–18 lookups; chain batches of ~15.
 
 ## The tracker's fields are CRM-owned
 
@@ -173,7 +172,7 @@ Then design the pipeline per the principles above — classify criteria by cost,
 
 ### 2. Build the list
 
-LinkedIn is the default source for cold/warm prospect lists → **`sourcing/linkedin-search.md`** (Chrome extension).
+LinkedIn is the default source for cold/warm prospect lists → **`sourcing/linkedin-search.md`**.
 For a saved **Sales Navigator lead list** — extracting it, validating headcount, sending connection requests — the `sales-navigator/` folder (built-in browser on Desktop, Chrome extension in Claude Code — see Browser policy): **`sales-navigator/lead-lists.md`** to get the rows out, **`headcount.md`** to validate the band, **`connecting.md`** to work it, **`accepts.md`** to see who connected.
 
 Other sources Shaw uses:
@@ -202,7 +201,7 @@ Other enrichments follow the same pattern: extract → web search → browser �
 
 For any campaign that segments by relationship proximity, the segment assignment is only as good as the relationship data behind it. Don't guess warmth from headlines — pull it from the actual record:
 
-- **DM-history sweep (LinkedIn).** For each prospect, read the existing DM thread and classify: `they_reached_out` / `replied` (Shaw initiated, they responded) / `ghosted` (Shaw messaged, no reply) / `never_messaged`. This directly drives segment and send-order, surfaces ready-made openers ("great connecting at X", "congrats on the new role"), and flags who to send *last* (prior ghosts). Run it as one sequential agent in the Chrome extension over ~15 names per batch (Browser policy above), read-only — never touch a compose box.
+- **DM-history sweep (LinkedIn).** For each prospect, read the existing DM thread and classify: `they_reached_out` / `replied` (Shaw initiated, they responded) / `ghosted` (Shaw messaged, no reply) / `never_messaged`. This directly drives segment and send-order, surfaces ready-made openers ("great connecting at X", "congrats on the new role"), and flags who to send *last* (prior ghosts). Run it as one sequential agent over ~15 names per batch (Browser policy above), read-only — never touch a compose box. `linkedin.com/messaging/?searchTerm=<name>` opens the search straight to that person's threads.
 - **Cross-check Kit cohort tags.** Query Kit for ABB/cohort tags (`list_tags` → `list_subscribers_for_tag`, match by email/first name) to catch alumni the LinkedIn data won't show. Alumni are the warmest segment (paying past customers) and their alum status overrides soft exclusions — e.g. an ABB alum who'd otherwise be cut as "too technical" stays in. Log that override as a principle in `disqualified.md`.
 - **Met-in-person is Shaw's knowledge.** DM history and tags won't reveal in-person meetings — ask Shaw, and re-segment when he says "I've met X."
 
@@ -292,9 +291,7 @@ rung headings alone — `## M3`, never `## M3 — due 9/15, drafted (not sent)`.
 is already in `Notes` and `Last Contact`, and a body that also claims it has to be kept in sync by
 hand forever. It won't be: in the Sep 2026 tracker roughly 75 of 106 worked rows still read
 "drafted (not sent)" for messages sent days earlier, because logging updates properties and
-nothing updates the body. That isn't cosmetic — `sync/outreach-sync.md` counts the unsent backlog
-off that exact phrase, so stale headings inflate the backlog and depress the campaign page's
-funnel numbers.
+nothing updates the body.
 
 Two things the body owes in exchange: when the sent wording differed from the draft, replace the
 block with what actually went out (the body is then the only record of it, since `Notes` holds
@@ -305,7 +302,7 @@ a reply is noise that the next drafting pass will read as live.
 
 **One date field on the tracker; mirror later touches, don't add columns.** The tracker holds a single `Next Contact` — resist adding a second date column for FU2 and beyond. The field *advances*: when FU1 goes out it moves to the FU2 date rather than needing a new column. The Promo Calendar holds the campaign-wide schedule of FU rounds; `Next Contact` points at whichever one is next for that person. Each scheduled round should also be **mirrored into an ABA task** (`✉️` icon — it's an email send, body = a `<mention-page>` link back to the campaign page) so it actually surfaces in Shaw's daily briefing — Promo Calendar pages don't feed the briefing on their own. See `notion-helper` for the mirror mechanics.
 
-**Draft, never send.** Shaw sends himself and reports back; your job is to prepare Gmail drafts (`create_draft`), then log once he confirms. `create_draft` can't edit an existing draft, so **draft ONE, let Shaw edit it, diff his version, then apply the diff to the rest of the batch** — don't mass-create before he's reviewed one. The review catches what your own verification structurally cannot: re-reading your drafts confirms they match your intent, never that your intent was right. A wrong subject line, a stale script, or the wrong segment's opener survives every self-check you can run and dies the instant Shaw opens draft #1.
+**Draft, never send.** Shaw sends himself and reports back; your job is to prepare Gmail drafts (`create_draft`), or for LinkedIn DMs to queue each message in its own Chrome tab (`campaign/per-prospect-scripting.md`, Queueing LinkedIn DMs), then log once he confirms. `create_draft` can't edit an existing draft, so **draft ONE, let Shaw edit it, diff his version, then apply the diff to the rest of the batch** — don't mass-create before he's reviewed one. The review catches what your own verification structurally cannot: re-reading your drafts confirms they match your intent, never that your intent was right. A wrong subject line, a stale script, or the wrong segment's opener survives every self-check you can run and dies the instant Shaw opens draft #1.
 
 **Notion bulk updates rate-limit.** Pace batch logging per `notion-helper`, which owns connector mechanics.
 
@@ -330,7 +327,7 @@ Cross-reference Gmail when Shaw asks for updates — search each contact's email
 
 **Draft replies from the campaign's own templates, not from scratch — even when the reply doesn't fit cleanly.** The campaign page has a reply script for each branch (`No`, `Soft No`, `Registered`, etc.); map the incoming message to the nearest one and run it as the base. A decline that carries a *counter-ask* (they pass but pitch their own thing, propose a swap, offer to help) still runs the `No` template as written, then hinges the closing support-offer line ("any way I can support you") into the counter-ask. Reserve bespoke copy for when no template is close — a fully custom draft is the exception, not the reflex.
 
-**Confirming registrations (event campaigns).** The authoritative "who registered" source is the event's own guest list, not the tracker or Gmail — pull it, reconcile against the tracker, and mark only those not already registered, predrafting the campaign's "Registered" share-ask (the repost ask if `Has Following?` = Yes, the "who else do you know" variation if No; rotate the No-Following variation across rows). Luma pull mechanics: `events/luma-guest-list.md`; the reconcile-and-advance logic is part of `sync/outreach-sync.md`.
+**Confirming registrations (event campaigns).** The authoritative "who registered" source is the event's own guest list, not the tracker or Gmail — pull it, reconcile against the tracker, and mark only those not already registered, predrafting the campaign's "Registered" share-ask (the repost ask if `Has Following?` = Yes, the "who else do you know" variation if No; rotate the No-Following variation across rows). Luma pull mechanics: the `luma-helper` skill; the reconcile-and-advance logic is part of `sync/outreach-sync.md`.
 
 ---
 
@@ -338,12 +335,11 @@ Cross-reference Gmail when Shaw asks for updates — search each contact's email
 
 Some campaigns don't ask the prospect to *do* the thing (register, book a call) — they ask a well-connected contact to **amplify** it, i.e. reshare a specific live post. Run these as their own mini-campaign, not as the register funnel's tail:
 
-- **It lives in its own tracker + scripts hub — go there directly.** The lead-getter list is a standalone Notion database with its own DM-scripts page (Ask/FU1/FU2), parallel to and *not* a segment of the campaign's main register-funnel Outreach Tracker. When asked to follow up or sync the lead getters, find that dedicated tracker/hub (search the workspace for "Lead Getters Tracker" / "DM Lead Getters") — the main tracker's segments won't contain them.
 - **The ask points at a live artifact.** The CTA is a reshare of a specific post, so confirm that post is actually published before sending — if it isn't live yet, hold the asks until it is.
 - **Its own funnel: Asked → Replied → Shared → No.** The tracker's Status options already carry `Shared` and `No`; a lead-getter tracker needs nothing more than Name, LinkedIn, Status, Medium, and a single date field.
 - **Warmest-first, and let warmth collapse the message.** For a contact who already reshared unprompted or whom Shaw just saw in person, skip the value pitch entirely — a short, warm opener plus the link ("great seeing you at X — here's another post if you're open to sharing") outperforms the full ask. Reserve the fuller "here's what the workshop is / your audience would value it" ask for colder names.
 - **An amplifier who already said yes but hasn't shared gets a warm check-in, not the cold "last nudge."** The FU2 "last nudge" template assumes no reply; for someone who already agreed, adapt it to acknowledge the yes ("still up for it? no pressure") so you don't re-pitch someone who's already on board. Note the adaptation in the row's italic annotation so Shaw can revert to the verbatim template if he prefers.
-- **Verify the actual repost on the post before nudging, not the DM thread.** A reshare shows on the post's activity, not in the DM conversation, so the tracker can lag reality — glance at the post's reshares before sending a nudge to avoid chasing someone who already shared.
+- **Mark `Shared` from the post's reposts list, not from the DM thread.** The list lives at `linkedin.com/analytics/post/urn:li:activity:<id>/?resultType=RESHARES` (the post's own repost button only opens the repost menu). A "Done!" can mean a repost from a company page the contact runs, which the list shows and their profile feed doesn't — so check it before logging a share or sending a nudge.
 
 ---
 
@@ -351,7 +347,7 @@ Some campaigns don't ask the prospect to *do* the thing (register, book a call) 
 
 After an event the attendee list *is* the lead list — but it has to be built before it can be worked. Process and policy live in the **Post Event** SOP (`sop-helper`); the mechanics live in `events/event-attendance-reconciliation.md`. Read that file before touching a Zoom export.
 
-- **Attendance comes from the Zoom participant log, not Luma.** Luma's `has_joined_event` is wrong in both directions.
+- **For an online event, attendance comes from the Zoom participant log, not Luma's `has_joined_event`** (wrong in both directions). **For an in-person event, it comes from Luma's door check-ins** (`luma-helper`).
 - **The Zoom export usually has no emails** — guests join unauthenticated — so every attendee is matched to a registrant by display name. Budget for it; roughly a third need manual review, and dedupe on the matched registrant rather than the display name.
 - **`utm_source` attributes the click, not the relationship.** The tag travels on forwards; the campaign's own Outreach Tracker is ground truth for who was personally invited.
 - **Segment on engagement, and prefer *when* someone left over *how long* they stayed** — duration ranks late joiners backwards. Segment definitions are per-event; agree them with Shaw rather than reusing the last event's.

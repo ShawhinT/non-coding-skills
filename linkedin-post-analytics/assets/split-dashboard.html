@@ -1,0 +1,546 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.li{font-family:var(--font-anthropic-sans);color:var(--color-fg);max-width:1240px}
+.li-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(30px,4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 var(--cds-gap-sm)}
+.li-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-md)}
+.li-lede{font-size:18px;line-height:1.5;max-width:68ch;margin:0 0 var(--cds-gap-lg)}
+.li-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:var(--cds-gap-sm);margin:0 0 var(--cds-gap-lg)}
+.li-kpi{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md) var(--cds-pad-lg);min-width:0}
+.li-kpi b{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.li-kpi span{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.li h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-xl) 0 var(--cds-gap-xs)}
+.li h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)}
+.li-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-sm)}
+.li-prose{max-width:72ch;line-height:1.6;margin:var(--cds-gap-md) 0}
+.li-fig{position:relative;min-height:360px;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.li-fig svg{position:absolute;inset:0;width:100%;height:100%}
+.li-fig svg text{font-size:12px;fill:var(--cds-text-secondary)}
+.li-fig .li-lab{fill:var(--color-fg);font-size:12px;paint-order:stroke;stroke:var(--color-panel);stroke-width:4px}
+.li-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:13px;line-height:1.4;max-width:240px;z-index:2}
+.li-tip small{color:var(--cds-text-secondary)}
+.li-bar{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;margin:var(--cds-gap-xl) 0 var(--cds-gap-sm)}
+.li-tab{font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer;min-height:40px}
+.li-tab.on{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.li-filter{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:end;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md)}
+.li-filter label{display:flex;flex-direction:column;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.li-filter .pair{display:flex;gap:6px;align-items:center}
+.li-filter input{font:inherit;font-size:16px;width:6.5em;padding:6px 8px;border:1px solid var(--color-border-line);border-radius:6px;background:var(--color-bg);color:var(--color-fg)}
+.li-filter button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.li-count{margin-left:auto;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.li-wrap{overflow-x:auto;margin:var(--cds-gap-xs) 0}
+.li-table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
+.li-table th{text-align:right;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.li-table td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--color-border-line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.li-table th.t,.li-table td.t{text-align:left;white-space:normal;min-width:16em}
+.li-table th.l,.li-table td.l{text-align:left}
+.li-table td.k{font-weight:var(--cds-font-weight-medium)}
+.li-table a{color:var(--color-fg)}
+.li-tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;border:1px solid var(--color-border-line)}
+.li-tag.no{color:var(--color-warn);border-color:var(--color-warn)}
+.li-tag.yes{color:var(--color-ok);border-color:var(--color-ok)}
+.li-empty td{text-align:left;color:var(--color-fg-muted)}
+.li-defs{margin-top:var(--cds-gap-xl);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.li-head{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:baseline;justify-content:space-between}
+.li-week{display:flex;gap:8px;align-items:center;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.li-week select{font-size:15px;min-width:9em}
+.li-kpi small{display:block;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.li-kpi .up{color:var(--color-ok)}.li-kpi .down{color:var(--color-bad)}
+.li-trend{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:var(--cds-gap-sm)}
+.li-tcard{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md);min-width:0}
+.li-tcard h3{margin:0 0 6px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.li-spark{position:relative;height:170px}
+.li-range{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 var(--cds-gap-sm)}
+.li-chip{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer;min-height:32px}
+.li-chip.on{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+#overview>h2:first-of-type{margin-top:var(--cds-gap-lg)}
+.li-spark svg{position:absolute;inset:0;width:100%;height:100%}
+.li-spark svg text{font-size:11px;fill:var(--cds-text-secondary)}
+.li-spark svg text.li-lab{fill:var(--color-fg);font-size:12px;paint-order:stroke;stroke:var(--color-panel);stroke-width:4px}
+@media print{.li-bar,.li-filter,.li-week,.li-range{display:none}}
+</style>
+
+<div class="li">
+  <header id="top">
+    <div class="li-head">
+      <h1 class="li-title">LinkedIn top/bottom split</h1>
+      <label class="li-week">Week ending <select class="dash-select" id="week" data-draw="week" data-source="trend" aria-label="Week ending"></select></label>
+    </div>
+    <p class="li-sub">Trailing 28 days, <span data-draw="v" data-source="summary" data-field="window_label" data-row="0">—</span> · <span data-draw="v" data-source="summary" data-field="n" data-row="0">—</span> original posts · <span data-draw="bf" data-source="summary">—</span></p>
+  </header>
+
+  <div class="li-bar" id="tabs">
+    <button class="li-tab on" type="button" data-tab="overview" aria-pressed="true">Overview</button>
+    <button class="li-tab" type="button" data-tab="rate" aria-pressed="false">Posts by engagement rate</button>
+    <button class="li-tab" type="button" data-tab="reach" aria-pressed="false">Posts by reach</button>
+  </div>
+
+  <section id="overview" data-split="overview">
+    <div class="li-kpis" id="kpis">
+      <div class="li-kpi"><b class="dash-skeleton" data-draw="v" data-source="summary" data-field="total_impressions" data-row="0">—</b><span>impressions</span><small><span data-draw="chg" data-source="change" data-field="mom_impressions_pct" data-row="0">—</span> vs 4 weeks earlier · <span data-draw="chg" data-source="change" data-field="wow_impressions_pct" data-row="0">—</span> vs last week</small></div>
+      <div class="li-kpi"><b class="dash-skeleton" data-draw="v" data-source="summary" data-field="median_rate" data-row="0">—</b><span>median engagement rate</span><small><span data-draw="chg" data-source="change" data-field="mom_rate_pts" data-row="0">—</span> vs 4 weeks earlier · <span data-draw="chg" data-source="change" data-field="wow_rate_pts" data-row="0">—</span> vs last week</small></div>
+      <div class="li-kpi"><b class="dash-skeleton" data-draw="v" data-source="summary" data-field="median_reach" data-row="0">—</b><span>median impressions per post</span><small><span data-draw="chg" data-source="change" data-field="mom_reach_pct" data-row="0">—</span> vs 4 weeks earlier · <span data-draw="chg" data-source="change" data-field="wow_reach_pct" data-row="0">—</span> vs last week</small></div>
+      <div class="li-kpi"><b class="dash-skeleton" data-draw="v" data-source="summary" data-field="max_reach" data-row="0">—</b><span>widest post</span></div>
+    </div>
+
+    <h2 id="trend">Week by week</h2>
+    <div class="li-range" role="group" aria-label="Time range">
+      <button class="li-chip on" type="button" data-range="all" aria-pressed="true">All time</button>
+      <button class="li-chip" type="button" data-range="3m" aria-pressed="false">Past 3 months</button>
+      <button class="li-chip" type="button" data-range="28d" aria-pressed="false">Past 28 days</button>
+    </div>
+    <p class="li-note">Each point is a trailing 28-day window, pulled weekly. Weeks before Dec 5 were backfilled on Dec 9 with each post's numbers as of then, so their reach reads a little high and their rates a little low. Click a point to open that week.</p>
+    <div class="li-trend">
+      <div class="li-tcard"><h3>Median engagement rate</h3><div class="li-spark" id="trend-rate" data-draw="trend" data-field="median_rate" data-source="trend" role="img" aria-label="Median engagement rate by week"></div></div>
+      <div class="li-tcard"><h3>Median impressions per post</h3><div class="li-spark" id="trend-reach" data-draw="trend" data-field="median_reach" data-source="trend" role="img" aria-label="Median impressions per post by week"></div></div>
+      <div class="li-tcard"><h3>Total impressions</h3><div class="li-spark" id="trend-total" data-draw="trend" data-field="total_impressions" data-source="trend" role="img" aria-label="Total impressions by week"></div></div>
+    </div>
+
+    <h2 id="map">Each post by reach and engagement rate</h2>
+    <p class="li-note">Dashed lines are the medians. Posts above both are highlighted. Impressions on a log scale; point at a dot for the post.</p>
+    <div class="li-fig dash-skeleton" id="scatter" data-draw="scatter" data-source="split summary" role="img" aria-label="Scatter plot of each post in the window, impressions against engagement rate, with median lines"></div>
+
+    <h2 id="dual">Posts above both medians</h2>
+    <p class="li-note">Cleared the median on reach and on engagement rate. <span data-draw="v" data-source="summary" data-field="dual_count" data-row="0">—</span> of <span data-draw="v" data-source="summary" data-field="n" data-row="0">—</span> posts.</p>
+    <div class="li-wrap"><table class="li-table" data-source="split" data-row-key="id"><thead><tr><th data-field="eng_rate">eng %</th><th data-field="date">date</th><th data-field="impressions">impr</th><th data-field="reactions">re</th><th data-field="comments">co</th><th data-field="shares">sh</th><th class="l" data-field="format">format</th><th class="l" data-field="repurposed">repurposed</th><th class="t" data-field="title">post</th></tr></thead><tbody data-draw="tbl" data-half="dual"></tbody></table></div>
+
+  </section>
+
+  <div id="filterwrap" hidden>
+    <form class="li-filter" id="filter">
+      <label>Engagement rate (%)<span class="pair"><input id="f-er-min" type="number" step="0.01" placeholder="min" inputmode="decimal"> to <input id="f-er-max" type="number" step="0.01" placeholder="max" inputmode="decimal"></span></label>
+      <label>Impressions<span class="pair"><input id="f-im-min" type="number" step="1" placeholder="min" inputmode="numeric"> to <input id="f-im-max" type="number" step="1" placeholder="max" inputmode="numeric"></span></label>
+      <button type="reset" id="f-reset">Reset</button>
+      <span class="li-count" data-draw="count" data-source="split">—</span>
+    </form>
+    <p class="li-note">The filter hides rows only. Halves, medians and averages stay computed over all posts in the window.</p>
+  </div>
+
+  <section id="by-rate" data-split="rate" hidden>
+    <h2>Posts by engagement rate</h2>
+    <div class="li-kpis">
+      <div class="li-kpi"><b data-draw="v" data-source="summary" data-field="top_avg_rate" data-row="0">—</b><span>top half average</span></div>
+      <div class="li-kpi"><b data-draw="v" data-source="summary" data-field="bottom_avg_rate" data-row="0">—</b><span>bottom half average</span></div>
+      <div class="li-kpi"><b data-draw="v" data-source="summary" data-field="spread" data-row="0">—</b><span>spread between halves</span></div>
+    </div>
+    <h3>Top half</h3>
+    <div class="li-wrap"><table class="li-table" data-source="split" data-row-key="id"><thead><tr><th data-field="eng_rate">eng %</th><th data-field="date">date</th><th data-field="impressions">impr</th><th data-field="reactions">re</th><th data-field="comments">co</th><th data-field="shares">sh</th><th class="l" data-field="format">format</th><th class="l" data-field="repurposed">repurposed</th><th class="t" data-field="title">post</th></tr></thead><tbody data-draw="tbl" data-half="rate-top"></tbody></table></div>
+    <h3>Bottom half</h3>
+    <div class="li-wrap"><table class="li-table" data-source="split" data-row-key="id"><thead><tr><th data-field="eng_rate">eng %</th><th data-field="date">date</th><th data-field="impressions">impr</th><th data-field="reactions">re</th><th data-field="comments">co</th><th data-field="shares">sh</th><th class="l" data-field="format">format</th><th class="l" data-field="repurposed">repurposed</th><th class="t" data-field="title">post</th></tr></thead><tbody data-draw="tbl" data-half="rate-bottom"></tbody></table></div>
+  </section>
+
+  <section id="by-reach" data-split="reach" hidden>
+    <h2>Posts by reach</h2>
+    <div class="li-kpis">
+      <div class="li-kpi"><b data-draw="v" data-source="summary" data-field="median_reach" data-row="0">—</b><span>median reach</span></div>
+      <div class="li-kpi"><b data-draw="v" data-source="summary" data-field="top_share" data-row="0">—</b><span>top post's share of impressions</span></div>
+      <div class="li-kpi"><b data-draw="v" data-source="summary" data-field="top3_share" data-row="0">—</b><span>top three posts' share</span></div>
+      <div class="li-kpi"><b data-draw="v" data-source="summary" data-field="max_over_median" data-row="0">—</b><span>max over median</span></div>
+    </div>
+    <h3>Top half</h3>
+    <div class="li-wrap"><table class="li-table" data-source="split" data-row-key="id"><thead><tr><th data-field="impressions">impr</th><th data-field="date">date</th><th data-field="eng_rate">eng %</th><th data-field="reactions">re</th><th data-field="comments">co</th><th data-field="shares">sh</th><th class="l" data-field="format">format</th><th class="l" data-field="repurposed">repurposed</th><th class="t" data-field="title">post</th></tr></thead><tbody data-draw="tbl" data-half="reach-top"></tbody></table></div>
+    <h3>Bottom half</h3>
+    <div class="li-wrap"><table class="li-table" data-source="split" data-row-key="id"><thead><tr><th data-field="impressions">impr</th><th data-field="date">date</th><th data-field="eng_rate">eng %</th><th data-field="reactions">re</th><th data-field="comments">co</th><th data-field="shares">sh</th><th class="l" data-field="format">format</th><th class="l" data-field="repurposed">repurposed</th><th class="t" data-field="title">post</th></tr></thead><tbody data-draw="tbl" data-half="reach-bottom"></tbody></table></div>
+  </section>
+
+  <details class="li-defs" id="defs">
+    <summary>How the numbers are worked out</summary>
+    <p>Engagement rate is (reactions + comments + shares) / impressions. It leaves out clicks and saves, and poll votes (shown beside the format). Halves are cut at the median; with an odd number of posts the extra one goes to the bottom half. Changes compare the selected window with the one 4 weeks earlier (no shared posts) and with last week's (three weeks shared). Reach is fat-tailed, so it is described by its median, max and share of total rather than an average. Repurposed shows where each post has already been re-run or queued: YTC for YouTube Community, ABN for the newsletter.</p>
+  </details>
+</div>
+
+<script>
+{
+  const num = (v) => (v === null || v === undefined || v === '' ? null : +v);
+  const r2 = (x) => Math.round(x * 100) / 100;
+
+  const pickWeek = (history) => {
+    const weeks = [...new Set(history.map((r) => r.pulled_on))].sort();
+    const want = (dash.params() || {}).week;
+    return weeks.includes(want) ? want : weeks[weeks.length - 1];
+  };
+
+  dash.calc('split', {
+    inputs: ['history'],
+    title: 'Posts in the selected week, with their halves',
+    description: 'The selected weekly pull (latest by default), each post ranked by engagement rate and by impressions and cut into halves at the median.',
+    fn: (history) => {
+      const week = pickWeek(history);
+      const rows = history.filter((p) => p.pulled_on === week).map((p) => ({
+        id: p.id, date: p.date, title: p.title, url: p.url, format: p.format,
+        poll_votes: num(p.poll_votes), impressions: +p.impressions, reactions: +p.reactions,
+        comments: +p.comments, shares: +p.shares, interactions: +p.interactions,
+        eng_rate: +p.eng_rate, repurposed: p.repurposed,
+        pulled_on: p.pulled_on, window_start: p.window_start, window_end: p.window_end, backfilled: p.backfilled
+      }));
+      const half = Math.floor(rows.length / 2);
+      const byRate = rows.slice().sort((a, b) => b.eng_rate - a.eng_rate);
+      const byReach = rows.slice().sort((a, b) => b.impressions - a.impressions);
+      byRate.forEach((r, i) => { r.rate_rank = i + 1; r.rate_half = i < half ? 'top' : 'bottom'; });
+      byReach.forEach((r, i) => { r.reach_rank = i + 1; r.reach_half = i < half ? 'top' : 'bottom'; });
+      rows.forEach((r) => { r.dual = r.rate_half === 'top' && r.reach_half === 'top' ? 'yes' : 'no'; });
+      return rows;
+    }
+  });
+
+  dash.calc('summary', {
+    inputs: ['split'],
+    title: 'Selected week summary',
+    description: 'Totals, medians, half averages and reach concentration over every post in the selected window.',
+    fn: (split) => {
+      if (!split.length) return [];
+      const n = split.length, half = Math.floor(n / 2);
+      const top = split.filter((r) => r.rate_half === 'top'), bot = split.filter((r) => r.rate_half === 'bottom');
+      const total = d3.sum(split, (r) => r.impressions);
+      const reach = split.map((r) => r.impressions).sort((a, b) => b - a);
+      const medReach = d3.median(reach);
+      const topAvg = r2(d3.mean(top, (r) => r.eng_rate)), botAvg = r2(d3.mean(bot, (r) => r.eng_rate));
+      const day = d3.utcParse('%Y-%m-%d'), f = d3.utcFormat('%b %-d'), fy = d3.utcFormat('%b %-d, %Y');
+      const s0 = split[0];
+      return [{
+        n, half, pulled_on: s0.pulled_on, backfilled: s0.backfilled,
+        window_label: f(day(s0.window_start)) + ' to ' + fy(day(s0.window_end)),
+        total_impressions: total,
+        median_rate: r2(d3.median(split, (r) => r.eng_rate)),
+        median_reach: medReach,
+        top_avg_rate: topAvg,
+        bottom_avg_rate: botAvg,
+        spread: Math.round((topAvg / botAvg) * 10) / 10,
+        max_reach: reach[0],
+        top_share: Math.round((reach[0] / total) * 1000) / 10,
+        top3_share: Math.round((d3.sum(reach.slice(0, 3)) / total) * 1000) / 10,
+        max_over_median: Math.round((reach[0] / medReach) * 10) / 10,
+        switchers: top.filter((r) => r.reach_half !== 'top').length,
+        dual_count: split.filter((r) => r.dual === 'yes').length,
+        top_rate_interactions: d3.sum(top, (r) => r.interactions),
+        comment_ratio: r2(d3.sum(split, (r) => r.comments) / d3.sum(split, (r) => r.reactions))
+      }];
+    }
+  });
+
+  dash.calc('trend', {
+    inputs: ['history'],
+    title: 'Headline numbers by week',
+    description: 'For each weekly pull: posts, total impressions, median engagement rate, median impressions per post and top-half average rate.',
+    fn: (history) => d3.groups(history, (r) => r.pulled_on).sort((a, b) => d3.ascending(a[0], b[0])).map(([pulled_on, rs]) => {
+      const rates = rs.map((r) => +r.eng_rate).sort((a, b) => b - a);
+      const half = Math.floor(rates.length / 2);
+      return {
+        pulled_on, backfilled: rs[0].backfilled, posts: rs.length,
+        total_impressions: d3.sum(rs, (r) => +r.impressions),
+        median_rate: r2(d3.median(rates)),
+        median_reach: d3.median(rs, (r) => +r.impressions),
+        top_avg_rate: r2(d3.mean(rates.slice(0, half)))
+      };
+    })
+  });
+
+  dash.calc('change', {
+    inputs: ['trend', 'history'],
+    title: 'Change for the selected week',
+    description: 'Selected week against the window 4 weeks earlier (no shared posts) and against last week (three weeks shared): percent change in impressions and median reach, point change in median engagement rate.',
+    fn: (trend, history) => {
+      const week = pickWeek(history);
+      const i = trend.findIndex((r) => r.pulled_on === week);
+      if (i < 0) return [];
+      const cur = trend[i], wk = trend[i - 1], mo = trend[i - 4];
+      const pct = (a, b) => (b ? Math.round(((a - b) / b) * 1000) / 10 : null);
+      const pts = (a, b) => (b ? r2(a - b) : null);
+      return [{
+        pulled_on: week,
+        mom_impressions_pct: mo ? pct(cur.total_impressions, mo.total_impressions) : null,
+        wow_impressions_pct: wk ? pct(cur.total_impressions, wk.total_impressions) : null,
+        mom_rate_pts: mo ? pts(cur.median_rate, mo.median_rate) : null,
+        wow_rate_pts: wk ? pts(cur.median_rate, wk.median_rate) : null,
+        mom_reach_pct: mo ? pct(cur.median_reach, mo.median_reach) : null,
+        wow_reach_pct: wk ? pct(cur.median_reach, wk.median_reach) : null
+      }];
+    }
+  });
+
+  const PCT2 = ['eng_rate', 'median_rate', 'top_avg_rate', 'bottom_avg_rate', 'avg_rate'];
+  const fmtField = (f, v) => {
+    if (v === null || v === undefined || v === '') return '—';
+    const n = +v;
+    if (PCT2.includes(f)) return n.toFixed(2) + '%';
+    if (f === 'top_share' || f === 'top3_share') return n.toFixed(1) + '%';
+    if (f === 'spread' || f === 'max_over_median') return n.toFixed(1) + 'x';
+    if (f === 'comment_ratio') return n.toFixed(2);
+    if (Number.isFinite(n)) return d3.format(',')(n);
+    return String(v);
+  };
+  window.liFmt = fmtField;
+
+  dash.draw('v', (el) => {
+    const d = dash.data(el.dataset.source);
+    if (d.status !== 'ok' || !Array.isArray(d.data)) {
+      el.textContent = d.status === 'error' ? 'n/a' : '—';
+      if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+      return;
+    }
+    let row;
+    if (el.dataset.where) {
+      const [k, val] = el.dataset.where.split('=');
+      row = d.data.find((r) => String(r[k]) === decodeURIComponent(val));
+    } else row = d.data[+(el.dataset.row || 0)];
+    el.textContent = row ? fmtField(el.dataset.field, row[el.dataset.field]) : '—';
+    el.classList.remove('dash-skeleton');
+  });
+
+  const signed = (n, d) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n).toFixed(d);
+  dash.draw('chg', (el) => {
+    const d = dash.data('change');
+    el.classList.remove('up', 'down');
+    const row = d.status === 'ok' && Array.isArray(d.data) ? d.data[0] : null;
+    const v = row ? row[el.dataset.field] : null;
+    if (v === null || v === undefined) { el.textContent = d.status === 'ok' ? 'n/a' : '—'; return; }
+    el.textContent = el.dataset.field.endsWith('_pts') ? signed(v, 2) + ' pts' : signed(v, 1) + '%';
+    if (v !== 0) el.classList.add(v > 0 ? 'up' : 'down');
+  });
+
+  dash.draw('bf', (el) => {
+    const d = dash.data('summary');
+    const row = d.status === 'ok' && Array.isArray(d.data) ? d.data[0] : null;
+    if (!row) { el.textContent = '—'; return; }
+    el.textContent = row.backfilled === 'yes' ? 'backfilled Dec 9 (numbers as of then)' : 'pulled from LinkedIn that day';
+  });
+
+  dash.draw('week', (sel) => {
+    const d = dash.data('trend');
+    const weeks = d.status === 'ok' && Array.isArray(d.data) ? d.data.map((r) => r.pulled_on).reverse() : [];
+    const day = d3.utcParse('%Y-%m-%d'), f = d3.utcFormat('%b %-d, %Y');
+    sel.replaceChildren(...weeks.map((w, i) => new Option(f(day(w)) + (i === 0 ? ' (latest)' : ''), w)));
+    const want = (dash.params() || {}).week;
+    sel.value = weeks.includes(want) ? want : (weeks[0] || '');
+    sel.onchange = () => dash.setParams({week: sel.value === weeks[0] ? '' : sel.value});
+  });
+
+  dash.draw('trend', (el) => {
+    const d = dash.data('trend');
+    el.replaceChildren();
+    if (d.status !== 'ok' || !Array.isArray(d.data) || !d.data.length) return;
+    const field = el.dataset.field;
+    const all = d.data;
+    const day = d3.utcParse('%Y-%m-%d'), f = d3.utcFormat('%b %-d');
+    const latest = day(all[all.length - 1].pulled_on);
+    const span = {all: Infinity, '3m': 91, '28d': 28}[window.liRange || 'all'] || Infinity;
+    const rows = all.filter((r) => (latest - day(r.pulled_on)) / 864e5 < span);
+    const want = (dash.params() || {}).week;
+    const sel = rows.some((r) => r.pulled_on === want) ? want : rows[rows.length - 1].pulled_on;
+    const fmt = field === 'median_rate' ? (v) => v.toFixed(2) + '%' : (v) => (v >= 10000 ? d3.format('.3~s')(v) : d3.format(',')(Math.round(v)));
+    const tickFmt = field === 'median_rate' ? (v) => d3.format('.1f')(v) + '%' : (v) => d3.format('~s')(v);
+    const W = el.clientWidth, H = el.clientHeight || 170, m = {t: 18, r: 16, b: 22, l: 42};
+    const ext = d3.extent(rows, (r) => r[field]);
+    const pad = (ext[1] - ext[0]) * 0.2 || Math.abs(ext[1]) * 0.1 || 1;
+    const y = d3.scaleLinear().domain([Math.max(0, ext[0] - pad), ext[1] + pad]).range([H - m.b, m.t]).nice(4);
+    const x = d3.scalePoint().domain(rows.map((r) => r.pulled_on)).range([m.l + 8, W - m.r - 8]).padding(rows.length === 1 ? 0.5 : 0);
+    const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', el.getAttribute('aria-label') || '');
+    const ticks = y.ticks(4);
+    const grid = svg.append('g');
+    grid.selectAll('line').data(ticks).join('line')
+      .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (v) => y(v)).attr('y2', (v) => y(v))
+      .style('stroke', 'var(--cds-chart-grid)').attr('stroke-width', 1);
+    grid.selectAll('text').data(ticks).join('text')
+      .attr('x', m.l - 6).attr('y', (v) => y(v)).attr('dy', '.32em').attr('text-anchor', 'end').text(tickFmt);
+    svg.append('g').selectAll('line').data(rows).join('line')
+      .attr('x1', (r) => x(r.pulled_on)).attr('x2', (r) => x(r.pulled_on)).attr('y1', m.t).attr('y2', H - m.b)
+      .style('stroke', 'var(--cds-chart-grid)').attr('stroke-width', 1).attr('stroke-dasharray', '2 3');
+    svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2)
+      .attr('d', d3.line().x((r) => x(r.pulled_on)).y((r) => y(r[field])));
+    const tip = document.createElement('div'); tip.className = 'li-tip'; tip.hidden = true; el.append(tip);
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(r.pulled_on)).attr('cy', (r) => y(r[field]))
+      .attr('r', (r) => (r.pulled_on === sel ? 6 : 3.5))
+      .style('fill', (r) => (r.pulled_on === sel ? dash.colors[0] : 'var(--color-panel)'))
+      .style('stroke', dash.colors[0]).attr('stroke-width', 1.5).style('cursor', 'pointer')
+      .on('pointerenter', (ev, r) => {
+        tip.textContent = 'Week ending ' + f(day(r.pulled_on)) + ': ' + fmt(r[field]) + (r.backfilled === 'yes' ? ' (backfilled)' : '');
+        tip.hidden = false;
+        tip.style.left = Math.min(Math.max(x(r.pulled_on) - 80, 0), Math.max(W - 200, 0)) + 'px';
+        tip.style.top = Math.max(y(r[field]) - 46, 0) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; })
+      .on('click', (ev, r) => dash.setParams({week: r.pulled_on === all[all.length - 1].pulled_on ? '' : r.pulled_on}));
+    const first = rows[0], last = rows[rows.length - 1];
+    if (rows.length > 1) svg.append('text').attr('x', x(first.pulled_on)).attr('y', H - 6).attr('text-anchor', 'start').text(f(day(first.pulled_on)));
+    svg.append('text').attr('x', x(last.pulled_on)).attr('y', H - 6).attr('text-anchor', rows.length > 1 ? 'end' : 'middle').text(f(day(last.pulled_on)));
+    const s = rows.find((r) => r.pulled_on === sel);
+    svg.append('text').attr('class', 'li-lab').attr('x', Math.min(Math.max(x(sel), m.l + 24), W - 30)).attr('y', Math.max(y(s[field]) - 10, 12))
+      .attr('text-anchor', 'middle').text(fmt(s[field]));
+  });
+}
+</script>
+
+<script>
+{
+  const dayFmt = d3.utcFormat('%b %-d');
+  const parseDay = d3.utcParse('%Y-%m-%d');
+  const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//.test(u) ? u : null);
+
+  window.liFilter = window.liFilter || {};
+  const passes = (r) => {
+    const f = window.liFilter;
+    return (f.erMin == null || r.eng_rate >= f.erMin) && (f.erMax == null || r.eng_rate <= f.erMax) &&
+      (f.imMin == null || r.impressions >= f.imMin) && (f.imMax == null || r.impressions <= f.imMax);
+  };
+
+  const COLS = {
+    rate: ['eng_rate', 'date', 'impressions', 'reactions', 'comments', 'shares', 'format', 'repurposed', 'title'],
+    reach: ['impressions', 'date', 'eng_rate', 'reactions', 'comments', 'shares', 'format', 'repurposed', 'title']
+  };
+
+  dash.draw('tbl', (tb) => {
+    const d = dash.data('split');
+    tb.replaceChildren();
+    const which = tb.dataset.half;
+    const cols = which.startsWith('reach') ? COLS.reach : COLS.rate;
+    if (d.status !== 'ok') {
+      const tr = document.createElement('tr'); tr.className = 'li-empty';
+      const td = document.createElement('td'); td.colSpan = cols.length;
+      td.textContent = d.status === 'error' ? 'The posts file failed to load.' : '—';
+      tr.append(td); tb.append(tr); return;
+    }
+    let rows;
+    if (which === 'dual') rows = d.data.filter((r) => r.dual === 'yes').sort((a, b) => b.eng_rate - a.eng_rate);
+    else {
+      const [key, half] = which.split('-');
+      rows = d.data.filter((r) => r[key + '_half'] === half)
+        .sort(key === 'rate' ? (a, b) => b.eng_rate - a.eng_rate : (a, b) => b.impressions - a.impressions);
+    }
+    const shown = which === 'dual' ? rows : rows.filter(passes);
+    if (!shown.length) {
+      const tr = document.createElement('tr'); tr.className = 'li-empty';
+      const td = document.createElement('td'); td.colSpan = cols.length;
+      td.textContent = rows.length ? 'No posts in this half match the filter.' : 'No posts.';
+      tr.append(td); tb.append(tr); return;
+    }
+    shown.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      cols.forEach((c, i) => {
+        const td = document.createElement('td');
+        if (i === 0) td.className = 'k';
+        if (c === 'date') td.textContent = dayFmt(parseDay(r.date));
+        else if (c === 'eng_rate') td.textContent = r.eng_rate.toFixed(2) + '%';
+        else if (c === 'impressions' || c === 'reactions' || c === 'comments' || c === 'shares') td.textContent = d3.format(',')(r[c]);
+        else if (c === 'format') { td.className = 'l'; td.textContent = r.poll_votes ? r.format + ' · ' + r.poll_votes + ' votes' : r.format; }
+        else if (c === 'repurposed') {
+          td.className = 'l';
+          const s = document.createElement('span'); s.className = 'li-tag ' + (r.repurposed === 'No' ? 'no' : 'yes');
+          s.textContent = r.repurposed; td.append(s);
+        } else if (c === 'title') {
+          td.className = 't';
+          const u = safeUrl(r.url);
+          if (u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.title; td.append(a); }
+          else td.textContent = r.title;
+        }
+        tr.append(td);
+      });
+      tb.append(tr);
+    });
+  });
+
+  dash.draw('count', (el) => {
+    const d = dash.data('split');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    el.textContent = 'Showing ' + d.data.filter(passes).length + ' of ' + d.data.length + ' posts';
+  });
+
+  dash.draw('scatter', (el) => {
+    const d = dash.data('split'), s = dash.data('summary');
+    el.replaceChildren();
+    if (d.status !== 'ok' || s.status !== 'ok' || !s.data) {
+      if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+      if (d.status === 'error') { const p = document.createElement('p'); p.className = 'li-note'; p.style.padding = '16px'; p.textContent = 'The posts file failed to load.'; el.append(p); }
+      return;
+    }
+    el.classList.remove('dash-skeleton');
+    const sum = s.data[0];
+    const W = el.clientWidth, H = el.clientHeight || 360;
+    const m = {t: 18, r: 18, b: 40, l: 52};
+    const x = d3.scaleLog().domain([200, 4000]).range([m.l, W - m.r]);
+    const yMax = Math.ceil(d3.max(d.data, (r) => r.eng_rate) + 0.5);
+    const y = d3.scaleLinear().domain([0, yMax]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Impressions against engagement rate for each post');
+    const xt = W < 520 ? [300, 1000, 3000] : [300, 500, 1000, 2000, 3000];
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(xt).tickFormat(d3.format(',')).tickSizeOuter(0))
+      .call((g) => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(Math.min(yMax, 5)).tickFormat((v) => v + '%').tickSizeOuter(0))
+      .call((g) => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+    svg.append('text').attr('x', W - m.r).attr('y', H - 6).attr('text-anchor', 'end').text('impressions');
+    svg.append('text').attr('x', m.l + 4).attr('y', m.t + 4).attr('dy', '.7em').text('engagement rate');
+    const ref = (x1, y1, x2, y2) => svg.append('line').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2)
+      .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+    ref(x(sum.median_reach), m.t, x(sum.median_reach), H - m.b);
+    ref(m.l, y(sum.median_rate), W - m.r, y(sum.median_rate));
+    svg.append('text').attr('x', W - m.r).attr('y', m.t + 4).attr('dy', '.7em').attr('text-anchor', 'end').text('above both medians');
+    const tip = document.createElement('div'); tip.className = 'li-tip'; tip.hidden = true; el.append(tip);
+    const dots = svg.append('g').selectAll('circle').data(d.data).join('circle')
+      .attr('cx', (r) => x(r.impressions)).attr('cy', (r) => y(r.eng_rate))
+      .attr('r', (r) => (r.dual === 'yes' ? 7 : 5.5))
+      .style('fill', (r) => (r.dual === 'yes' ? dash.colors[0] : 'var(--cds-chart-muted)'))
+      .style('stroke', 'var(--color-panel)').style('stroke-width', 1.5).style('cursor', 'pointer');
+    if (W >= 560) {
+      const labelIds = new Set(d.data.filter((r) => r.dual === 'yes' || r.reach_rank <= 3).map((r) => r.id));
+      svg.append('g').selectAll('text').data(d.data.filter((r) => labelIds.has(r.id))).join('text')
+        .attr('class', 'li-lab')
+        .attr('x', (r) => x(r.impressions) + (x(r.impressions) > W - 200 ? -10 : 10))
+        .attr('y', (r) => y(r.eng_rate) + 4)
+        .attr('text-anchor', (r) => (x(r.impressions) > W - 200 ? 'end' : 'start'))
+        .text((r) => (r.title.length > 30 ? r.title.slice(0, 29) + '…' : r.title));
+    }
+    const show = (ev, r) => {
+      tip.replaceChildren();
+      const t = document.createElement('div'); t.textContent = r.title;
+      const sm = document.createElement('small');
+      sm.textContent = dayFmt(parseDay(r.date)) + ' · ' + d3.format(',')(r.impressions) + ' impressions · ' + r.eng_rate.toFixed(2) + '% · ' + r.comments + ' comments';
+      tip.append(t, sm); tip.hidden = false;
+      const [px, py] = d3.pointer(ev, el);
+      tip.style.left = Math.min(Math.max(px + 12, 8), W - 250) + 'px';
+      tip.style.top = Math.max(py - 60, 8) + 'px';
+    };
+    dots.on('pointerenter', show).on('pointermove', show).on('pointerleave', () => { tip.hidden = true; })
+      .on('click', show);
+  });
+
+  // Tabs, range and filter: listeners only; they set attributes and re-run drawings.
+  const tabs = document.querySelectorAll('.li-tab');
+  const sections = document.querySelectorAll('section[data-split]');
+  const ids = {overview: 'overview', rate: 'by-rate', reach: 'by-reach'};
+  const open = (name, link) => {
+    if (!ids[name]) name = 'overview';
+    tabs.forEach((b) => { const on = b.dataset.tab === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    sections.forEach((s) => { s.hidden = s.dataset.split !== name; });
+    document.querySelectorAll('#filterwrap').forEach((w) => { w.hidden = name === 'overview'; });
+    if (link) dash.setLink(ids[name]);
+  };
+  tabs.forEach((b) => b.addEventListener('click', () => open(b.dataset.tab, true)));
+  const fromHash = Object.keys(ids).find((k) => '#' + ids[k] === location.hash);
+  if (fromHash) open(fromHash, false);
+
+  window.liRange = window.liRange || 'all';
+  document.querySelectorAll('.li-chip').forEach((b) => b.addEventListener('click', () => {
+    window.liRange = b.dataset.range;
+    document.querySelectorAll('.li-chip').forEach((c) => { const on = c === b; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    dash.draw('trend');
+  }));
+
+  const readF = () => {
+    const val = (id) => { const e = document.getElementById(id); return e && e.value !== '' ? +e.value : null; };
+    window.liFilter = {erMin: val('f-er-min'), erMax: val('f-er-max'), imMin: val('f-im-min'), imMax: val('f-im-max')};
+    dash.draw('tbl'); dash.draw('count');
+  };
+  const form = document.getElementById('filter');
+  if (form) {
+    form.addEventListener('input', readF);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('reset', () => setTimeout(readF, 0));
+  }
+
+  let before = 'overview';
+  window.addEventListener('beforeprint', () => {
+    const on = document.querySelector('.li-tab.on'); before = on ? on.dataset.tab : 'overview';
+    sections.forEach((s) => { s.hidden = false; });
+  });
+  window.addEventListener('afterprint', () => open(before));
+}
+</script>

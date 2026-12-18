@@ -140,6 +140,15 @@ Default to **less-rather-than-more** if a permission level is ambiguous. Better 
 under-share than over-share. When in doubt, check with Shaw or send a confirming
 email before publishing.
 
+### Trustpilot reviews
+
+A Trustpilot review has no Permission answer. Posting it publicly clears the quote and
+the name it was posted under, nothing more. Adding role or company is Shaw's call, made
+before publishing. When he wants them, take the title from the organization's own public
+page rather than a CRM or Friends row, which go stale, and keep its exact scope: a local
+board's chair is not the chair of the whole organization. Log on the row where the title
+came from and that the person hasn't confirmed it.
+
 ### Anonymous attribution research
 
 When permission is "Yes, anonymous" (or any free-text variant that grants
@@ -150,7 +159,7 @@ publish-permission but blocks name/company), build the descriptor in two parts:
 2. **Industry descriptor.** Web-search the company for size + segment. Aim broad
    enough that the company isn't identifiable: "mid-size logistics SaaS"
    works (hundreds of companies fit), "freight-visibility platform"
-   doesn't (a handful of named players in that segment basically IDs them). Default shape:
+   doesn't (~3 named players in that segment basically IDs them). Default shape:
    `[size]-[adjective] [industry] [SaaS / platform / firm]`.
 
 Confirm the descriptor in the approval ask. Free-text permission answers

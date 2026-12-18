@@ -3,7 +3,7 @@
 Use when a discovery call gets booked — either detected during a Workflow 1 sync (a Calendly
 booking surfaced in Gmail) or when Shaw mentions in chat that a discovery call was booked.
 
-This workflow is the **execution layer** for the Discovery Call SOP. The SOP owns intent,
+This workflow is the **execution layer** for the Intro Call SOP. The SOP owns intent,
 policy, the question bank, the confirmation email template, and the alias list; this workflow
 owns the tool calls, database IDs, payload shapes, and orchestration order. Read the Discovery
 Call SOP before running — it's the source of truth for the *what* and *why*. `notion-helper`
@@ -64,8 +64,8 @@ Calls page, links it bidirectionally with the CRM record, and populates the pre-
 all without asking Shaw first. Do **not** create the ABA Calls page yourself; meeting-prep
 is the single creator, so it doesn't get made twice.
 
-After meeting-prep returns, log the Calendly question answers in the ABA Calls page body
-(per the Discovery Call SOP).
+The Calendly question answers land verbatim as the first block of Pre-Call Research, which is
+`meeting-prep`'s Intake responses block. After meeting-prep returns, confirm they're there.
 
 ## Step 4 — Create the follow-up task
 
@@ -91,7 +91,7 @@ already running" section in `email-helper/SKILL.md`.
 Once email-helper is loaded, its **"Calendly notification threads"** section owns the threading
 mechanics (reply inside the Calendly notification thread, addressed to the invitee's email pulled
 from the notification body — or the contact-form / sales thread if the lead came in that way). The
-Discovery Call SOP carries the canonical template and question selection; find it via the SOPs
+Intro Call SOP carries the canonical template and question selection; find it via the SOPs
 page rather than a hardcoded path.
 
 ## Step 6 — Confirm

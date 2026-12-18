@@ -14,18 +14,18 @@ Bundled with this skill so it has no external dependencies. Reference these in H
 
 ## Conventions
 
-- **The site is dark, so the dark-variant logo is the default.** Reach for light-variant only when explicitly designing for a light surface.
+- **The site defaults to dark, so the dark-variant logo is the default.** The light variant is for light surfaces, including the site's opt-in light theme (which swaps them automatically).
 - **Square mark in the navbar** is paired with the wordmark text in Manrope 700: `<img> [40px] + <span>AI Builder Academy</span>`. The wide wordmark replaces both.
 - **Footer logo** is the 192px square mark, rendered at 40×40 with `border-radius: 8px`.
 - **Never** stretch, recolor, drop a shadow on, or overlay the logo. If you need it on a busy photo, put it on a dark/light flat surface first.
 
 ## "Taught at" / partner logos
 
-The site shows a marquee of partner wordmarks (Google, Microsoft, Meta, AWS, NCSL, CEI, Matson, etc.) **inverted to white at 40% opacity**:
+The site shows a marquee of partner wordmarks (Google, Microsoft, Meta, AWS, NCSL, CEI, Matson, etc.) **in monochrome at 60% opacity**. On the website, use the `.mono-logo` class (white on the dark theme, black on the light theme). For a one-off dark surface:
 
 ```css
 filter: brightness(0) invert(1);
-opacity: 0.4;
+opacity: 0.6;
 ```
 
 Don't bundle partner logos with this skill — pull them from the live site or the user's `assets/logos/` folder when needed.

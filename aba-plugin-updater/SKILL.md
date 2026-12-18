@@ -7,6 +7,8 @@ description: "Prepare a change to Shaw's aba-plugins marketplace repo (the publi
 
 Prepares changes to the `aba-plugins` marketplace repo — the public plugin clients install with `/plugin install aba-skills@aba` — as a **handoff doc for Claude Code**, which executes the change natively in the repo on Shaw's machine.
 
+The repo is `~/Documents/_code/_stv/_repos/aba-plugins`, and it is the only place a plugin change lands. The same three skills also appear in `non-coding-skills` (a synced mirror in the same parent folder) and in the plugin install cache under `~/.claude/plugins/cache/`; both are copies, so a search by skill name finds them first. Use this path, not a search.
+
 ## Why a handoff, not a direct edit
 
 The final step (git push) always needs Shaw's credentials, so a Cowork session could never ship end-to-end. Worse, sandbox git writes leave damage even when they succeed: the mount blocks deletes, so every commit strands `.git` lock files (`index.lock`, `HEAD.lock`, tmp objects) that break the next git write until Shaw clears them by hand (observed 8/19/26). Since a human step is unavoidable either way, the reliable split is: Cowork owns the thinking, Claude Code owns the repo.

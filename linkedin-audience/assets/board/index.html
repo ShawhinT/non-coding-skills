@@ -1,4 +1,5 @@
 <title>LinkedIn Sweep Board</title>
+<meta name="claude:search" content="A weekly board of LinkedIn contacts to act on, sorted into Connect, DM and Nurture tabs. Each card shows a face, role, company, fit and warmth scores, engagement signals and the suggested next message. Works like a lightweight CRM triage queue.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -178,7 +179,7 @@ function card(p){
     ${(p.flags||[]).length ? `<div class="chips">${p.flags.map(f=>`<span class="chip c-flag">Review: ${esc(f)}</span>`).join("")}</div>` : ""}
     <div class="chips"><span class="chip c-status">${esc(p.status)}</span><span class="chip t-${et}">${esc(TRACKS.find(t=>t[0]===et)[1])}</span></div>
     <div class="chips" aria-label="Engagement"><span class="chip c-warm">Warmth ${p.warmth ?? 0}</span>${p.signal.split(/\s*[·,+]\s*/).filter(Boolean).map(s => `<span class="chip c-signal">${esc(s.charAt(0).toUpperCase()+s.slice(1))}</span>`).join("")}</div>
-    <div class="why">${esc(p.why)}</div>
+    ${p.opener && p.attention ? `<div class="fitwhy">Opener: ${esc(p.opener)}</div>` : ""}
     ${p.last ? `<div class="msg"><span class="when">Their last message · ${esc(p.last.date)}</span>${esc(p.last.text)}</div>` : ""}
     <div class="actions">${p.last ? `<a class="open" style="margin-left:0" href="${esc(p.last.thread)}" target="_blank" rel="noopener">Thread →</a>` : ""}<a class="open" href="${esc(p.url)}" target="_blank" rel="noopener">Profile →</a></div>`;
   return d;
@@ -187,11 +188,12 @@ function renderMain(){
   const m = document.getElementById("main"); m.innerHTML = "";
 
   const groups = [
-    {title:"Needs your attention", desc:"You have something to do.", on:true, empty:SECTIONS[tab].need},
-    {title:"No action needed", desc:"Waiting on them, or the thread is wrapped up.", on:false, empty:SECTIONS[tab].wait},
+    ...(tab === "dm" ? [{title:"Needs a reply", desc:"They wrote last and are waiting on you.", f:p => p.attention && p.section === "reply", empty:"No one is waiting on a reply."}] : []),
+    {title:"Needs your attention", desc:"You have something to do.", f:p => p.attention && !(tab === "dm" && p.section === "reply"), empty:SECTIONS[tab].need},
+    {title:"No action needed", desc:"Waiting on them, or the thread is wrapped up.", f:p => !p.attention, empty:SECTIONS[tab].wait},
   ];
   for (const s of groups){
-    const list = people.filter(p => p.tab === tab && !!p.attention === s.on && (track === "all" || effTrack(p) === track));
+    const list = people.filter(p => p.tab === tab && s.f(p) && (track === "all" || effTrack(p) === track));
     const sec = document.createElement("section"); sec.className = "group";
     sec.innerHTML = `<div class="ghead"><h2>${esc(s.title)} <span class="sub">${list.length}</span></h2></div>`;
     if (!list.length){ const e = document.createElement("div"); e.className = "empty"; e.textContent = track === "all" ? s.empty : "No one on this track here."; sec.appendChild(e); }

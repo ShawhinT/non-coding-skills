@@ -28,6 +28,10 @@ Syllabus block is RAW HTML, not a markdown table.
   Duration, Location, Participants, Prerequisites). Escape & as &amp;.
 - Duration row mirrors the engagement shape, e.g. "4 sessions (90 min each)"
   or "1 session (3.5 hours total)".
+- When a row covers more than one offering, split the cell with <br> and lead
+  each line with a semibold sub-label:
+  <span class="sublabel">1:1 workshops:</span> Remote (Google Meet)<br><span class="sublabel">Team workshop:</span> In person (Dallas)
+  Use the class, not <strong> (too heavy next to the bold row labels).
 -->
 <table class="syllabus">
 <tr><td><strong>Training Title:</strong></td><td><Title></td></tr>

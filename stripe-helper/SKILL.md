@@ -1,5 +1,5 @@
 ---
-name: stripe-helper
+name: "stripe-helper"
 description: Handle Shaw's Stripe operations — creating and sending invoices, generating payment links, and pulling reporting data (balance, recent payments, customer history). Use this skill whenever Shaw mentions Stripe, invoicing a client, billing someone, sending a payment link, checking what someone has paid, or any reference to charges, refunds, or revenue activity. Triggers include "send X an invoice", "bill X for Y", "create a Stripe invoice", "make a payment link", "how much did X pay", "what's my Stripe balance", "did X's invoice go through", "void this invoice", "refund X", "check my Stripe", or any casual phrasing like "throw an invoice on the books for X". Even when Shaw doesn't say "Stripe" explicitly — anything about billing a client, generating a paid link, or looking up payment history — this skill should fire.
 ---
 
@@ -47,6 +47,7 @@ Observed as of this writing — treat as a starting map to re-verify, not a cont
 | Available | Absent |
 |---|---|
 | `PostPrices`, `PostPricesPrice` | `PostCheckoutSessions` (and all Checkout Session writes) |
+| `PostCoupons`, `PostCouponsCoupon` (rename) | `amounts_due` on `PostInvoices` (payment plans), rejected as unknown |
 | `PostPaymentLinks`, `PostPaymentLinksPaymentLink` | `PostSubscriptions`, `PostSubscriptionsSubscription` |
 | `PostInvoices`, `PostInvoiceitems` | subscription schedules (any operation) |
 | `PostInvoicesInvoiceFinalize` | `PostInvoicesInvoice` (invoice update — even on a draft) |
@@ -58,6 +59,11 @@ Observed as of this writing — treat as a starting map to re-verify, not a cont
 `stripe_api_search` is not a reliable way to discover what's available — it requires `intent` and
 `resource` arguments and still returns empty for these lookups. Probe candidate operation IDs with
 `stripe_api_details` instead; that's what mapped the invoice-item wall above.
+
+**A parameter listed by `stripe_api_details` can still be rejected live.** It reads a preview
+version of the API spec, newer than the version this account runs: `amounts_due` is documented
+there and fails as "unknown parameter" (12/15/26). Treat a listed parameter as a candidate; the
+first real call is the test, so make it on a draft before promising Shaw the outcome.
 
 **The practical consequence: anything subscription-shaped is a dashboard job.** Creating a
 subscription, capping one at N cycles, setting `cancel_at`, or generating a Checkout Session all
@@ -104,8 +110,8 @@ The two resolutions look different:
   permanent and lands in the live catalog. Then tell the `engagements` skill it needs a matching
   `Offer` multi-select option.
 - **A one-off deviation** (courtesy rate, bundled favor) — don't mint a price for it. Never
-  create a price purely to make a total come out right, e.g. a $6,000 price when the deal is
-  4 × the $1,500 workshop. Shaw builds that line item in the dashboard.
+  create a price purely to make a total come out right; N × a catalog price is `quantity: N`.
+  Shaw builds that line item in the dashboard.
 
 ## Sending an invoice (the standard workflow)
 
@@ -113,11 +119,10 @@ Stripe doesn't have a single "send invoice" action — follow this order:
 
 0. **Ground the amount in the agreement, not a summary.** Before touching Stripe, confirm what was actually agreed from the source — the email thread with the client, not CRM notes (notes lag and compress; a restructured deal can change the total). Watch for a price the client never restated in writing: if they replied "let's do it" to a two-option email, the number is implied, not confirmed, and the invoice line is what pins it down. Then reconcile against the live catalog per the section above.
 1. **Find or create the customer.** Search by email first to avoid duplicates (`search_stripe_resources` with `customers:email~"domain.com"`). Only call `create_customer` if no match.
-2. **Assemble the full spec and confirm it with Shaw — before creating anything.** See
-   "Creation is the commit point" below for why this sits here rather than before finalize.
-   Show him the exact strings that will render on the client's invoice: line item text, memo
-   text, quantity, amount, due date, payment methods. Wait for explicit OK. This is the rule
-   even when the request feels obvious.
+2. **Show Shaw the spec, then build one draft for him to preview.** List the strings that will
+   render (line item, memo, quantity, amount, coupon, due date, payment methods), build a single
+   draft, and have him open it in the dashboard's **Preview** before building anything else. See
+   "Creation is the commit point" below for why the preview, not the chat summary, is the gate.
 3. **Create the draft invoice** with `PostInvoices`, setting everything at once — `customer`,
    `days_until_due` or `due_date`, `description` (the memo), and
    `payment_settings.payment_method_types`. None of these can be changed afterward.
@@ -126,22 +131,32 @@ Stripe doesn't have a single "send invoice" action — follow this order:
    price. Did you mean pricing?"). It also accepts `quantity`, `description`, `amount`,
    `period`, `discounts`, and inline `price_data`; use `price_data` (with `product` set) when
    the amount is a genuine one-off, so revenue still rolls up to the right product. Never
-   create a standing catalog price to fake a total — e.g. don't mint a $6,000 price when the
-   deal is 4 × the $1,500 workshop; that's `quantity: 4`.
+   create a standing catalog price to fake a total; N × the workshop price is `quantity: N`.
    - **Line item = what they bought. Memo = what's included.** Keep the line item to the offer
      name as it appears in the catalog (`1:1 Claude Workshop`) and put scope detail in the
      invoice-level `description` (the "Memo"). The line item renders in a narrow column and a
-     long string wraps badly; the memo has room to breathe. So: memo carries participant
-     counts, session structure, delivery format, coverage period. It should not restate
-     discount math or installment arithmetic — that belongs in the proposal, not the bill.
-   - Set `period` on multi-month work so revenue lands in the right month.
+     long string wraps badly; the memo has room to breathe. The memo is one or two sentences:
+     format, participant count, and what each participant gets. Leave out the client's name
+     (the customer block shows it), delivery details, and discount or installment math — that
+     belongs in the proposal, not the bill.
+   - Set `period` on multi-month work so revenue lands in the right month. Stripe prints the
+     period under the line, so keep dates out of the description.
+   - **A standard discount is a price, not a coupon.** The volume discount (buy 2 get 1 free on
+     3+ workshops) is the product's second price, nicknamed "Volume". Bill all units at that
+     price and write the line as the product name plus `(volume discount)`, e.g.
+     `1:1 Claude Workshop (volume discount)`. A coupon can't do this: percent coupons allow 2
+     decimals (33.33% off $13,500 leaves $9,000.45), and Stripe won't apply the same coupon twice.
+   - **A coupon is only for a deal-specific discount in the signed terms** (a founding rate, an
+     up-front-payment discount; Shaw's call, read from the SOW or proposal). Name it like a code,
+     all caps and client-specific (`FOUNDER-XX`), `duration: once`. Stripe appends the
+     percentage itself (`FOUNDER-XX (37.5% off)`), so a percentage in the name prints twice.
 5. **Verify the built invoice** with `GetInvoicesInvoice` before showing Shaw the link — confirm
    the total, that there's exactly one line item (a stray pending invoice item silently attaches
    itself and inflates the bill), and that `payment_method_types` came through.
-6. **Finalize** with `PostInvoicesInvoiceFinalize` once Shaw says go. This locks the invoice and
-   triggers Stripe to email the hosted invoice link to the customer.
-
-The `finalize_invoice` response includes a hosted invoice URL (`url` field). Always include this in the reply to Shaw, plus the dashboard URL (see URL patterns below).
+6. **Finalize** with `PostInvoicesInvoiceFinalize` and `auto_advance: false` once Shaw says go.
+   This locks the invoice but doesn't email the client. Shaw usually sends the payment link
+   himself in his follow-up email, so give him `hosted_invoice_url` along with the dashboard URL
+   (see URL patterns below).
 
 ### Payment methods
 
@@ -158,10 +173,12 @@ three-method list above as the standing default.)
 
 ### Computing days_until_due
 
-Shaw's policy is **due ~7 days before the session** — compute from the session date rather than
-defaulting to net-14, and if the session is too near for that, say so instead of silently picking
-a longer term. When no session is booked yet (participants still TBD on a group deal), net-7 from
-send is the fallback.
+Payment is due **24 hours before the first session**, the day before (`client-docs` →
+`references/pricing.md` owns the payment terms). When no session is booked yet, ask Shaw for the
+due date. Don't default one.
+
+**Set an explicit `due_date` to noon Central, not end of day.** The account renders dates in UTC, so
+11:59 PM CT prints as the next day on the invoice, and nothing warns you.
 
 Shaw often says "due May 10" or "due next Friday". Convert to a day count from today using `date` in bash if needed. Stripe's API takes an integer count, not a date.
 
@@ -197,12 +214,13 @@ writing one without checking it with Shaw first. On 7/30/26 that produced four i
 single $4,500 deal — one for a too-long line item, one for a memo edit, one for a payment method —
 each rebuild stranding a draft Shaw had to delete by hand, since the connector can't delete either.
 
-Practical upshot: **the confirmation gate belongs before `PostInvoices`, not before finalize.**
-Assemble the entire spec first — payer, line item text, memo text, quantity, amount, due date,
-payment methods — show Shaw the strings that will actually render, and create only on his OK.
-Treat `PostInvoices` the way you'd treat finalize: cheap to get right beforehand, irreversible
-after. If Shaw changes any wording post-creation, the only path is a full rebuild plus manual
-cleanup, so say that plainly rather than implying a quick edit is possible.
+Practical upshot: **build one draft and let Shaw preview it before building more.** A chat summary
+of the strings doesn't catch what only renders on the invoice: a coupon name Stripe suffixes, a due
+date shifted by timezone, a line that repeats the printed period. On 12/15/26 each of those surfaced
+in Preview after the chat spec looked right, and building the whole series first stranded 8 drafts.
+Shaw prefers reviewing the real draft, so when he asks for drafts, that is the review. Every fix
+after creation is a rebuild plus a draft he deletes by hand; say so plainly rather than implying a
+quick edit is possible.
 
 Two escape hatches worth knowing: drafts *are* fully editable in the dashboard via **Edit draft**
 and delete cleanly from the ⋯ menu, so a one-field fix may be cheaper handed to Shaw than
@@ -211,39 +229,43 @@ rebuilt — offer both and let him pick. And if you create a price by mistake, d
 
 ## Billing a multi-month engagement (installment plans)
 
-When a deal is "$X per month for N months" — a retainer, a continuity offer, a phased engagement —
-the instinct is a subscription. **Reach for N dated invoices instead.** It wins on every axis that
-matters here, and it's the only route this connector can build end to end:
+**The payment terms come from the signed agreement, not from this skill.** Under $10,000 the client
+pays in full before the first session; installments apply only at $10,000 and above (`client-docs`
+→ `references/pricing.md`).
 
-| | N dated invoices | Subscription |
-|---|---|---|
-| Land on exact due dates | yes | anchors to checkout date, or drifts |
-| ACH available | yes | Stripe's payment-update link is **card-only** |
-| Can overrun the term | no — there are exactly N | yes, needs a cancel date set by hand |
-| Buildable via this connector | yes | no — dashboard only |
+When the terms call for installments, **default to one invoice with a payment plan.** The payer gets
+one invoice number and one pay link, the list price and discount sit on one page, ACH stays
+available on every payment, and the term can't overrun. Shaw chose this over N invoices on 12/15/26
+(E018).
 
-The ACH difference compounds across N installments, so the standard
-`["us_bank_account", "card", "link"]` list matters more here than anywhere else — see
-"Payment methods" above.
+The connector can't build the plan (`amounts_due` is rejected), so the work splits:
 
-The only thing given up: the client pays N times instead of once. For a company that already pays
-Stripe invoices without friction, that's not a real cost.
+1. Build the draft: the line at list price × months (`quantity`), the coupon if the terms carry a
+   discount, `due_date` = the first payment date, `auto_advance: false`, the standard payment
+   methods.
+2. Shaw opens it with **Edit draft** and adds the payment plan: one payment per month, each due the
+   day before its month starts.
+3. He previews and finalizes. Finalizing emails the whole invoice and schedule at once; later
+   payments are chased by Stripe's reminders (settings below), not by new invoice emails.
 
-### Making it self-running
+Invoice reads omit the plan. The one trace is `due_date`, which moves to the **last** payment's date
+once the plan is added: check it against the agreement, and confirm the individual payments from
+Shaw's Preview.
 
-Create all N invoices up front, then let Stripe do the sending:
+### Fallback: N dated invoices
+
+When Shaw asks for separate invoices, create all N up front and let Stripe send them:
 
 - `collection_method: send_invoice` and an explicit `due_date` per invoice.
-- `auto_advance: true` plus **`automatically_finalizes_at`** on every invoice after the first.
-  Finalization is the "issue and send" moment — it assigns the number, generates the PDF and hosted
-  payment page, and emails the client. Scheduling it means invoices 2..N send themselves months
-  later with no action from Shaw, while staying fully editable as drafts until they fire.
-- Schedule each send ~a week before its due date, and **shift off weekends** — a Saturday send date
-  is worth moving to the Friday.
+- `auto_advance: true` plus **`automatically_finalizes_at`** on every invoice after the first, ~a
+  week before its due date and shifted off weekends. Each sends itself while staying editable as a
+  draft until it fires.
 - **Invoice 1 gets `auto_advance: false`.** With advancement on and no finalize time, Stripe picks a
   finalization time from the account's grace period and can email the client before Shaw has
-  approved it. Create it inert, show Shaw the summary, then `PostInvoicesInvoiceFinalize` with
-  `auto_advance: true` once he says go — that single call is what sends it.
+  approved it. Finalize it with `PostInvoicesInvoiceFinalize` once he says go.
+
+Either way, not a subscription: it anchors to the checkout date, its payment-update link is
+card-only, it overruns the term without a hand-set cancel date, and this connector can't build one.
 
 ### Two account settings this depends on
 
@@ -264,7 +286,7 @@ so the **one-off** setting is the one that applies. Flipping the recurring toggl
 
 One engagement billed in N installments is still **one** row in the Engagements DB, with `Price`
 holding the contract value and `Paid Status` walking `Unpaid` → `Partial` → `Paid in Full`. Hand
-the invoice IDs to the `engagements` skill for its Payment Schedule table.
+the invoice ID(s) to the `engagements` skill for its Payment Schedule table.
 
 ## Payment links
 
@@ -301,20 +323,19 @@ These are stable Stripe dashboard patterns — useful for giving Shaw a clickabl
 - Invoice (dashboard): `https://dashboard.stripe.com/invoices/{invoice_id}`
 - Customer (dashboard): `https://dashboard.stripe.com/customers/{customer_id}`
 - Payment intent (dashboard): `https://dashboard.stripe.com/payments/{payment_intent_id}`
-- Hosted invoice (customer-facing): returned in the `url` field on `finalize_invoice`
+- Hosted invoice (customer-facing): returned in the `hosted_invoice_url` field on `finalize_invoice`
 
 When Shaw asks for "the link to that invoice", he usually means the dashboard URL (so he can manage it), not the hosted one (which is for the customer to pay). If unclear, share both.
 
 ## Working pattern reminders
 
-- **Confirm before creating, not just before finalizing.** Nothing on a draft can be edited or
-  deleted through this connector, so `PostInvoices` is the commit point. Show Shaw the exact
-  strings first.
+- **Preview one draft before building more.** Nothing on a draft can be edited or deleted through
+  this connector, so let Shaw see the rendered invoice before the rest of a series exists.
 - **Surface the live-mode caveat** when creating anything for a real customer — quick reminder, no need to belabor it.
 - **Ask who's being billed.** Don't infer the payer from precedent (see "Confirm what only Shaw knows").
 - **Don't create duplicate customers.** Email lookup first, every time.
 - **Check the write op exists before promising the outcome.** One `stripe_api_details` call beats
   walking back a plan Shaw already approved.
 - **When something is blocked by API limits** (void, update finalized invoice, subscriptions, Checkout Sessions), tell Shaw what the wall is and offer the dashboard workaround. Don't loop trying alternative API operations.
-- **Prefer N dated invoices over a subscription** for monthly engagements — see the installment section.
+- **Installments are one invoice with a dashboard payment plan** — see the installment section.
 - **Default to including dashboard links** in any summary — Shaw moves between Claude and the dashboard frequently.

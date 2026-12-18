@@ -30,6 +30,21 @@ re-derive each time a sync runs.
 below inherits these windows; where one gives a different number, it is describing the close or
 how far out to park afterward, not a different first-FU window.
 
+**Windows land on the recipient's workday.** Count the window in calendar days, then roll a date
+that falls on a weekend forward to Monday, and set `Next Contact` to that date. People at
+companies, individual contributors most of all, are not in their work inbox over the weekend, so a
+Saturday nudge is read Monday under everything else that piled up and buys nothing but a worse
+spot in the pile. Shaw's own reading and sending days are not the constraint; the recipient's are.
+Friends, family, and solo operators on a personal address are read off the relationship instead.
+This governs a `Next Contact` computed from a cadence window. A date the person named ("over the
+weekend"), one Shaw set by hand, or a task an SOP dates as an offset from a session (FU = session
++ 1) stands as written, weekend included, and a row that comes due on a weekend is drafted that
+day like any other.
+
+The same logic covers holiday stretches. A date that lands in a dead period (late December, a known
+break) moves to the first normal working stretch after it: a re-engagement due Dec 29 goes to
+mid-January, for the same reason a Saturday nudge goes to Monday.
+
 Cadence follows the thread state; register follows the relationship. A message awaiting a reply
 gets these same windows whoever the recipient is: a Friends row, family included, inherits the
 +2–3 / +7 clock the moment Shaw has an open question out to them. What the relationship changes is
@@ -58,7 +73,15 @@ based on where they are in this cadence:
 | FU #1 | +7 days → FU #2 | A short nudge written from the unanswered message — email-helper's `references/nudges.md` owns the wording |
 | FU #2 | Clear the field; mark `Lost` | The closing nudge — which line depends on whether they opted in (below) |
 
-**FU #2 wording:** It depends on whether they ever expressed interest. If they did — wrote in, asked
+**FU #2 is a close only when the thread was asking for a commitment** (a call, a proposal, a
+decision). When the thread exists to surface a result, such as a check-in asking how something is
+going or the referral on-ramp, FU #2 re-asks that question from a new angle per email-helper's
+`references/nudges.md`, and the close is the rung after it. Releasing someone on FU #2 there ends
+the thread before the question it was asking got a second try. Based on a real send ([Person] / [Company]
+workshop, 12/17/26): `I know you're super busy, but would love to hear how the proposal skill has
+impacted your work :)`.
+
+**FU #2 wording, when it is the close:** It depends on whether they ever expressed interest. If they did — wrote in, asked
 for a proposal, said yes to a call — it is literally the single line "Have you given up on this?": no
 "Hey [Name]," no sign-off, no "-Shaw". Intentionally blunt and short. If they never opted in — Shaw
 opened the thread with a check-in, a re-engagement, or an offer they didn't ask for — it's the softer
@@ -94,7 +117,7 @@ improvised version is almost always softer than the rung the lead has actually e
 |---|---|
 | Booking link sent or time proposed, awaiting confirmation | +2 days |
 | Call booked | The call date |
-| Outline/proposal sent (`Outline Sent`) | +2 days for first FU; extend if they've asked for time |
+| Proposal sent (`Proposal Sent`) | +2 days for first FU; extend if they've asked for time |
 | Explicit future FU date agreed with the lead (e.g. "let's check in in April") | That date |
 
 ### Lost lead re-engagement
@@ -134,7 +157,7 @@ When a lead reaches `Closed` (deal won), move them to the Clients (Nurture) data
 | Rhythm | Details |
 |---|---|
 | Quarterly check-ins | Free, casual calls or emails every ~3 months, for clients in `Nurturing`. `Next Contact` tracks when each is due. |
-| Ad hoc touchpoints | When a client reaches out, or when Shaw has something relevant to share. Update `Last Contact?` (and `Next Contact` if it shifts); add a Notes line only if the touchpoint surfaces something relationship-level. |
+| Ad hoc touchpoints | When a client reaches out, or when Shaw has something relevant to share (the `gives` skill picks it). Update `Last Contact?` (and `Next Contact` if it shifts); add a Notes line only if the touchpoint surfaces something relationship-level. |
 
 **`Next Contact` semantics by client status:**
 
@@ -223,6 +246,7 @@ SKILL.md → "Client Notes Format".
 - Status is `Closed` (lead has moved to nurture/expansion database)
 - Status is `Lost` and re-engagement was already sent with no response (permanently done — `Next Contact` should be cleared)
 - Lead responded recently and conversation is active — the ball is in Shaw's court but the timing isn't stale
+- The last send was a personal event invite (a workshop, a meetup). An invite is a one-shot touch: it asks for nothing the recipient owes a reply to, and the registration itself is the answer, so sending one doesn't set a `Next Contact` and silence on it earns no nudge. The next touch is whatever the relationship was already due for.
 
 **LinkedIn-only leads:** Don't auto-create email drafts — there's no email to draft to. Flag
 them in the summary under "Follow-ups due (via LinkedIn DM)" so Shaw knows to ping them on

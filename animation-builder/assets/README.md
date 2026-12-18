@@ -30,12 +30,16 @@ When you fetch a logo or icon to use in an animation:
 | `logos/chrome.png` | Wikimedia Commons | Google Chrome browser icon, color. |
 | `logos/claude-color.png` | lobehub icons-static-png (`light/claude-color.png`) | Anthropic Claude sparkle, orange on transparent. Use on light avatar backgrounds for contrast. |
 | `logos/claude-color.svg` | lobehub icons-static-svg (`icons/claude-color.svg`) | Vector Claude sparkle. Prefer this over the PNG at any size above ~48px; the PNG is colormapped and goes jagged when scaled. Also bundled in `templates/claude-ui/`. |
+| `logos/dropbox.png` | claude.ai connector directory (github.com/dropbox/dropbox-ai-plugins `claude/assets/logo.png`) | Dropbox connector tile as claude.ai shows it: blue square, white box. |
+| `logos/dropbox-glyph.png` | claude.ai Plugins search | Glyph-only Dropbox mark claude.ai uses for the separate "Dropbox · Connector & skills" plugin. |
+| `logos/elevenlabs.png`, `figma.png`, `shopify.png`, `supabase.png`, `zapier.png` | claude.ai Plugins page, 2026-12-11 | Connector icons as listed in claude.ai's Most used / search results. |
 | `logos/github.png` | Wikimedia Commons | GitHub Octocat / wordmark, black. |
 | `logos/gmail.png` | Wikimedia Commons (`Gmail_icon_(2020).svg`) | Gmail icon, color, 2020 variant. |
 | `logos/google-calendar.png` | Wikimedia Commons (`Google_Calendar_icon_(2020).svg`) | Google Calendar icon, color, 2020 variant (shows current day's number). |
 | `logos/google-drive.png` | Wikimedia Commons | Google Drive triangle, color. |
 | `logos/google-sheets.svg` | Wikimedia Commons | Google Sheets icon, color. |
 | `logos/linkedin.png` | Wikimedia Commons | LinkedIn "in" mark, blue. |
+| `logos/microsoft-365.png` | claude.ai Plugins page (Google favicon for microsoft.com) | Four-square Microsoft mark, which is what claude.ai shows for the Microsoft 365 connector. |
 | `logos/notion.png` | Wikimedia Commons | Notion N, black on white. |
 | `logos/slack.png` | Wikimedia Commons (`Slack_icon_2019.svg`) | Slack four-color hashmark. |
 

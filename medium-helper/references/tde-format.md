@@ -60,7 +60,7 @@ metaphor, "starting over", the money angle), a recommended pick, one sentence wh
 - "Income vs effort" style scatter with a raw-data table underneath.
 
 Section 3 of the skill and `graphics.md` cover how the first three are built; the concept pair is
-graphic-builder work with the constraints in section 3.
+design-builder work with the constraints in section 3.
 
 ## Tags and SEO
 

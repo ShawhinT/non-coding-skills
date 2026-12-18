@@ -2,12 +2,12 @@
 
 A 30-min standing call with the client's leadership (champion, buyer, ops/people lead), run
 off an agenda Shaw writes on the call page: Updates (old business) / Coming up (new business)
-/ Blockers. He owns the agenda; prep means gathering what might earn a line and leaving it
-under Call Notes for him to promote.
+/ Blockers. He owns the agenda; prep means distilling everything since the last sync onto the
+Precall task page. Updating the call page or agenda is a separate step.
 
 ## The test
 
-An item earns a line when it needs the people on the call — their knowledge, their decision,
+An item earns an agenda line when it needs the people on the call — their knowledge, their decision,
 or their action. Everything else Shaw handles himself, or raises only if someone asks.
 
 ## Signal
@@ -50,5 +50,7 @@ misattribute speakers, per `notion-helper`). Gather, since the last sync:
   itself. Nothing booked is the finding.
 - **The client Slack channel** — exports, warnings, and asks land there and nowhere else.
 
-Run it through the test above and write what survives under `## Call Notes` on the sync
-page, above anything already there. Leave the agenda alone; Shaw promotes and refines.
+Write it to the Precall task page as four bullets: `Touchpoints` (open asks and replies, by
+person), `Trainings/calls since` and `Trainings/calls booked` (each a nested list of bare page
+mentions), and `General`. Every line stays terse; the test above applies when Shaw promotes
+lines into the agenda, not here.

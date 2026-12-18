@@ -3,7 +3,9 @@
 //
 // Run via javascript_tool on any linkedin.com page. Set window.__DM_DAYS first
 // (default 60). Results land on window.__dms and localStorage.__aba_dms:
-// one row per 1:1 conversation { name, headline, last, created, shawLast }.
+// one row per 1:1 conversation { name, headline, urn, last, created, shawLast,
+// text, viewerReacted, thread, folder } — the shape assemble-records.js reads
+// (urn is the other person's ACoAA… id; text is their latest message).
 // Group chats are skipped.
 //
 // The legacy /voyager/api/messaging/conversations endpoint returns 500. What
@@ -17,8 +19,9 @@
 // the queryId — echoing the full URL gets blocked as cookie/query-string data.
 //
 // Accept header must be application/graphql. The mailbox is Shaw's own
-// fsd_profile urn, resolved from /voyager/api/me. Only the Inbox folder is
-// read; Other/Archived are not.
+// fsd_profile urn, resolved from /voyager/api/me. Inbox, Other
+// (SECONDARY_INBOX) and Archived are all read, so someone absent from the
+// result has no thread — no need to open thread pages to check.
 //
 // Matching against candidates is by name, loosely, as with the Notion check.
 
@@ -36,14 +39,17 @@ await (async () => {
   const myId = mailbox.split(':').pop();
 
   const out = [];
-  let cursor = null, before = Date.now(), pages = 0;
-  while (pages++ < 20) {
-    let v = '(query:(predicateUnions:List((conversationCategoryPredicate:(category:INBOX)))),count:20,mailboxUrn:' +
+  let pages = 0;
+  for (const folder of ['INBOX', 'SECONDARY_INBOX', 'ARCHIVE']) {
+  let cursor = null, before = Date.now(), fp = 0;
+  while (fp++ < 20) {
+    pages++;
+    let v = '(query:(predicateUnions:List((conversationCategoryPredicate:(category:' + folder + ')))),count:20,mailboxUrn:' +
             encodeURIComponent(mailbox);
     v += cursor ? ',nextCursor:' + encodeURIComponent(cursor) + ')' : ',lastUpdatedBefore:' + before + ')';
     const r = await fetch('/voyager/api/voyagerMessagingGraphQL/graphql?queryId=' + qid + '&variables=' + v,
                           { headers: H, credentials: 'include' });
-    if (!r.ok) return JSON.stringify({ error: 'HTTP ' + r.status + ' — queryId may have rotated (see header)', pages, rows: out.length });
+    if (!r.ok) return JSON.stringify({ error: 'HTTP ' + r.status + ' — queryId may have rotated (see header)', folder, pages, rows: out.length });
     const data = (await r.json()).data || {};
     const block = Object.values(data).find(x => x && Array.isArray(x.elements)) || {};
     const els = block.elements || [];
@@ -54,13 +60,28 @@ await (async () => {
         .map(p => (p.participantType || {}).member)
         .find(m => m && !JSON.stringify(m).includes(myId));
       if (!other) continue;
-      const sender = JSON.stringify(((((c.messages || {}).elements || [])[0] || {}).sender) || '');
+      const m0 = ((c.messages || {}).elements || [])[0] || {};
+      const sender = JSON.stringify(m0.sender || '');
       out.push({
         name: `${(other.firstName || {}).text || ''} ${(other.lastName || {}).text || ''}`.trim(),
         headline: ((other.headline || {}).text || '').slice(0, 90),
+        urn: (JSON.stringify(other).match(/ACoA[A-Za-z0-9_-]{20,}/) || [])[0] || null,
         last: new Date(c.lastActivityAt).toISOString().slice(0, 10),
         created: c.createdAt ? new Date(c.createdAt).toISOString().slice(0, 10) : null,
-        shawLast: sender.includes(myId)
+        shawLast: sender.includes(myId),
+        text: ((m0.body || {}).text || '').slice(0, 400),
+        // A reaction from Shaw on any of their messages since his last one counts
+        // as a reply (several messages in a row, reaction on an earlier one).
+        // Elements run newest first; stop at Shaw's own latest message.
+        viewerReacted: (() => { for (const m of ((c.messages || {}).elements || [])) {
+          if (JSON.stringify(m.sender || '').includes(myId)) return false;
+          if ((m.reactionSummaries || []).some(x => x.viewerReacted)) return true; } return false; })(),
+        // How many of their messages the query returned; 1 means only the latest
+        // came back, so an earlier reaction is unseen and the thread needs a look.
+        theirRun: (() => { let n = 0; for (const m of ((c.messages || {}).elements || [])) {
+          if (JSON.stringify(m.sender || '').includes(myId)) break; n++; } return n; })(),
+        thread: c.conversationUrl || '',
+        folder
       });
     }
     const oldest = Math.min(...els.map(c => c.lastActivityAt || Date.now()));
@@ -69,8 +90,9 @@ await (async () => {
     if (!cursor) { before = oldest; }
     await new Promise(r => setTimeout(r, 400));
   }
+  }
 
-  window.__dms = out.filter(d => Date.parse(d.last) >= cutoff);
+  window.__dms = out.filter(d => Date.parse(d.last) >= cutoff).sort((a, b) => b.last.localeCompare(a.last));
   try { localStorage.setItem('__aba_dms', JSON.stringify(window.__dms)); } catch (e) {}
-  return JSON.stringify({ conversations: window.__dms.length, pages, oldest: window.__dms.length ? window.__dms[window.__dms.length - 1].last : null });
+  return JSON.stringify({ conversations: window.__dms.length, byFolder: window.__dms.reduce((a, d) => (a[d.folder] = (a[d.folder] || 0) + 1, a), {}), pages, oldest: window.__dms.length ? window.__dms[window.__dms.length - 1].last : null });
 })();

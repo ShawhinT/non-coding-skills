@@ -19,7 +19,8 @@ from pathlib import Path
 DEFAULT_MERGE_GAP_S = 0.3     # merge two segments if their gap is smaller than this
 DEFAULT_LEAD_IN_S = 0.08      # audio padding before each segment
 DEFAULT_TAIL_S = 0.15         # audio padding after each segment
-MIN_DURATION_S = 0.5          # drop segments shorter than this after padding
+MIN_DURATION_S = 0.5          # drop segments shorter than this after padding (unless they hold a kept word)
+WORD_EPS = 0.005              # tolerance when testing whether a word sits inside a keep
 DEFAULT_MAX_INTERNAL_GAP_S = 0.6  # split a kept segment at interior dead air longer than this
 
 
@@ -47,6 +48,40 @@ def split_internal_gaps(seg, words, max_gap):
         prev_end = w["end"]
     pieces.append({"start": cur_start, "end": seg["end"]})
     return pieces
+
+
+def uncovered_words(words, kept):
+    """Transcript words that no kept segment covers — i.e. words the edit cut.
+
+    Merge and padding must never pull one of these back in: a cut filler or
+    restart word that sits flush against a kept word is exactly what the editor
+    removed, and re-including it produces doubled words at the splice.
+    """
+    out = []
+    for w in words:
+        if not any(s["start"] - WORD_EPS <= w["start"] and w["end"] <= s["end"] + WORD_EPS
+                   for s in kept):
+            out.append(w)
+    return out
+
+
+def cut_word_between(cut_words, a, b):
+    """True if a cut word's midpoint lies in the gap (a, b)."""
+    return any(a - WORD_EPS <= (w["start"] + w["end"]) / 2 <= b + WORD_EPS for w in cut_words)
+
+
+def clamp_pads(seg, s, e, cut_words):
+    """Pull padded bounds (s, e) back so they stop at any adjacent cut word."""
+    for w in cut_words:
+        if w["end"] <= seg["start"] + WORD_EPS and w["end"] > s:
+            s = w["end"]
+        if w["start"] >= seg["end"] - WORD_EPS and w["start"] < e:
+            e = w["start"]
+    return s, e
+
+
+def holds_word(seg, words):
+    return any(seg["start"] <= (w["start"] + w["end"]) / 2 <= seg["end"] for w in words)
 
 
 def validate_edl(edl):
@@ -115,17 +150,24 @@ def main():
         print(json.dumps({"error": "no segments after drops"}), file=sys.stderr)
         sys.exit(1)
 
+    words = []
+    cut_words = []
+    if args.transcript:
+        words = json.loads(args.transcript.read_text()).get("words", [])
+        cut_words = uncovered_words(words, kept)
+
     merged = [dict(start=kept[0]["start"], end=kept[0]["end"])]
     for seg in kept[1:]:
         gap = seg["start"] - merged[-1]["end"]
-        if 0 <= gap < args.merge_gap:
+        # Never merge across a word the edit cut — that would re-absorb it.
+        if 0 <= gap < args.merge_gap and not cut_word_between(
+                cut_words, merged[-1]["end"], seg["start"]):
             merged[-1]["end"] = seg["end"]
         else:
             merged.append(dict(start=seg["start"], end=seg["end"]))
 
     n_internal_splits = 0
     if args.transcript:
-        words = json.loads(args.transcript.read_text()).get("words", [])
         tightened = []
         for seg in merged:
             pieces = split_internal_gaps(seg, words, args.max_internal_gap)
@@ -138,13 +180,19 @@ def main():
     for seg in merged:
         s = max(0.0, seg["start"] - args.lead_in)
         e = min(dur, seg["end"] + args.tail_pad)
+        s, e = clamp_pads(seg, s, e, cut_words)
         padded.append({"start": round(s, 4), "end": round(e, 4)})
 
     for i in range(1, len(padded)):
         if padded[i]["start"] < padded[i - 1]["end"]:
             padded[i]["start"] = padded[i - 1]["end"]
 
-    final = [s for s in padded if s["end"] - s["start"] >= MIN_DURATION_S]
+    # A short clip is only a spurious sliver if it holds no word. With a
+    # transcript, a sub-MIN_DURATION piece that carries a kept word (a one-word
+    # keep, or the tail word left after an interior split) stays as its own clip.
+    final = [s for s in padded
+             if s["end"] - s["start"] >= MIN_DURATION_S or (words and holds_word(s, words))]
+    n_short_kept = sum(1 for s in final if s["end"] - s["start"] < MIN_DURATION_S)
 
     edl = {
         "source_file": args.source_file,
@@ -165,6 +213,7 @@ def main():
         "n_segments": len(final),
         "n_dropped_dedup": dropped,
         "n_internal_splits": n_internal_splits,
+        "n_short_kept": n_short_kept,
         "retention_pct": round(retention_pct, 2),
     }))
 

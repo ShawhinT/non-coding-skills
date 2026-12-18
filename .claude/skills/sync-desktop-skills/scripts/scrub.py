@@ -35,6 +35,7 @@ EMAIL_ALLOWLIST = {
     "shaw@aibuilder.academy",
     "shawhintalebi@gmail.com",
     "notifications@calendly.com",
+    "help@kit.com",
     "billing@acme-invoices.net",  # fictional payload inside graphic-builder's prompt-injection example
 }
 # Domain-level allowlist for system / no-reply senders.
@@ -98,7 +99,9 @@ RE_EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 
 # Phone — North-American-leaning. Avoid matching obvious non-phone numeric runs.
 RE_PHONE = re.compile(
-    r"(?<!\d)(?:\+?1[\s.\-]?)?\(?\d{3}\)?[\s.\-]\d{3}[\s.\-]\d{4}(?!\d)"
+    # (?<![\d.]) / (?!\.?\d): don't fire inside dot-joined numeric runs such as SVG path data
+    # (one sync turned "0l.9957.1336.419.3642.6192" in an icon path into "[phone]").
+    r"(?<![\d.])(?:\+?1[\s.\-]?)?\(?\d{3}\)?[\s.\-]\d{3}[\s.\-]\d{4}(?!\.?\d)"
     r"|(?<![\d.])1[2-9]\d{2}[2-9]\d{6}(?![\d.])"  # bare 11-digit NANP form, e.g. 19725551234 (iMessage/WhatsApp handles)
 )
 

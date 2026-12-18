@@ -1,5 +1,5 @@
 ---
-name: skimmable-summary
+name: "skimmable-summary"
 description: "Shaw's house format for any multi-item summary, digest, briefing, status report, roundup, or a staged plan/roadmap he'll skim. Use whenever Claude presents several items across categories — scheduled-task reports, \"give me a rundown,\" \"catch me up on X,\" \"summarize my inbox/Slack/calendar/leads/pipeline,\" research roundups, sync results. Render as: a dated H1, a one-line count dashboard, emoji-headed sections with one-sentence linked items, every section always shown with an empty-state line, and a \"🔴 Needs Your Attention\" action closer. This is the DEFAULT presentation for digests to Shaw — apply it even when he doesn't name a format, and especially when he asks to make something \"easier to skim,\" \"more scannable,\" or \"match my format.\" When a task supplies its own section map, keep this frame with those sections. Do NOT use for single facts, one-item lookups, conversational replies, code, or long-form prose (reports, essays, letters, docs)."
 ---
 
@@ -74,6 +74,10 @@ These hold no matter what the sections are. They're what make every summary feel
   point to a source that *exists* — in a plan or roadmap the items are considerations and
   next-actions with no underlying record, so they stand on their own rather than getting a
   fabricated link. The never-bold part still holds; use ⚠️ to flag judgment calls inline.
+  The same goes for a fact the item leans on: when a line rests on something about the
+  person's situation that Shaw may not remember (they're out of office, they rescheduled,
+  they replied somewhere else), that evidence gets its own link, not just the name. A claim
+  he can't verify from the summary is a question he has to come back and ask.
 - **Closer items are asks, not findings.** Every 🔴 item reads: linked name → short context
   clause → **the one concrete question**, bolded, at the end of the line. The question is
   decision-ready — answerable in one sentence ("send the nudge?", "book it for next week?",

@@ -1,6 +1,6 @@
 # Claude UI mockups (product demo videos)
 
-Use this when the deliverable recreates the Claude app (claude.ai / Cowork / Customize) as an
+Use this when the deliverable recreates the Claude app (claude.ai / Cowork / Plugins) as an
 animated walkthrough: a cursor clicks through real-looking screens while captions name each step.
 It extends the B-roll workflow in SKILL.md to multi-scene videos of 1–2 minutes.
 
@@ -16,6 +16,13 @@ open Claude themselves, so the job is fidelity first and design second.
 Every visible gap in the first drafts of the reference project came from a guess: weight,
 font, panel order, icon shapes, how the to-do list behaves. Each one was fixed by looking.
 
+- **Start from the newest UI, then check it live.** The kit in `templates/claude-ui/` is only as
+  current as its last refresh (the date on the snapshot below). Before building, find the most
+  recent demo the user approved (ask, or check their latest workshop deck's embedded movie) and
+  compare both against live claude.ai through Playwright, which is logged into their account.
+  Building on a months-old kit produced a whole video on a renamed page ("Customize" had become
+  "Plugins") with the wrong connector logos, and it had to be rebuilt. Take connector logos from
+  claude.ai's own directory (`img` sources on the Plugins page), not from a web search.
 - **Capture before you build.** Screenshot each screen and each key interaction in the live
   app, then read computed styles with JS: font family, size, weight, `font-variation-settings`,
   colors, radii, spacing, section order. Save captures to `<video>/reference/NN-screen-*.png`
@@ -93,6 +100,12 @@ font, panel order, icon shapes, how the to-do list behaves. Each one was fixed b
 - **Compress waiting honestly.** Long agent work is sped up with a visible "Sped up 10x" label.
 - **Time state changes to activity.** A to-do item completes when its matching activity line
   appears, not on an arbitrary beat.
+- **Let the payoff land.** When an output appears (a file card, deck or artifact), pause the
+  whole scene ~0.7s after it settles before the next action. The output is what the audience came
+  to see, and on a projector a reveal that flows straight into the next action reads as rushed.
+  The kit's `applyCaptionHolds()` does this automatically for `.filecard.in`, alongside caption
+  and finished-prompt holds; each hold lengthens the scene. `scripts/scenelen.py` reads the
+  stretched timeline and prints each scene's `--duration`, so don't add the holds up by hand.
 
 ### 5. The story is a real workflow with invented data
 
@@ -140,7 +153,7 @@ font, panel order, icon shapes, how the to-do list behaves. Each one was fixed b
 
 ## Build workflow
 
-1. **Copy the kit.** Copy `templates/claude-ui/` into `<video>/assets/src/shared/`. Scenes link
+1. **Copy the kit.** After the check in Principle 1, copy `templates/claude-ui/` into `<video>/assets/src/shared/`. Scenes link
    `../shared/claude-ui.css` and `../shared/claude-ui.js`. Per-video content goes in its own file,
    like `example-deck.*`; the engine files stay generic.
 2. **One scene per folder.** Use `assets/src/NN-name/NN-name.html`, starting from
@@ -170,10 +183,13 @@ font, panel order, icon shapes, how the to-do list behaves. Each one was fixed b
 
 | Builder / helper | What it gives you |
 |---|---|
-| `sidebar({active, chats, current, after, afterAt, user, plan})` | Real-order sidebar with account row; `after`/`afterAt` swaps the chat list mid-scene with no blank row |
-| `sessionTopbar(title)`, `sessionComposer()`, `sessionPanel({progress, outputs, connectors, skills, skillsAt})` | Cowork session view with the floating right panel (Progress → Outputs → Context) |
-| `todo({placeholder, rounds:[{at, collapseAt, items:[[label, activeLabel, startAt, doneAt]]}]})` | Real to-do behavior: list appears first, items pending → active ("-ing" label) → done, "N of M" counter, collapse |
-| `connChip`, `skillRow`, `outRow` | Context-panel connector chips, skills rows, output files |
+| `sidebar({active, chats, current, after, afterAt})` | Real-order sidebar with account row; `after`/`afterAt` swaps the chat list mid-scene with no blank row. Set `window.UI_USER / UI_PLAN / UI_PINNED / UI_SCHEDULED` before the kit loads to change the account |
+| `homeView({greeting, sendAt, typedId, attach})` | Home screen: greeting, composer, Project / model / Auto row (`scene-starter.html` uses it) |
+| `sessionTopbar(title)`, `sessionComposer(inner, {attach})`, `usedPanel(...)` | Session view: title + ⋯ top bar, reply composer, docked "Used in this session" panel |
+| `usedLine(text, tool, d, cls)`, `msgActs(latest)`, `addMsgActions()` | Activity line ending in the real tool name; the action row under Claude's replies |
+| `attachTile(name, ext)` | A file tile in the composer or on a sent message |
+| `pluginsPage(...)`, `pluginsBar`, `pluginRow`, `pluginGrid`, `pluginSearchDrop`, `connectorDetail(c, 'new'\|'connected', {back, connect})` | Plugins page, its search dropdown and a connector's detail page (the connector setup flow) |
+| `todo({placeholder, rounds:[...]})` | Cowork-style to-do list (kept from the Sep 30 kit; not re-checked against the live app) |
 | `typeInto(el, text, start, cps)` | Per-character typing as seekable CSS animations |
 | `aim({...})`, `placePills()`, `CURSOR_SVG` | Self-measuring cursor targets and toggle highlights |
 | `icon(name)`, `ICON` | Stroke icons redrawn to match Anthropicons; add new glyphs here |
@@ -181,53 +197,43 @@ font, panel order, icon shapes, how the to-do list behaves. Each one was fixed b
 
 ---
 
-## Measured snapshot: claude.ai dark mode, 2026-09-30
+## Measured snapshot: claude.ai dark mode, 2026-12-11
 
 Perishable. Claude's UI changes often, so re-capture and diff before trusting any of these.
+Measured at a 1536×864 viewport; the kit scales by 1.25 to 1920.
 
-- **Colors**
-  - backgrounds: `#151515` page, `#1b1b1a` sidebar, `#20201f` composer
-  - text: `#f0efec` primary, `#c3c2b7` secondary, `#898781` muted
-  - send button: `#c6613f` with a white arrow
-  - "New" badge: blue `#6da7ec` text on `rgba(3,36,81,.75)`
-- **Type** (real px, before scaling)
-  - sidebar and body 14px, wght 360; toggle and model picker 13px; section labels 13px
-  - badges 12px, wght 460
-  - composer input 15px
-  - Claude responses: serif 16px / 24px, wght 360
-  - greeting: serif 38px, wght 290, `opsz` 48
-  - "Claude" wordmark: serif 20px, wght 500
-- **Composer:** radius 14, padding 8.
-  - Chat/Cowork toggle: darker track; the active pill has a 1px `rgba(255,255,255,.1)` border.
-  - Cowork adds a Beta badge, drops the voice button, and shows a "Project · Manual · Output" row
-    and an "Active" task list.
-- **Sidebar order:** New, Projects, Artifacts, Scheduled, Customize, More, then Pinned, then
-  "Chats and tasks" with a filter icon. The account row has a chevron plus download and search
-  icons. (The reference video drops the Scheduled section on request.)
-- **Session view:**
-  - top bar: laptop icon with a green dot, title and chevron, blue panel button
-  - your message in a faint bubble; Claude's narration in serif
-  - tool activity as plain grey lines ("Loaded tools, used Google Drive integration"), not boxes
-  - bottom composer: "Write a message…", with "Manual" and the model name below it
-- **Right panel:** a floating grey card in the order Progress → Outputs → Context. Context shows
-  Connectors as rounded chips and Skills as a list. Outputs shows a count ("Outputs 5") and plain
-  grey file icons.
-- **To-do list**
-  - before work: "See task progress for longer tasks."
-  - pending: faint grey circle with a grey number
-  - active: thin blue ring `#3987E5`, with the label switched to an "-ing" form
-  - done: filled blue circle with a dark check, label struck through in grey
-  - "N of M" on the header line
-  - once everything is done, collapses to "Progress ›"
-  - inline chat line: "Updated tasks, …"
-- **Skill save:** a "SKILL PROPOSAL" label above a card with `/name`, a "new" tag, a description,
-  "Content ›", and Dismiss/Save buttons. After Save it collapses to "✓ Saved as /name ›".
-- **Customize → Connectors**
-  - header: serif "Customize" title, tabs Skills / Connectors / Plugins, a Yours | Discover
-    switch, search, filter, and a white "+ Add" button
-  - Yours: a table (Connector / Type / Status) with a check mark for each connected tool
-  - detail page:
-    - "← Your connectors" back link, Disconnect button and ⋮ menu
-    - "Prompt suggestions"
-    - "Tool permissions", grouped into read-only and write tools
-    - three-way controls per tool (allow / ask (hand) / block)
+- **Colors:** page `#191919`, sidebar `#1f1f1f`, selected nav or chat row `#404040`, composer
+  `#303030` (radius 14), user bubble `rgba(255,255,255,.05)` (shows as `#252525`, radius 12).
+- **Sidebar order:** New, Search, Projects, Artifacts, Scheduled, Plugins, More; then Pinned,
+  Recents, and the account row ("Name · Plan"). "Customize" no longer exists.
+- **Home:** serif greeting "Morning, Name" ("Good" was dropped). Composer with "How can I help
+  you today?", + bottom-left, mic and voice bottom-right. Below the box: "Project ▾" left,
+  "Opus 5.5 Medium" and "Auto" right.
+- **Session view**
+  - top bar: title then ⋯; right side Share, activity-panel toggle, side-panel toggle
+  - tool activity: grey 15px lines at .57 alpha ending in the tool name
+    ("Updated Notion page  insert_content ›")
+  - the latest Claude reply gets copy / read aloud / 👍 / 👎 / retry (gap 9); earlier replies
+    copy / 👍 / 👎. Your own message's time / retry / edit / copy row is hover-only, so don't draw it
+  - reply composer "Reply" with + / mic / voice below it, "Claude is AI and can make mistakes."
+    centered, the model and "Auto" right
+  - "Used in this session" panel: 279px wide. "Connectors" shows each connector's logo (desktop
+    app, 2026-12-12; claude.ai in the browser showed names as text, but the desktop app is what
+    Shaw presents). "Skills" shows names as grey text, truncated with an ellipsis
+- **Plugins page**
+  - serif "Plugins" title; search field `#252525` with a `rgb(37,125,224)` focus ring
+  - All / Connectors / Skills control `#252525`, active segment `#515151`; filter icon; "Add ▾"
+    (`#efefef` in dark mode)
+  - sections "Your plugins" (rows: logo, name + verified badge, "Connector · By X", ⋯) and
+    "Most used" (two columns), each with "Show all →"
+  - search dropdown `#303030`, radius 17, rows of logo / name / "Connector · By X", ending in
+    "See all results"
+- **Connector detail page:** "← Plugins", 64px logo, name, "By X · tagline". Not connected: Add
+  button. Connected: "✓ Added", share, ⋯, "Try in chat". Overview / Permissions tabs. A
+  connectors box (`#202020`, radius 15) with Connect, Connector URL, tools split into read-only
+  and write/delete, and Sign-in. Right column: Developer (Verified pill), Safety and access,
+  Authorization, Categories, Listed date.
+- **Logos:** Microsoft 365 is the four-square Microsoft mark; Dropbox is the blue tile with a
+  white box (`templates/claude-ui/logos/`).
+- **Not verified:** the attachment tile against a real upload, and the OAuth screens after
+  Connect.

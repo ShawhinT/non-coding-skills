@@ -54,7 +54,13 @@
     });
 
     const rows = Object.values(window.__pv);
-    try { localStorage.setItem('__pvData', JSON.stringify(rows)); } catch (e) {}
+    // Saved in the shape assemble-records.js reads: vanity slug, and whether
+    // the view falls inside the 7-day window ("15h", "1d" … "6d"; "1w" is out).
+    rows.forEach(r => {
+      r.slug = r.url ? (r.url.match(/\/in\/([^\/?]+)/) || [])[1] || null : null;
+      r.within7d = /^\d+[mh]$|^[1-6]d$/.test(r.when);
+    });
+    try { localStorage.setItem('__aba_viewers', JSON.stringify(rows)); } catch (e) {}
 
     return {
       total: rows.length,

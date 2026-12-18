@@ -16,6 +16,20 @@ The default answer to "anything happening in Slack?"
 5. Read the channel around anything interesting (`slack_read_channel`) to get thread context, and
    `slack_read_thread` where a thread exists.
 
+## What counts as waiting on Shaw
+
+For anything directed at him (a DM, a group DM, an @mention), the test is whether he has
+responded, not whether the message asks a question. The retainer promises a reply within 1 business
+day, and the person on the other end can't tell "read it, nothing to add" from "never saw it". So a
+status update, a thank-you, or an answer to his own question is still waiting on him until a reply
+or a reaction from him follows it (`slack_get_reactions`; his emoji is his acknowledgment). Report
+it as needing him, with a one-line acknowledgment as the suggested reply (content per
+`client-support`). When it's unclear whether something is directed at him, treat it as if it is: a
+false alarm costs him a glance, a miss breaks the promise.
+
+A post in a client channel that doesn't mention him is different. That is informational, and only
+becomes his when it has sat unanswered by anyone.
+
 **Reporting:** multi-item sweeps use the `skimmable-summary` house format. A single item doesn't —
-just say what it is. Always distinguish "needs an answer" from "setup noise" explicitly; the point
+just say what it is. Always distinguish "needs him" from "setup noise" explicitly; the point
 of the sweep is to spare Shaw from reading the noise himself.

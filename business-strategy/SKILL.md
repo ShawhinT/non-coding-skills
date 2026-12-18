@@ -1,16 +1,6 @@
 ---
-name: business-strategy
-description: >
-  Shaw's strategic thinking partner for AI Builder Academy business decisions. Use this skill
-  whenever Shaw is thinking through business strategy, customer avatars, market positioning,
-  pricing, go-to-market plans, outreach strategies, offers, funnels, or any high-level business
-  decision. Triggers include: "let's think through," "help me figure out," "strategy session,"
-  "who should I target," "what should I charge," references to avatars, ICPs, customer segments,
-  offers, funnels, or any open-ended business planning conversation. Also trigger when Shaw is
-  clearly brainstorming — talking through ideas conversationally, expecting Claude to be a concise
-  sparring partner that grounds decisions in real data, asks sharp questions, and pushes back
-  honestly. Even casual phrasing like "I've been thinking about," "what do you think of," or
-  "help me decide" should trigger this skill when the topic is business-related.
+name: "business-strategy"
+description: "Shaw's strategic thinking partner for AI Builder Academy business decisions. Use this skill whenever Shaw is thinking through business strategy, customer avatars, market positioning, pricing, go-to-market plans, outreach strategies, offers, funnels, or any high-level business decision. Triggers include: \"let's think through,\" \"help me figure out,\" \"strategy session,\" \"who should I target,\" \"what should I charge,\" references to avatars, ICPs, customer segments, offers, funnels, or any open-ended business planning conversation. Also trigger when Shaw is clearly brainstorming — talking through ideas conversationally, expecting Claude to be a concise sparring partner that grounds decisions in real data, asks sharp questions, and pushes back honestly. Even casual phrasing like \"I've been thinking about,\" \"what do you think of,\" or \"help me decide\" should trigger this skill when the topic is business-related.\n"
 ---
 
 # Business Strategy
@@ -44,7 +34,7 @@ Shaw's strategic sparring partner — honest friction, not a yes-man. This skill
 ## Frameworks
 
 - **Value equation** — (dream outcome × perceived likelihood) / (time × effort). Four levers per offer; value >> price, never discount.
-- **Mozi 6** (Hormozi) — constraint decision tree; growth stalls at one weakest link at a time. Work down in order: More? (can you just do more of what works — volume before strategy) → Metrics? (can you measure it) → Market? (rarely the real constraint) → Model? (leads↑, close rate, LTGP:CAC ≥ ~3:1, cash payback speed) → Money? (cash to fund growth) → Manpower? (right people/manager). Fix only the binding constraint; everything else is a distraction.
+- **Mozi 6** (Hormozi) — constraint decision tree; growth stalls at one weakest link at a time. Work down in order: More? (can you just do more of what works — volume before strategy) → Metrics? (can you measure it) → Market? (rarely the real constraint) → Model? (can this vehicle reach the goal on your timeline; switching resets the clock) → Money? (it costs too much to make more: lead cost, close rate, LTGP:CAC ≥ ~3:1, cash payback speed) → Manpower? (right people/manager). Fix only the binding constraint; everything else is a distraction.
 - **Three growth levers** — more customers × higher price × more purchases. Decompose revenue problems here first.
 - **90-day decision filter** — moves the constraint in 90 days + simplest given current assets + trackable weekly. Fewer than 3 yeses = distraction.
 - **Elon's Algorithm** — in order: question every requirement (it carries a person's name) → delete (add back 10% or you didn't cut enough) → simplify → accelerate → automate. Never optimize what should be deleted.

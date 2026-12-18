@@ -6,8 +6,10 @@ short-circuit) is SOP policy — don't re-derive it here.
 
 ## 1. Apply approval
 
-**Trigger:** an unambiguous "yes, go ahead", the client returning their own clean version, or
-form permission counting as approval per the SOP.
+**Trigger:** an unambiguous "yes, go ahead", the client returning their own clean version,
+form permission counting as approval per the SOP, or a posted Trustpilot review (attribution
+per `references/polish-framework.md`). A Trustpilot review naming no concrete win skips
+`Approved` and closes as `Published`, Trustpilot only, per the SOP's Approval step.
 
 1. `notion-update-page` (update_properties): Review Status → `Approved`. Notes line with the
    approval date. Clear Next Contact (no FU pending).
@@ -38,6 +40,13 @@ Publishing itself is always Shaw's action.
    Reviews/Referrals` pointer.
 3. Post-publish is the highest-goodwill moment for the referral ask — if the Results call is
    far out, surface the option to make the ask sooner. Don't move it silently.
+4. **A change to published wording or attribution** (client edits, an anonymity or credit
+   request) is done only when every surface carries it *and* the row's `## Testimonial`
+   section matches: update the quote and attribution there in the same pass, date the
+   heading, and add a Notes line naming the surfaces now carrying it. The body is what the
+   next publish copies from, so a change made only on the site goes stale silently (a client's request
+   to shorten their descriptor was live on the homepage while the row still carried the old
+   one months later).
 
 ## 3. Decline (review track)
 

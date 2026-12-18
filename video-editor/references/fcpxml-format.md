@@ -178,3 +178,15 @@ The overlay asset's own `duration` can use its native frame grid (e.g., `100/300
 ## Project / Event Naming on Export
 
 `<event name="...">` and `<project name="...">` become the labels in Final Cut when the XML is imported. They default to the source media stem in generated FCPXMLs, which is rarely the intended project name. When emitting (or rewriting) an FCPXML, set both to the desired FCP project name — typically matching the output file's stem.
+
+## Validating against Final Cut's DTD
+
+`xmllint --noout file.fcpxml` only proves the XML is well-formed. To check structure (child order, attribute names) before handing a file over, validate against the DTD Final Cut ships:
+
+```
+cp "/Applications/Final Cut Pro.app/Contents/Frameworks/Interchange.framework/Versions/A/Resources/FCPXMLv1_14.dtd" <scratch>/fcpxml.dtd
+grep -v '<!DOCTYPE' file.fcpxml > <scratch>/nodoctype.xml
+xmllint --noout --dtdvalid <scratch>/fcpxml.dtd <scratch>/nodoctype.xml
+```
+
+Both detours are needed: pointing `--dtdvalid` at the path inside the app bundle fails with `Could not parse DTD`, and the bare `<!DOCTYPE fcpxml>` line has to go. Use the DTD whose version matches the file's `<fcpxml version="…">` (an exported project is 1.14; the MP4 auto-wrap declares 1.11 and will only report a version mismatch against the 1.14 DTD). A pass means the file is structurally valid, not that it has been imported.

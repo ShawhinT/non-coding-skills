@@ -74,9 +74,9 @@ standalone Out of scope section). Follow with bold-label paragraphs
 ## 4. Fees & payment
 
 <!--
-Installment table. Amounts sum to the bold Total. A discount is a green italic
-note in the Total row's Due cell, not a separate row (the installments already
-reflect the discounted amounts).
+Follows the proposal's Investment table conventions (proposal-format-reference.md).
+SOW differences only: a Due column replaces Duration, and a discount is a green
+italic note in the Total row's Due cell, not a separate row. No paragraph below.
 -->
 | Installment | Amount | Due |
 |---|---|---|

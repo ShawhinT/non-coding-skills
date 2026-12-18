@@ -5,7 +5,7 @@ description: "Draft newsletters for Shaw's Kit list (The Data Entrepreneurs) in 
 
 # Newsletter Writer
 
-Shaw's canonical skill for drafting newsletters to his Kit list (~1.3k active subscribers — pruned from a larger list by removing the "30 AI Projects" guide cohort, who were mostly technical/engineering and not the founder-buyer ICP). The active list now skews toward founders, operators, and AI-curious professionals aligned with ABA's target customer.
+Shaw's canonical skill for drafting newsletters to his Kit list, which was pruned of the "30 AI Projects" guide cohort (mostly technical/engineering, not the founder-buyer ICP). The active list now skews toward founders, operators, and AI-curious professionals aligned with ABA's target customer.
 
 The skill is built on patterns extracted from his sent archive — the moves that show up in nearly every email he ships, in the rhythm and length that consistently performs.
 
@@ -78,20 +78,7 @@ Avoid emojis in subject lines (rare in his archive — they belong in the P.S. o
 
 The deliverable for a newsletter draft is formatted copy on its dated ABN page in Notion (layout in `notion-helper` → `references/abn-capture.md`): the source being repurposed at top, a divider, then a subject/preview block — every subject variant when A/B testing, each written plain with no surrounding quotes — then the body as written.
 
-Never create the broadcast through the Kit connector, even as a convenience: its HTML lands in Kit with broken formatting, so Shaw pastes the copy from Notion into Kit's editor himself and schedules from there. Kit tools are read-only in this skill — stats, past sends, and tags/segments for audience reasoning.
-
-## Kit tool caveats
-
-The Kit `get_broadcast` API doesn't mirror what's actually in the Kit editor: its `preview_text`
-field goes stale (it returned a leftover placeholder that didn't match the real preview), and its
-`subject` field exposes only a single subject — an A/B subject test is invisible to the API. So
-when capturing a broadcast (e.g. onto its ABN page) or reasoning about what shipped, treat the
-subject lines and preview text **Shaw provides** as the source of truth, not the API fields. The
-broadcast body/content is reliable; the `subject` and `preview_text` metadata are not.
-
-**Audience.** Broadcast targeting accepts tags and segments only — no filtering by a raw email list or signup date. To reach an arbitrary subset, create a temporary tag, apply it, target it, delete it after the send.
-
-Two ways tag reads mislead. `list_subscribers_for_tag` lags writes by minutes and its `total_count` goes stale, so confirm a tagging with `list_tags_for_a_subscriber` on the record itself. It also returns only *active* subscribers, so someone who unsubscribed is indistinguishable from someone never tagged — check with `list_subscribers` (`status: all`) before calling a person missed, and never re-add a `cancelled` one.
+Never create the broadcast through the Kit connector, even as a convenience (why: `kit-helper`). Shaw pastes the copy from Notion into Kit's editor himself and schedules from there. Kit tools are read-only in this skill — stats, past sends, and tags/segments for audience reasoning. Read `kit-helper` before any Kit read or audience targeting; it covers where the connector misleads.
 
 ## The two templates
 

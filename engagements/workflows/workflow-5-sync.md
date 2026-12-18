@@ -63,7 +63,7 @@ digest shape — edit this workflow or the check catalog. Never put that logic i
    - For **AUTO** checks: compute the target from the source of truth; if the current value
      differs, apply it with `notion-update-page` (Status, End Date, mention-page additions,
      date-label string fixes, held-state labels and tracker counts read off page icons, missing CRM
-     backlink). Status transitions follow
+     backlink, template-drift migrations per Check 9). Status transitions follow
      `workflow-2-status.md`; Stripe lookups follow `workflow-4-stripe-fill.md`; Check 10's three
      states hand off to `calendar-helper` rather than writing the pages here.
    - For **SURFACE** checks: collect the finding with its context. Apply nothing.
@@ -75,12 +75,19 @@ digest shape — edit this workflow or the check catalog. Never put that logic i
    no-op: check Notion state before every write, including Check 10's, so a page created yesterday
    is found rather than duplicated.
 
-6. **Compile the digest** in three groups:
+6. **Compile the digest** in five groups:
    - **Changes I made** — `E### · field · old → new · (source)`, one line per auto-fix; Check 10
      handoffs log what was created or moved instead of a field diff.
+   - **Outstanding deliverables** — for every `Sold`/`Active` engagement, each `## Program Scope`
+     deliverable not yet delivered, with its state read from the paired page's icon: booked
+     (date), slipped (`⚠️`/`❌`, not rebooked), or not yet booked. Ceiling capacity the offer's
+     SOP says isn't owed stays out. This is the at-a-glance view of what each live engagement
+     still owes, so it renders every run, not only when something is wrong.
    - **Needs your review** — the SURFACE findings: Paid Status mismatches (with invoice ID +
      amount), sessions/pages to create, `Delivered` engagements with TBD 4Rs, referrals to log,
      cross-DB cleanups.
+   - **Opportunities** — Check 11's proposals per engagement (merges, new rows, value updates),
+     with the proposals file attached. A proposal waiting on your approval is an ask, so each engagement with one also gets a line in the closer.
    - **All clear** — engagements with nothing to do, one line each.
 
    Before a SURFACE finding lands as an ask, check whether a scheduled touch already covers
@@ -90,9 +97,42 @@ digest shape — edit this workflow or the check catalog. Never put that logic i
    ("reschedule pending — FU set 8/25"), not asked about — an ask that duplicates an
    existing reminder dilutes the closer.
 
-7. **Deliver the digest** as the run's final report, rendered per `skimmable-summary`.
-   Notifications follow that skill's delivery rule: nothing on a clean run; a one-line ping
-   (title + count) when something needs Shaw or the run failed — never the digest body.
+   Cover needs a date. An email awaiting a reply ("keep, drop, or reschedule?") is a question
+   still open, not a scheduled touch. A scoped session or call whose page is `⚠️`/`❌` stays in
+   Needs your review until it has its own new date or is dropped from scope. A slipped deliverable
+   reported as covered without a date is how three missed check-ins read as "all clear."
+
+7. **Deliver the digest** as the run's final report, rendered per `skimmable-summary` with the
+   section map below. Notifications follow that skill's delivery rule: nothing on a clean run; a
+   one-line ping (title + count) when something needs Shaw, opportunities await approval, or the
+   run failed — never the digest body.
+
+## Report format
+
+Invoke `skimmable-summary` and declare only this section map; all rendering rules come from that
+skill. Presentation only — it never changes which checks run, the tiers, or what gets written.
+
+Title: `Engagement Sync`.
+Stat line: `{N} engagements · {N} auto-fixes · {N} to review · {N} opportunities proposed · {N} deliverables outstanding`.
+
+Sections, in order:
+- ✏️ Changes I Made — one line per AUTO fix: [E### · Client](engagement page url) — field · old → new
+  (source); empty: "None — ledger fully in sync."
+- ✅ All Clear — clean engagements with a short why-it's-clean clause; empty: "None today."
+- 📦 Outstanding Deliverables — one entry per Sold/Active engagement: [E### · Client](engagement page
+  url) — held vs. scoped count, then each Program Scope deliverable not yet delivered, linked to its
+  paired page where one exists, with its state from the page icon: 📅 booked (date), ⚠️/❌ slipped
+  and not rebooked (also rolled into the closer), or not yet booked; empty: "None — no Sold/Active
+  engagements."
+- 💡 Opportunities — grouped by engagement: **{Use Case}** — merge / new / value update — one-line
+  gist with the value change;
+  empty: "No new client evidence."
+- 🔴 Needs Your Attention [closer] — SURFACE findings; ⚠️-prefix judgment calls, 🧹-prefix cleanup
+  chores; plus one line per engagement with pending opportunities: [E### · Client](engagement page url)
+  — N proposed — **log all?**
+
+Components: [verification-footer] — what was cross-checked (Stripe, Trainings/Calls, Nurture,
+Reviews/Referrals, opportunity evidence), any fetch glitches re-verified, number of writes made.
 
 ## The booking feed
 
@@ -104,8 +144,7 @@ and would need a diff to yield changes; it is the backstop, not the workhorse.
 
 Query `from:notifications@calendly.com` across the window since the last run (a daily task wants
 roughly two days of overlap; re-reading is harmless because every write checks Notion state
-first). These land on Shaw's **personal** address, `shawhintalebi@gmail.com`, not the business
-one — a query scoped to the business inbox returns nothing and looks like a quiet day.
+first).
 
 Body fields parse consistently:
 

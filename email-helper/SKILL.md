@@ -7,8 +7,6 @@ description: "Draft emails in Shaw's voice, and research his Gmail — this skil
 
 Draft emails that match Shaw's voice. Before drafting, check whether the email falls into a known category (see `references/` directory) and read the relevant reference file.
 
-This skill also owns read-only inbox research — searching and reading threads to answer a question or gather context, with no draft at the end. That work runs on **Gmail Technical Notes** below: search snippets are lossy, `search_threads` truncates a thread's message list, a thread's apparent latest message can be stale, and some mail hides under custom labels. Those are the failure modes that turn a research answer confidently wrong, so read that section before reporting what the inbox says.
-
 ## Reference Files
 
 - `references/expert-network-replies.md` — Replies to ABA expert network newsletter respondents
@@ -18,6 +16,9 @@ This skill also owns read-only inbox research — searching and reading threads 
 - `references/brand-deal-declines.md` — Declining brand deal, sponsorship, and creator-partnership inquiries by handing them to [Contact] at [Company]
 - `references/nudges.md` — Nudging a thread where Shaw's last email got no reply: how to pick the angle, real sends, and which closing line fits
 - `references/client-troubleshooting-replies.md` — Email register for answering a client's technical question or how-do-I ask; the answer itself is `client-support`'s
+- `references/chrome-thread-reading.md` — Last-resort way to read a thread in Chrome when the Gmail connector can't find it
+- `references/gmail-mechanics.md` — Gmail connector mechanics: accounts, searching, filing, `create_draft` HTML, threading, draft cleanup. Read before the first Gmail tool call of a session
+- `references/inbox-triage.md` — Sorting inbound mail into junk, see-and-file, or reply needed when triaging or cleaning up the inbox
 
 ---
 
@@ -33,21 +34,17 @@ The mirror-image handoff fires on the other side of the sale: a client or worksh
 
 ---
 
-## When another skill is already running
-
-If you are already inside another skill's workflow (calendar-helper for a session, crm for a follow-up nudge, outreach for a batch send, engagements for a wrap-up, etc.) and the next thing to do is draft an email, invoke email-helper *before* composing — don't reach for `create_draft` directly. Skills compose; the parent skill stays in charge of its workflow, and email-helper owns voice, formatting, and Gmail mechanics for the specific email being drafted. Skipping this step is how plain-text drafts, broken bullets, and stale templates slip through.
-
 ## Voice
 
 Shaw writes email like he talks — casual, direct, and warm. He sounds like a peer, not a brand. The energy is friendly efficiency: get to the point, be human about it, move things forward.
 
-**Greeting.** "Hey [First Name]," for peers and warm contacts. "Hi [First Name]," for first-time contacts and more formal contexts. Never "Dear" or "Hello there."
+**Greeting.** "Hey [First Name]," for peers and warm contacts. With 3 or more people on the To line, it's "Hey team," and the opener speaks to the group, even if someone missed the call. Sorting recipients by who attended adds a distinction nobody needs. Based on a real send ([Company], 11/5/26). The same holds for 2 people from one client who are both on the To line, such as a payer and buyer: "Hey team," ([Company], 12/15/26). With one person on the To line and others on cc, greet the person on the To line. Based on a real send ([Person] / [Company], 11/6/26). "Hi [First Name]," for first-time contacts and more formal contexts. Never "Dear" or "Hello there."
 
-Whether to include one at all is governed by *position in the thread*, not by what the recipient did. The email that opens a thread gets a greeting. Once they've replied and Shaw is replying back, the greeting goes — he's mid-conversation, and a greeting restarts something that's already running. Sign "-Shaw" on those.
+Whether to include one at all is governed by *position in the thread*, not by what the recipient did. The email that opens a thread gets a greeting. Once they've replied and Shaw is replying back, the greeting goes — he's mid-conversation, and a greeting restarts something that's already running. Sign "-Shaw" on those until the thread has gone 3 or 4 back-and-forths, then drop the sign-off too.
 
 Don't mirror the recipient here. People routinely open every message with "Hi Shaw," including their third reply in a same-day exchange; Shaw still drops his. The exception is a reply landing after a long gap, where the thread has gone cold enough that re-opening it is the honest read.
 
-**Mirror register, not greetings.** The rule above is scoped to greetings. Length and register are a different matter, and they *are* mirrored. A busy executive — a CEO, C-suite, anyone writing from their phone between meetings — sends one-line, text-message-length messages, and Shaw matches that: very short lines, no scaffolding, no sign-off. A four-paragraph reply to a two-line message reads as more work than the exchange is worth, however warm it is, and it quietly asks the busiest person on the thread to read the most. Based on a real send ([Person], 8/12/26): he wrote two lines from Bali; Shaw's entire reply was two lines with no sign-off.
+**Mirror register, not greetings.** The rule above is scoped to greetings. Length and register are a different matter, and they *are* mirrored. A busy executive — a CEO, C-suite, anyone writing from their phone between meetings — sends one-line, text-message-length messages, and Shaw matches that: very short lines, no scaffolding, no sign-off. A four-paragraph reply to a two-line message reads as more work than the exchange is worth, however warm it is, and it quietly asks the busiest person on the thread to read the most. Based on a real send ([Person], 8/12/26): they wrote two lines from abroad; Shaw's entire reply was two lines with no sign-off.
 
 **Closeness is its own axis, and it runs the opposite way from warmth.** Mirroring reads the *thread*; this reads the *relationship*, and the two are set independently — a busy friend gets both. The closer Shaw is to someone, the less scaffolding the email carries: an offer he's already described to them in person doesn't get re-explained, the reason for writing doesn't get stated, and the sign-off relaxes ("Talk soon" over "Cheers"). Warmth is what he *adds* for clients, prospects, and cold contacts — not a baseline he relaxes with friends. `text-helper` carries the same gradient for texts, in a sharper form, and its framing is worth borrowing: this is the principle most likely to be applied backwards.
 
@@ -61,21 +58,23 @@ A reaction is not an acknowledgment. Thanking someone for replying acknowledges 
 
 The same holds for a post-call opener reacting to a win they described: name the outcome for them in one clause and move on. Retelling their own anecdote back to them (the numbers, the client, the mechanics) spends a paragraph proving Shaw listened, and it reads as a transcript rather than a reaction. "Love that the client-delivery-hub skill is making an impact for you and your clients" is the whole reaction; the story behind it is theirs to tell. ([Person], 10/14/26.)
 
-"Hope things are going well!" opens a fresh thread to someone Shaw knows but hasn't written to in months — one line that acknowledges the gap, then straight to substance. On cold sends, active threads, and recent contacts it stays banned as filler (see "Shaw never pads for length"). Based on real sends ([Person], [Person] / [Company], 8/26/26).
+"Hope things are going well!" opens a fresh thread to someone Shaw knows but hasn't written to in months — one line that acknowledges the gap, then straight to substance. On cold sends, active threads, and recent contacts it stays banned as filler (see "Shaw never pads for length"). Based on real sends ([Person], [Person] / [Company], 8/26/26). When their record or last touch names something specific in their world (a move, a workshop series they were running), the line names it instead: `Hope the move went/is going well!`, `Hope the workshops are going/went well!`. The generic version is for when nothing specific is on file. Based on real sends ([Client Name], [Person], 12/11/26).
+
+**Handing something over.** When an email delivers something that came up in conversation (a link, slide, recording, proposal), Shaw names the thing and ties it to the conversation: `Here's the AI OS video I mentioned`, `Here are the next steps we discussed:`. `Here's` covers attachments too. He doesn't write `As promised`; it appears in some past sends because drafts went out unedited, so those sends aren't a voice reference.
 
 **Paragraphs.** One idea per paragraph. 1-2 sentences each. Lots of white space. Emails should feel light on mobile.
 
-**Sign-off.** "Thanks again, Shaw" for more formal contexts. "Cheers, Shaw" for peer-level. "-Shaw" for quick replies. No sign-off in active back-and-forth threads.
+**Sign-off.** "Thanks again, Shaw" for more formal contexts. "Cheers, Shaw" for peer-level. "-Shaw" for quick replies. Once a thread has gone 3 or 4 back-and-forths, drop the sign-off.
 
 **Tone markers.** `:)` is the default for a first contact and anything formal. An emoji is fine in a reply or nudge to someone Shaw has gone back and forth with (`😅` on a bump to a client whose inbox he knows is a mess, `🍕🗽` on a "have fun in NYC"), because the register follows the relationship, and a warm thread earns a warmer marker. One per email max, usually near the end. No bold, no headers, no visible formatting — the email should look plain even though it's sent as HTML.
 
-*Exception: proposal/offer follow-ups.* In emails whose body lists the shape of a deal as bullets (format, platform, investment), bold the leading category label on each bullet — e.g. `**1:1 Claude Workshops** (3-4 participants): ...`, `**Virtual live sessions** via Google Meet`, `**Total investment**: $4,500-$6,000`. The labels work as scan-anchors over distinct deal facets, while the rest of the email stays plain. Bold only the label, not the value or the trailing clause. In `create_draft`, use HTML `<b>` inside the `<li>` (plain Markdown `**...**` doesn't render). See the Discovery Call SOP (post-call FU Variant A) for the template.
+*Exception: proposal/offer follow-ups.* In emails whose body lists the shape of a deal as bullets (format, platform, investment), bold the leading category label on each bullet — e.g. `**1:1 Claude Workshops** (3-4 participants): ...`, `**Virtual live sessions** via Google Meet`, `**Total investment**: $4,500-$6,000`. The labels work as scan-anchors over distinct deal facets, while the rest of the email stays plain. Bold only the label, not the value or the trailing clause. In `create_draft`, use HTML `<b>` inside the `<li>` (plain Markdown `**...**` doesn't render). See the Proposal Walkthrough SOP (post-walkthrough recap, Variants A-C) for the templates.
 
 *Exception: skill bullets.* In emails whose bullets recommend skills to build (session follow-ups, skills roadmaps, next-step lists), bold the skill name inside each bullet — e.g. `Build a **meeting-prep** skill by doing your pre-call news run with Claude once, then telling it to turn that into a skill`. Skill names stay lowercase kebab-case. The bold makes the list scan as a set of named things to build, which is what the reader comes back to the email for. Same HTML mechanic as above: `<b>` inside the `<li>`.
 
 **Punctuation.** Never use em dashes (`—`) in drafted emails. Use a period, a comma, or split into two sentences. Shaw doesn't use them and they read as AI-written.
 
-**Numerals.** Shaw writes numbers as digits, not words: "$1,500" not "fifteen hundred", "4 groups" not "four", "5-10 hr/wk". Spelled-out numbers read as AI-written.
+**Numerals.** Shaw writes money, counts of people or hours, and quantities as digits, not words: "$1,500" not "fifteen hundred", "4 groups" not "four", "5-10 hr/wk". A number sitting directly against another numeral can be spelled out ("the six 1:1s").
 
 **Soft asks.** When the ask could read as an imposition — changing a plan the other person already offered, asking a favor, proposing something they didn't bring up — float it rather than request permission: `Maybe we can try virtual to save you the drive.` not `Would you be up for doing it virtually?`. The hedge lets them take it or leave it; a direct question puts a yes/no on their plate. Same instinct as the no-oriented `Would you be opposed to a coffee chat?` — both lower the cost of declining, which is what makes them easy to say yes to.
 
@@ -145,13 +144,15 @@ Example (FU after a multi-option proposal went unanswered):
 >
 > -Shaw
 
-#### When the next step is a call, propose the time — don't promise to send one
+#### When the next step is a call, make the ask now, don't promise to send one
 
-A reply that says "I'll reach out next week to get something on the calendar" spends a message and moves nothing: the recipient waits, then has to respond to a second email that asks what this one could have. Name a specific time instead, so the thread's next message is either a yes or a counter.
+A reply that says "I'll reach out next week to get something on the calendar" spends a message and moves nothing: the recipient waits, then has to respond to a second email that asks what this one could have. Make the ask in this email instead, with the link or a time per "When to offer Calendly vs. propose specific times", so the thread's next message is a booking, a yes, or a counter.
 
 This holds for any call or meeting — a check-in, a session, a first conversation, a wrap-up, a reschedule — not just re-engagement. Read "check-in," "catch up," or "connect" in a nurture thread as a *call*, which is what the CRM cadence means by it too; a reply treating it as an email touchpoint answers a question nobody asked.
 
-**Convert to the recipient's timezone when they're senior or abroad.** Shaw is Central and labels times `CT` by default, but doing the conversion on their behalf removes the step most likely to stall a reply. Based on a real send ([Person] / [Company], 8/12/26): he is in Australia and proposed "the week commencing 31 August"; Shaw replied `How does Wed, Sep 2 at 8AM Sydney time sound?` — one time, already converted, inside the window he named.
+**This governs emails where the call is the ask.** When the call is only a fallback behind a different ask (send over a draft, reply async), it rides in a P.S. as the Calendly link instead: the body keeps its one ask, and the recipient isn't handed a time to accept or decline for a call they may not need. Based on a real send ([Person], 11/17/26): `P.S. If a call is easier, feel free to grab a convenient time here`, under an offer to give async feedback.
+
+**Convert to the recipient's timezone when they're senior or abroad.** Shaw is Central and labels times `CT` by default, but doing the conversion on their behalf removes the step most likely to stall a reply. Based on a real send ([Person] / [Company], 8/12/26): they're in Australia and proposed "the week commencing 31 August"; Shaw replied `How does Wed, Sep 2 at 8AM Sydney time sound?` — one time, already converted, inside the window they named.
 
 ---
 
@@ -163,11 +164,11 @@ This is the single most important principle. Every email Shaw sends moves the co
 
 **The exception is a closer.** Some replies exist to close a loop, not open the next one: confirming an approved edit, a "got it, done," a final sign-off. Here the resolved loop *is* the purpose, so don't manufacture a CTA to satisfy this rule. A clean confirmation that it's handled is complete on its own. A give is not a manufactured CTA, though: when a client's update exposes an easy next step they may not know about (a feature that does what they're planning by hand, a shortcut to the thing they described), one line pointing at it is the value of replying at all, and it rides inside the closer without turning it into an ask. Based on a real send ([Person] / [Company], 10/21/26): her "all good for now" got the confirmation plus "You can even share it directly within the Claude desktop app."
 
-This means: one CTA per email, not two. If someone's message is vague, ask one clarifying question rather than guessing. If the answer is "no" or "not now," redirect them somewhere useful. A nudge — Shaw's last email got no reply — is written from the message it's chasing, not from a stock line: reread what that message asked, then send whatever makes replying easiest now. Nudges get shorter and more direct each time, never re-pitch, and each one on a thread takes a different angle from the last, because a repeated line reads as a sequence firing rather than a person writing. Nothing gets re-attached by default: the offer is one scroll up, and re-dropping the link reads as automated. Re-link only when it genuinely saves the recipient work: a busy exec, a high-stakes ask, or a long thread where scrolling back is a real cost. Read `references/nudges.md` before drafting one — it carries the angles Shaw reaches for, with real sends, and which closing line fits.
+**Read their reply against the question Shaw's last message asked.** That question, not the surface of their message, decides what comes next. When they answered it and asked nothing back, the loop Shaw opened is closed: there is nothing to draft, and a reaction is the whole reply. When they answered something else and asked nothing (a check-in asking how Claude is going gets a status update on a stalled proposal), the original question is still open, so acknowledge what they said in a clause and re-ask it instead of closing the thread. When they wrote back with an ask of their own, answer it and leave the old question alone, P.S. included: they saw it and chose what to reply to ([Person], 12/10/26). That covers a question they passed over, not an event they skipped: a no-show their email doesn't mention still gets one no-blame line in a P.S., with no link re-attached (`Seems like something came up at our scheduled call time earlier today, but still happy to chat :)`, [Person], 12/11/26). An acknowledgment drafted from their message alone gets both cases wrong: it sends an email nobody needed, or it ends a conversation before the question was answered. Based on real sends ([Person], [Person], 11/6/26).
+
+This means: one CTA per email, not two. If someone's message is vague, ask one clarifying question rather than guessing. If the answer is "no" or "not now," redirect them somewhere useful. A nudge (Shaw's last email got no reply) belongs to `references/nudges.md`: read it before drafting one. Nothing gets re-attached by default: the offer is one scroll up, and re-dropping the link reads as automated. Re-link only when it genuinely saves the recipient work: a busy exec, a high-stakes ask, or a long thread where scrolling back is a real cost.
 
 When an email genuinely must carry more than one action for the recipient, enumerate them rather than burying them in prose: announce the count ("Here are a couple of follow-ups:") and number the asks. The one-CTA rule exists to keep the ask visible; explicit enumeration is how visibility survives when a second ask is unavoidable. Inside each item, state any already-done work in past tense ("I updated the calendar invite to 9-10:30AM PT") so the item leads with what's settled and ends with the recipient's part.
-
-**A nudge has two shapes, and nothing in between.** The *standard* nudge is a greeting, the bumping line, the ask, and the sign-off, each as its own paragraph even when each is one sentence; running the bump and the ask together into one paragraph visually loads the email and reads as one dense thought instead of a light touch. The *tight* nudge is a single line with no greeting and at most a `-Shaw`: the question stands on its own because the thread already carries everything else. A greeting stacked on a fused two-sentence body is neither shape and reads as neither. Which one fits is a nudges.md call (see its "Two shapes"); the "Single time inline" example above shows the standard shape.
 
 ### The template is the prior; the recipient's memory is the update.
 
@@ -191,17 +192,21 @@ When someone's email carries more than one item — resources they sent, a next 
 
 If an email can be 3 lines, it's 3 lines. The length should match what the situation actually requires, not what feels "complete." Personalization is earned — react to what someone said or did, not who they are. Skip filler like "Hope you're doing well!" and go straight to the substance. When the email answers a direct question — especially pricing — the answer is the first line. Cut the "Happy to..." or "Great question..." preamble and lead with the substance; the warmth can come after, if at all.
 
+**Don't spend words on what the reader already has**: the call they were on, the thread, their own org. Explanations are the hardest of these to catch because they feel like substance; the test is whether the reader needs the sentence in order to act.
+
 **Warm threads compress hardest.** When the recipient already has full context (you just talked, the deal is live, the next step was already agreed), don't restate it. "Happy to put together the 2 proposals we discussed" is padding when the recipient is the one who asked for the proposals — the email's whole job is the ask, so get to it. Subject lines follow the same logic: `Call Wednesday?` beats `[Company] Training Proposals - Call Wednesday?` because the relationship already carries the topic. Reserve descriptive subjects for cold or context-free sends.
 
 **Send what's settled; the rest is a call.** A call page's Follow-up section and the transcript are Shaw's to-do list, not the email's body. Most of what's on that list gets handled on the next call or later, so transcribing it produces an email that commits him in writing to plans still being shaped: a date for the next session, a format nobody has picked, what he'll bring, a step the recipient hasn't agreed to. The email carries what is already settled and the one thing the recipient needs to act on now; anything still being decided stays off the page, and a bullet that only restates something both sides have confirmed (an accepted invite, a time already agreed) gets cut. The same goes for the reason behind an ask: the recipient sat through the call where it came up, so "could you send over an updated org chart?" is the whole item, and naming the new hire who prompted it, or spelling out what the working session will cover, reads as a transcript of a conversation they were in. Explain an ask only to someone who wasn't on the call. When the next step is deciding the plan itself, don't write the decision as a menu of options for them to pick from. Ask for a short call to work it out: one line of intent, one ask. Based on real sends ([Person], [Person], 10/14/26), where a two-option scheduling menu became "Do you have 15 minutes this week to discuss the best way to do this?"
 
-**Re-engagement and catch-up asks are 2-3 lines.** When the goal is just to reconnect — a check-in outreach to a quiet lead or past client, a "want to catch up?" nudge — keep it to a warm line plus a single low-friction ask. Don't recap the relationship history or re-list the paths or options you discussed last time; the low effort is what makes it easy to say yes. (For a revival that carries a real pitch — closing or reviving a warm lead with an offer — that's conversion-copy's domain; see its `channel-emails.md`.)
+**Absorb the constraint; don't narrate the derivation.** When work went into a choice — a timezone that clears four locations, a date that leaves enough prep time — the email carries the *result*, not the reasoning. "Here are some timezone-safe times" does the job that a sentence naming each location spends a line on. Same instinct as labeling times in the zone of whoever has to act on them: do the work, don't show it.
+
+**Don't brief the reader on their own world.** The recipient knows their org, their people, and their priorities better than Shaw does, and explaining them back carries a whiff of being managed: where the ask came from internally ("coming out of yesterday's AI sync"), why they're the recipient ("since both teams report to you"), or what their own colleague does ("plus [Person], who's supporting the marketing engine work" — just "(plus [Person])"). When an ask originated with a stakeholder, attribute it to the person, not the meeting: "Yesterday, [Person] mentioned..." — the meeting is internal machinery the reader wasn't in. Spend the freed lines on what the recipient gets out of the ask (e.g. "we'll go through 1-3 marketing-specific use cases"). Based on real sends ([Person], [Person] / [Company], 8/26/26).
+
+**Re-engagement and catch-up asks are 2-3 lines.** When the goal is just to reconnect — a check-in outreach to a quiet lead or past client, a "want to catch up?" nudge — keep it to a warm line plus a single low-friction ask. Don't recap the relationship history or re-list the paths or options you discussed last time; the low effort is what makes it easy to say yes. After a long silence, ask the lowest-bar question the gap allows: `Are you both still working with Claude?` can be answered by someone who has done nothing since, while `Any new skills?` presumes progress. With a peer, one line of Shaw's own news (`I just wrapped up my 4th one.`) gives them something to trade. (For a revival that carries a real pitch — closing or reviving a warm lead with an offer — that's conversion-copy's domain; see its `channel-emails.md`.)
 
 **Name the specific reason to meet, not a generic one.** When you state why you want to talk or what you'll bring, pull the concrete thing from their context rather than a placeholder. "I'd love to continue the conversation on rolling out Claude across your portfolio companies" beats "I'd love to continue the conversation and share a few insights." The specific material is almost always already sitting in the thread or the CRM notes, so use it. This is conversion-copy's "specific beats vague" applied to everyday email; see that skill for the deeper treatment.
 
-**The line budget after a bulleted list is two.** In an email whose substance is a bulleted list (a roadmap, a set of recommendations, next steps), the bullets carry the weight and the prose around them is scaffolding. The shape: greeting, one opener, one line setting up the list, the bullets, then exactly two lines — the payoff the list adds up to, and a sign-off or CTA. That budget is spoken for, so anything else worth saying (a resource link, a caveat, a pointer) goes in a P.S. rather than squeezing in a third line. The bullets themselves can run long; it's the connective prose that has to stay thin. Based on a real send ([Person], 7/29/26).
-
-**Absorb the constraint; don't narrate the derivation.** When work went into a choice — a timezone that clears four locations, a date that leaves enough prep time — the email carries the *result*, not the reasoning. "Here are some timezone-safe times" does the job that a sentence naming each location spends a line on. Explanatory sentences are the hardest padding to catch because they feel like substance; the test is whether the recipient needs the reasoning in order to act, and they almost never do. Same instinct as labeling times in the zone of whoever has to act on them: do the work, don't show it.
+**After a bulleted list, one closing paragraph and the sign-off.** In an email whose substance is a bulleted list (a roadmap, a set of recommendations, next steps), the bullets carry the weight and the prose around them is scaffolding. The shape: greeting, one opener, one line setting up the list, the bullets, one closing paragraph, the sign-off. Two related closing thoughts share that paragraph, joined with "Also," ([Person], 12/10/26). An unrelated extra (a second resource link, an event) goes in a P.S. rather than a second closing paragraph. The bullets themselves can run long; it's the connective prose that has to stay thin. Based on real sends ([Person], 7/29/26; [Person], 11/12/26, where an event link took the one line and the workshop offer moved to the P.S.).
 
 **Default to 3 sections in the body, never more than 5.** Body sections = the distinct ideas or asks between the opener and the wrap-up. When an email starts feeling heavy, reach for compression: fuse the opener and the reaction into one sentence, drop a forced compliment, trim parentheticals the reader doesn't need. These are tools to pull when the email is dense, not rules to apply every time.
 
@@ -217,15 +222,15 @@ When a conversation moves channels, both messages get sent: the old thread gets 
 
 Based on a real send ([Person], 9/16/26).
 
-### Don't brief the reader on their own world.
-
-The recipient knows their org, their people, and their priorities better than Shaw does, so anything that explains their world back to them is padding with a whiff of being managed: where the ask came from internally ("coming out of yesterday's AI sync"), why they're the recipient ("since both teams report to you"), or what their own colleague does ("plus [Person], who's supporting the marketing engine work" — just "(plus [Person])"). When an ask originated with a stakeholder, attribute it to the person, not the meeting: "Yesterday, [Person] mentioned..." — the meeting is internal machinery the reader wasn't in. Spend the freed lines on what the recipient gets out of the ask (e.g. "we'll go through 1-3 marketing-specific use cases"). Based on real sends ([Person], [Person] / [Company], 8/26/26).
-
 ### State the problem; don't prescribe the fix when they own it.
 
 When you're surfacing something the recipient controls — an unpaid invoice, a missing approval, a stalled handoff inside their own org — the fact *is* the message. Adding what they should do about it ("might be worth nudging accounting") narrates a route they already own, and to a senior person it reads as being managed through their own company.
 
-The bare fact is also what gets acted on, because it leaves them the whole decision rather than one option to evaluate. Based on a real send ([Person], 8/12/26): the draft gave the invoice number, the amount, and a suggestion to chase accounting; Shaw sent one line — `Payment hasn't come through yet` — and he replied `I'll make sure that happens.`
+The bare fact is also what gets acted on, because it leaves them the whole decision rather than one option to evaluate. Based on a real send ([Person], 8/12/26): the draft gave the invoice number, the amount, and a suggestion to chase accounting; Shaw sent one line — `Payment hasn't come through yet` — and they replied `I'll make sure that happens.`
+
+### Don't diagnose their work from a one-line self-report.
+
+When someone mentions in passing that something they built isn't working ("my search-and-export skill is pretty bad right now"), a sentence is not enough to know what's wrong, and a fix written from it commits Shaw to an approach he'd want to look at first. The reply offers help and hands them a resource instead: "Happy to share tips if you get stuck while iterating on the skill" plus a link, which is a give that costs them nothing and keeps the real diagnosis for a conversation where he can see the thing. Shaw's standing resource for anyone building their first skills is his 4-step skill framework video (https://www.youtube.com/watch?v=FSOvLgS4xvc), sent to [Person] (11/3/26) and [Person] (11/9/26). When the person is a client, the diagnosis itself is `client-support`'s call.
 
 ### Acknowledge the inbound, don't engage it.
 
@@ -279,9 +284,11 @@ Template lines encode the context they were written for, and the encoded rationa
 
 ### Find and read the actual thread before drafting.
 
-Shaw's description of what to say is the intent, not the context — the email carries the context. Drafting from his summary alone yields a reply that's on-message but blind to what the person actually wrote. Locate the thread and read it with `get_thread` first; build the draft from their words. If a search comes back empty, search harder (name variants like Jon/John, subject keywords, `u/2`) rather than drafting from the description — the inbound almost always exists.
+Shaw's description of what to say is the intent, not the context — the email carries the context. Drafting from his summary alone yields a reply that's on-message but blind to what the person actually wrote. Locate the thread and read it with `get_thread` first; build the draft from their words. If a search comes back empty, search harder (name variants like Jon/John, subject keywords, the other business inbox via the General connector) rather than drafting from the description — the inbound almost always exists.
 
 Search snippets are lossy — they cut off mid-sentence and routinely miss the substantive parts of a message (proposed times, attached outlines, specific questions asked). Before drafting any follow-up or reply, fetch the full sent message body with `get_thread`, not just the search snippet. What was already proposed in the prior message directly shapes what the follow-up should say: narrow a previously-offered menu rather than re-opening the ask, reference a specific question that was raised, etc. Drafting from a snippet leads to vague nudges that ignore the live state of the conversation.
+
+The thread is one touch, and the baseline is the last one or two, whatever channel they happened on. When the most recent touch was a call, that means its call page and transcript, not only the email thread around it. This holds for nudges and check-ins as much as post-call follow-ups: what the person last asked for, offered, or was promised is usually sitting in that last touch, and an email written without it misses what they are expecting to get.
 
 ### Confirming a calendar hold replies on the invite itself.
 
@@ -319,6 +326,8 @@ Inside an SOP, email templates sit below a `---` divider, stacked and separated 
 
 **Source priority: SOP first, then sent mail, then from scratch.** When a workflow has an SOP template, that's the source of truth — draft from it. Sent mail is the fallback: use it to fill in the current specifics the SOP leaves open (phrasing, links, structure the template doesn't pin down) and for ad hoc patterns that have no SOP at all, anchoring on the most recent same-variant send. Draft from scratch only when neither exists.
 
+A template slot that names a source ("[Introducer] mentioned…", "As we discussed…") is filled from where the fact actually came from. When the fact sits in the thread being replied to, the recipient can already read it, so the slot stops being a restatement: it becomes one line that adds something (a reaction, or Shaw's view on what they said), and anything attributed is credited to whoever actually said it. Based on a real send ([Person], 12/17/26), where the draft credited the introducer with the new contact's own forwarded ask.
+
 Match the *variant*, not just the recipient: a sent example only helps if it actually contains the block you're drafting. If you're adding a follow-up-questions list and the sent confirmation had none, or proposal bullets and the example was resources-only, go to the SOP for that block rather than reconstructing it from memory — improvising a structured block (numbered questions, proposal bullets) from scratch is how off-looking formatting and padded, invented copy slip in.
 
 When a recent send diverges from the SOP, flag it so `sop-helper` can reconcile them. The SOP is meant to stay the current source of truth, so a divergence is a signal to update the SOP — not a reason to quietly abandon it.
@@ -339,15 +348,17 @@ The URL itself is never written from memory. Slugs get renamed and retired, and 
 
 ### When to offer Calendly vs. propose specific times
 
-**Default: offer the Calendly link.** It's the lowest-friction path for most people and lets them self-serve.
+**Reply in the form that makes their next message a booking or a yes**, which means answering in the form they used.
 
-**Exception: propose specific times in the email when the person who has to act on it is a senior leader, exec, or otherwise very busy person.** They often won't click through to Calendly — clicking a link, reviewing times, and booking is more friction than picking from a list in their inbox. They prefer to operate in email. Examples: CEOs, C-suite execs, well-known investors.
+- **Default: the Calendly link**, the lowest-friction path for most people, the founder of a small shop included ([Person], 12/10/26).
+- **A busy exec who is booking themselves gets specific times.** For a CEO or senior leader, usually at a company of around 30 people or more, a list in their inbox is less friction than a link. A principle to weigh, not a threshold.
+- **An EA gets the link**, escape hatch included: the form follows whoever is booking, not whoever the call is with, and an EA works from calendars all day ([Person] / [Company], 10/26/26).
+- **Anyone who asks for times gets times** ([Person], 12/10/26).
+- **Anyone who names a time gets a time back**: confirmed, or when it's taken, countered with the nearest open slot in their window with the link behind it as the fallback. `I'm blocked Friday at 10AM, but I can do 10:30AM.` / `Here's my full availability if that doesn't work :)` ([Person], 12/16/26).
 
-The exception follows whoever is booking, not whoever the call is with. When the exec has handed scheduling to an EA, the EA is the one acting on the email, and an EA works from calendars all day, so the link is the lower-friction path again: send the Calendly link to the EA, and keep the standard escape hatch. ([Person] / [Company], 10/26/26: times drafted for her EA were replaced with the 30-min link.) Specific times are for the exec who is booking themselves.
+When proposing specific times manually, see calendar-helper's "Picking times to propose" for which times to pick, and "Proposing time options" under Voice above for how to format them.
 
-When proposing specific times manually, see calendar-helper's "Picking times to propose" for which times to pick, and "Proposing time options" under Voice above for how to format them — including "When the next step is a call, propose the time," which governs replies that would otherwise promise to follow up later.
-
-**Phrasing the link.** Introduce it as a question or a soft offer, not an instruction: `Any of these times work?`, `If it's helpful, happy to hop on a call to walk through X`, `If not, here's my full availability` — not `Grab any time that works here:`. The question keeps it an offer the recipient can decline, and it matches the ask that heads the multi-option list, so the same voice carries whether the times are in the email or behind the link. The link rides as anchor text on the phrase that names the call ("a call", "my full availability"), never as a bare URL after the sentence ([Person] and [Person], 10/21/26; [Person], 10/16/26).
+**Phrasing the link.** Introduce it as a question or a soft offer, not an instruction: `Any of these times work?`, `If it's helpful, happy to hop on a call to walk through X`, `If not, here's my full availability` — not `Grab any time that works here:`. The question keeps it an offer the recipient can decline, and it matches the ask that heads the multi-option list, so the same voice carries whether the times are in the email or behind the link. When booking is the email's ask, the full URL sits on its own line directly under the question, where it can't be missed ([Person], [Person], 12/10/26). When the call is a side offer inside a sentence, the link rides as anchor text on the phrase that names it ("a call") ([Person] and [Person], 10/21/26; [Person], 10/16/26).
 
 **The escape hatch.** A Calendly link closes on Shaw's standard line:
 
@@ -363,140 +374,16 @@ His words are the payload, not the whole email. A dictated line is usually the g
 
 ## Gmail Technical Notes
 
-### Gmail accounts and the `u/` path
+Read `references/gmail-mechanics.md` before the first Gmail tool call of a session (`search_threads`, `get_thread`, `create_draft`, `label_thread`, `list_drafts`). Every Gmail section that used to sit here, "The live thread wins" included, is there under the same name. These stay because the tool reports success or shows nothing wrong when they're broken:
 
-Shaw is signed into multiple Gmail accounts in the same browser, and each one is addressed by a `u/N` index in the URL:
-
-- `u/1` — `shaw@aibuilder.academy` — the **business inbox**. All ABA outbound sales activity, the connected Gmail MCP tool, and the canonical destination for thread links.
-- `u/2` — `shawhintalebi@gmail.com` — **non-ABA business inbox** (Shaw's personal-brand / `shawhintalebi.com` business, distinct from AI Builder Academy). This is where the contact form on `shawhintalebi.com` lands (Squarespace forwards submissions here, not to the ABA address).
-- `u/0` — personal account.
-
-When pasting a Gmail link into chat or Notion, always use:
-
-`https://mail.google.com/mail/u/1/#inbox/<threadId>`
-
-The `u/1` path opens the business inbox. Using `u/0` or `u/2` will open the wrong account and the link will fail to resolve the thread. This applies to thread links AND individual message links (`/<messageId>`).
-
-### Searching Gmail for context
-
-When you need conversation context with a specific person — an upcoming session, a stalled lead, what was last agreed in a back-and-forth — anchor the search on the relationship, not on the subject. Subject lines drift over time (Shaw might use "Tomorrow's 1:1 Session" one week and "Tomorrow's Session" the next), so a search filtered to one exact subject silently misses anything that drifted. Search by recipient pair first (`to:[email] OR from:[email]`, optionally with `newer_than:30d` to keep it tight), then read the freshest threads to find the live conversation.
-
-**The live thread wins.** The most recent thread with the person — regardless of its subject — is where the current conversation actually lives. Reschedules, agenda updates, blockers, and BAMFAM commitments all land in whatever thread happened to be open at the time, not in a thread named after the template. When deciding which thread to reply on, pick the live conversation (subject to the emoji-reaction fallback below), not the template-named thread.
-
-**`search_threads` caps a thread at 5 messages, keeping the oldest and dropping the newest.** The cap is hard rather than approximate, and it is silent — a genuine 5-message thread and a truncated 40-message thread are identical in the response. Because it drops from the *new* end, the message most likely missing is the one that decides whether a reply is needed at all: the reschedule, the acceptance, the answer to the question you asked. Verified 8/12/26 across two unrelated threads, one 8 messages and one 6, both of which returned exactly the oldest 5.
-
-So the trigger is behavioral, not observational: **never draft, date, or write a claim about a thread from a search result.** Call `get_thread` first, every time — `MINIMAL` format is enough for the message list, and it's one call. Counting messages in the response is not a workable check, because every thread of five or more looks the same from the outside. (8/12/26: a draft told a client team a meeting time was still open and a session was 60 minutes, both contradicted by messages 6-8 of an 8-message thread.)
-
-The staleness cuts both ways: it hides inbound replies *and* your own sends. A search result showing no message from you today is not evidence you didn't send one, so confirm with `get_thread` before writing "not sent" into a report or a database Note. (8/1/26: a referral FU that went out at 14:22 was reported to Shaw as never sent, off a search result that stopped at the previous message.)
-
-The check is scoped by what you're about to *say about the thread*, not by what workflow you're in. Drafting workflows remember it because the draft depends on the thread; incidental findings skip it — a thread noticed while verifying something else, then flagged as "unanswered" in a closing summary, never gets the re-read. Any claim about a thread's state that reaches Shaw (a flag, a summary line, a "want me to reply?") earns the same `get_thread` check as a draft, because a wrong "unanswered" costs him the same either way. (8/11/26: a reschedule ask spotted while verifying sends was flagged as unanswered off a 5-message search result; the full thread showed Shaw had already replied and rebooked the same day.)
-
-**Exact-subject searches are a tertiary tool.** Use `subject:"..."` filters only when looking for a specific template instance — e.g., "find the most recent 'Tomorrow's 1:1 Session' I've ever sent, to anyone, so I can match its structure." Never use exact-subject filters as the primary way to surface context with a particular person.
-
-### Filing a thread into a label
-
-Filing is two calls, not one: `label_thread` to add the label, then one `unlabel_thread` removing both `INBOX` and `UNREAD`. There is no archive tool — archiving *is* removing the `INBOX` label, and stopping after the first call leaves a labeled thread still sitting in the inbox, which isn't what "file it" means. Clearing `UNREAD` rides in the same call because a filed thread is a handled thread, and a handled thread shouldn't show as new in its label.
-
-**Read the label off the relationship, not off the taxonomy.** The labels are a nested hierarchy (`aba/clients/<client>`, `aba/leads`, `aba/contact form`, `aba/partnerships`, `aba/expert-network`, `aba/events`, `networking/<org>`, `services/<vendor>`), and choosing from the names alone produces plausible-but-wrong picks — a calendar invite from a client contact reads as `aba/events` just as easily as `aba/clients/<client>`. Look instead at what *sibling* threads with that person or org already carry: an org Shaw works with has a filing history, and a new thread joins it rather than starting a new category. `search_threads` returns `labelIds` on every message, so the answer is usually already sitting in the search you ran to find the email. This is the same signal the Chrome fallback below mines from `tr.zA` rows — Shaw's own filing says what a relationship *is* faster than reading any single thread in it.
-
-When no sibling thread exists, that's a genuinely new relationship. Surface the closest existing label and ask rather than inventing one.
-
-**`label_thread` takes label IDs, not display names**, so `list_labels` comes first to resolve the name. Both calls return a bare `{}` on success, which says nothing about what actually changed — confirm with `get_thread` at `METADATA_ONLY`, which returns `labelIds` and little else. Neither `INBOX` nor `UNREAD` should remain.
-
-### The calendar is a channel — check it before drafting anything about timing.
-
-Shaw reschedules by sending an updated invite rather than an email, deliberately: the invite already renders the new date, time, and Meet link, so a second email announcing "moved it to Friday" is inbox noise he'd rather not send. The consequence for drafting is that **the calendar routinely runs ahead of the email thread.** A thread that reads as an unresolved scheduling negotiation may already be settled, with the settlement visible only as an event's changed start time and its attendees' response statuses.
-
-So before drafting any reply that proposes, confirms, or references a time, read the event itself (`list_events` over the relevant window). Acceptances and declines count as answers: an attendee who accepted the moved invite has responded, even though they never wrote back. So has one whose "Accepted:" notification is sitting in the inbox looking like a see-and-file item.
-
-This composes with "The live thread wins" — the live record of a scheduling decision often isn't a thread at all. (8/12/26: a draft re-proposed Friday 2PM PT to a client team when Shaw had already moved the recurring event to exactly that slot the night before, and one attendee had already accepted.)
-
-### Reading threads the Gmail MCP can't see
-
-The connected Gmail MCP is scoped to one inbox and search hits sometimes miss threads filtered into custom labels — most commonly contact-form submissions in `shawhintalebi@gmail.com` that get auto-labeled `stv/Website/contacts` and never land in the main inbox view. If the CRM notes (or any other source) reference an email exchange but `search_threads` comes back empty, fall back to Claude in Chrome:
-
-1. Open Gmail at `https://mail.google.com/mail/u/2/#search/<keyword>` for the non-ABA business account (`shawhintalebi@gmail.com`), or `u/1` for the ABA business account. Pick the account based on where the thread should live (contact form → `u/2`; ABA outbound sales → `u/1`).
-2. Read the results list with `javascript_tool` — not `get_page_text`. See below.
-3. Click into the thread you want.
-4. *Now* `get_page_text` works: an opened thread renders inline, so one call returns the whole body.
-5. Treat what you read like normal email context: extract goals, asks, pain points, then move on.
-
-**A results list and an opened thread need different tools.** `get_page_text` targets article-like content — which an opened thread is and a results list isn't. The list is a virtualized grid, so text extraction returns a few lines of chrome (`1–40 of 40`, `Conversations`) and not one actual row. `read_page` does see the rows, but Gmail's label sidebar dominates the accessibility tree and burns ~13k characters before the first result. Pull the rows as structured data instead:
-
-```js
-Array.from(document.querySelectorAll('tr.zA')).map(r => ({
-  from: r.querySelector('.yW span[email]')?.getAttribute('email') || '',
-  name: r.querySelector('.yW span')?.innerText || '',
-  subj: r.querySelector('.bog')?.innerText || '',
-  snip: (r.querySelector('.y2')?.innerText || '').slice(0, 150),
-  date: r.querySelector('.xW span')?.getAttribute('title') || '',
-  labels: Array.from(r.querySelectorAll('.av,.at')).map(e => e.innerText).join('|')
-}))
-```
-
-`tr.zA` is one conversation row. The `labels` field is the quiet win — it surfaces Shaw's own filing (`stv/lead connections`, `stv/networking`, `stv/collabs/*`), which often says what a relationship *is* faster than reading any single thread in it. This also scales: one call returns 40 rows of sender, subject, snippet, date, and labels, which is usually enough to decide what's worth opening at all.
-
-Reach for this only when the MCP comes back empty for a thread that other evidence says exists. The MCP is faster and quieter for everything else.
-
-### Drafting with `create_draft`
-
-The Gmail MCP tool `create_draft` accepts `to`, `subject`, `body` (plain text), `htmlBody` (HTML), and `replyToMessageId`. Use `htmlBody` whenever the message has paragraphs, links, or any structure — Gmail's plain text mode auto-wraps lines at ~78 characters, inserting hard line breaks mid-sentence. In HTML, use `<div>` tags for paragraphs, `<div><br></div>` for blank lines between them, and `<ul><li>` (bullets) or `<ol><li>` (numbered) for lists — a real list tag, never markers you type by hand. Text dashes and typed `1.`/`2.` don't become a list; typed numbers dropped into separate `<div>`s (with `<div><br></div>` between them) render as loose, widely-spaced standalone lines, which is exactly what makes an enumerated ask look off.
-
-**Write raw tags in `htmlBody`, never HTML entities.** The `htmlBody` parameter takes real markup, so the angle brackets go in as literal `<` and `>`. Escaping them (`&lt;div&gt;`) doesn't get decoded anywhere along the way — the entities survive into the message body and the recipient sees the tags as visible text. Nothing in the API response flags this: `create_draft` returns a normal success either way, and `list_drafts` doesn't return the body, so there's no way to verify the render through the connector. That makes it a silent failure Shaw catches by opening the draft. The habit that prevents it is to write markup the way you'd write it in an HTML file and never reach for an entity for a structural tag (7/31/26: a draft to a new contact went out with `&lt;div&gt;` throughout and had to be recreated, leaving a duplicate for Shaw to trash by hand).
-
-**Never set a font, size, or color on the `htmlBody`.** Don't wrap it in a `<div style="font-family:…;font-size:…;color:…">` or put inline `style` font rules on any element. Those overrides force the message into a non-default font (e.g. Arial) that renders visibly different from Shaw's normal sends, and he'll flag it on sight. Use only structural tags — `<div>`, `<br>`, `<ul>`/`<li>`, `<b>`, `<a href>` — and let Gmail apply the inbox's own default font. The email should *look plain even though it's sent as HTML* (see Voice → Tone markers); a font/style wrapper is exactly the visible formatting that rule forbids.
-
-**Links.** Every URL sent through the Gmail connector comes back rewritten as `https://www.google.com/url?q=…&source=gmail&ust=…&sa=E` — applied server-side at message creation, identically for bare text, `<a href>` with the URL as anchor text, `<a href>` with different anchor text, and every domain including Google's own, in the stored draft and the delivered message alike (verified 9/20/26). There is no known fix from inside the connector: don't restructure a draft to dodge it, and don't tell Shaw one exists. The links resolve correctly, so the cost is cosmetic. Whether the recipient sees a URL or anchor text is therefore a presentation choice:
-- **Anchor text** when a word carries the meaning better than the URL (e.g., "Claude desktop app", "intake form", "a call", "my full availability").
-- **The full URL** when Shaw's pattern for that send shows it in full (a Google Form). Keep it inside `htmlBody` either way — a plain-text-only body is the one case that makes the wrapper worse, since with no HTML part the redirect URL becomes the visible text.
-- **Inline the link, don't pedestal it.** In a short informational share, fold the link into the sentence with plain anchor text ("in this article", "this doc") rather than setting the doc title on its own line — and merge what the link covers into that same sentence instead of a separate trailing "here's what's in it" line. One inline-linked sentence carries the whole share; a titled link line plus a description line reads as two ideas where Shaw sends one. (Composes with "Shaw never pads for length.")
-- **Sharing one of Shaw's skills** — link the skill's file in the aba-plugins GitHub dist (`https://github.com/ShawhinT/aba-plugins/blob/main/dist/<skill-name>.skill`), not a Drive folder. The repo is the canonical, always-current copy; a Drive pointer goes stale and makes the recipient hunt. The exception is a client-specific skill shipped inside the client's shared Drive folder: there the Drive folder *is* the canonical copy, so link the skill's folder (based on a real send: [client-skill] / [Company], 10/6/26).
-
-**Attachments.** `create_draft` takes attachments as base64 inside the tool call, which is impractical for
-anything past a small file (a 108 KB PDF is ~144 KB of encoded text). For a local file of real size, write the
-body as if it's attached and tell Shaw, in the summary, which file to drag in before sending. The limit here is
-cost, not a tested connector cap (10/24/26).
-
-**Threading.** To attach the draft to an existing thread (most follow-ups, all CRM nudges), pass `replyToMessageId` set to the most recent message ID in that thread — find it via `get_thread`. Omit `replyToMessageId` to start a fresh thread. The reply subject should be the original subject prefixed with `Re:` (e.g., `Re: [Person] / Shaw - Check-in`). Pick the thread per "The live thread wins" above — don't reply on a stale template-named thread when the actual conversation has moved elsewhere. Meeting follow-ups are the exception and open a fresh thread — see `references/call-follow-ups.md` → "Threading and batch" for the rule and the subject lines.
-
-**Verify drafts with `list_drafts` after creating.** `create_draft` returns `{id, messageId, threadId}`, and the `id` has matched the draft's real ID in recent use (verified across 6 drafts, 8/21/26) — `messageId` is the handle `trash_message` needs for cleanup. What the response can't prove is persistence: a returned ID looks the same whether or not the draft actually saved, and silent failures have happened (7/28/26: two of three drafts silently failed, and every draft link in the summary was dead). So after drafting, call `list_drafts`, match on recipient, and confirm the draft exists before reporting it or linking `#drafts/<id>`.
-
-**A threaded draft is effectively immutable — recreate rather than update.** `update_draft` has no `replyToMessageId` parameter, so editing a reply strips its threading: the draft detaches into a brand-new thread and the original stays behind as a duplicate. Nothing in the response signals this. When a threaded draft needs different wording, create a fresh one with `replyToMessageId`, then trash the stale copy yourself with `trash_message` on its messageId from `list_drafts` (verified working on drafts, 8/21/26). `update_draft` is safe only on drafts that were never threaded to begin with.
-
-Before trashing any draft, check whose it is. `list_drafts` returns everything in the account,
-including drafts Shaw is composing himself, and one he's mid-edit on looks identical in metadata
-to a stale copy of yours. The tells are the body and the timestamp: text that diverges from what
-you wrote, or a `date` newer than your own `create_draft` call, means it's his working copy.
-Leave it and say so — the stakes are higher now that cleanup is a direct `trash_message` call. (8/1/26: a half-written
-reply of Shaw's, ending mid-sentence on "However,", was nearly listed as cleanup.)
-
-**List spacing.** When a `<ul>` follows a line of text, attach it directly — no `<div><br></div>` between the text and the opening `<ul>`, and none between the closing `</ul>` and the next line. HTML `<ul>` already renders with its own top/bottom margin; adding blank-line divs doubles the gap. This is also why a short list of questions or asks goes inside one `<ul>`/`<ol>` with its `<li>`s back-to-back — not hand-numbered `<div>`s separated by `<div><br></div>`, which is the loose, spaced-out look that reads as off.
-
-**Line spacing mirrors the source.** Lines that sit on consecutive lines in the source template, with no blank line between them, stay in back-to-back `<div>`s. A two-line couplet like `If it rings true, just reply "yes, go ahead".` / `If not, happy to tweak :)` is one unit, not two paragraphs. Reserve `<div><br></div>` for where the template actually has a blank line; inserting one between paired lines visually loads the email and Shaw flags it. A blank line next to a list is the exception. Plain-text templates put one above and below a bulleted list because that's the only way plain text can separate a list from surrounding prose. HTML doesn't need it: `<ul>` carries its own top and bottom margin, so reproducing the template's blank line stacks two gaps. When the neighboring block is a list, the List spacing rule wins and the blank line doesn't transfer.
-
-**Inline quotes (testimonials, pull-quotes).** Render the quote as `<i>...</i>`, with the attribution on the next line via a single `<br>`, also italic. Don't use `<blockquote>`: Gmail renders it inconsistently (stray indent bar, broken spacing) and Shaw flags it on sight. The connector can't produce the clean gray-bar blockquote, so he adds that by hand if he wants it. (The reviews-referrals skill's polish-framework points here for the testimonial case.)
-
-**Plain text `*word*` means bold, not italic.** When reading sent emails via the Gmail API, the plain text body renders bold text as `*word*`. When reproducing this formatting in HTML drafts, use `<b>` tags, not `<i>`.
-
-### Gmail emoji reactions break thread replies
-
-When Shaw reacts to an email with an emoji, Gmail creates a new message in the thread. Replying after a reaction (via `replyToMessageId`) breaks the rendering. When the last message in a thread is a reaction, create a fresh thread with a descriptive subject line instead of replying to the existing one. This rule overrides "the live thread wins" — if the live thread ends in a reaction, fall back to a fresh thread.
-
-Note this is a *rendering* problem, not a visibility one. A reaction doesn't hide anything from `get_thread`, and it isn't why messages go missing from a search result — that's the 5-message cap above. Diagnosing a missing message as "the emoji broke the thread" points at the wrong fix.
-
-### Calendly notification threads
-
-Discovery-call confirmations reply *inside* the Calendly notification thread so the booking context carries. The gotcha: set `to:` to the **invitee's email pulled from the notification body**, never `notifications@calendly.com` — that address is a no-reply relay and the lead never sees the message. Exception: if the lead came in through the contact form or a sales thread, reply there instead so the relationship context carries.
-
-### Squarespace contact-form threads
-
-The `shawhintalebi.com` contact form forwards to `u/2` from `[email]`, with the actual sender's name and email in the body. Gmail's Reply button parses that real email out of the body and pre-fills it as the recipient — so click Reply on the thread to keep everything threaded under `Form Submission - Contact Page`. Composing a new email instead loses the thread and breaks future CRM cross-referencing.
-
-**Reply mechanics.** Reply in the u/2 thread (via Chrome — click Reply on the Squarespace message) and **CC `shaw@aibuilder.academy`**. This keeps the thread clean in the `shawhintalebi` (non-ABA) inbox while ensuring the ABA business inbox has a copy. Do NOT create a standalone draft in the business inbox — that loses the thread and the CC link.
-
-**The ABA cc is scoped to contact-form business, not to the u/2 inbox.** It exists so an inquiry ABA will actually work belongs to ABA's records. A reply whose whole job is to route the inquiry *away* — a brand-deal hand-off to [Contact] (`references/brand-deal-declines.md`) — produces nothing for ABA to file, and the extra cc puts a second Shaw address on a thread he's exiting. On those, [Contact] is the only cc. Ask what the reply does with the inquiry, not which inbox it's sitting in.
-
-**Calendly link selection.** See "Calendly Links and When to Use Them" above for which kind of call fits and where the link comes from.
+- **Accounts.** Work is `u/1` (`shaw@aibuilder.academy`), General is `u/2`, Personal is `u/0`. Draft in the connector for the thread's inbox, and use its `u/N` in any Gmail link.
+- **`search_threads` returns only the oldest 5 messages of a thread, with no sign it truncated.** Call `get_thread` before any draft or any claim about a thread.
+- **Raw tags in `htmlBody`, never HTML entities**: `&lt;div&gt;` reaches the recipient as visible text.
+- **No font, size, or color styles** on `htmlBody`.
+- **Verify with `list_drafts` after creating.** A returned ID doesn't prove the draft saved.
+- **A threaded draft is recreated, not updated**: `get_draft` first to keep Shaw's edits, create the new reply, then `delete_draft` the stale one.
+- **Gmail emoji reactions break thread replies.** When a thread's last message is a reaction, open a fresh thread.
+- **Check the calendar (`list_events`) before drafting anything about timing.** It runs ahead of the thread.
 
 ---
 

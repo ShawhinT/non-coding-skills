@@ -10,7 +10,7 @@ read, update, and act on his CRM in Notion — both the Active Leads pipeline an
 database. It covers cross-referencing Gmail for new activity, checking call notes in Notion, adding
 new leads, moving closed deals to the client database, and proactively managing follow-ups across
 both tables. It also owns the **Friends** database — the non-lead network of friends, affiliates,
-channels, partners, and subcontractors.
+channels, partners, and freelancers.
 
 ---
 
@@ -34,9 +34,13 @@ Check-in Call and its spokes, Wrap-up Call, 1:1 Claude Workshop) are discovered 
 `notion-helper` — it fetches the SOPs page and matches by title rather than relying on hardcoded
 IDs.
 
-**Gmail account:** `shaw@aibuilder.academy` — ABA sales activity. Partner and referral history
-often *isn't* here; see "Two inboxes, one connector" below
-**Google Calendar:** Available via the `gcal_list_events` tool — use as an additional signal for recent meetings
+**Gmail account:** `shaw@aibuilder.academy` — all professional email. Some threads run over
+text instead; see "Email and texts" below
+**Google Calendar:** read both `shaw@aibuilder.academy` (Business) and `shawhintalebi@gmail.com`
+(General). Calls booked on Shaw's own Calendly land on Business; calls booked on someone else's
+Calendly, or invites they send, usually land only on General, because that's the address he books
+with. The connector defaults to Business, so pass General's `calendarId` explicitly. A meeting is
+"on the calendar" if it's on either.
 
 ---
 
@@ -46,8 +50,8 @@ often *isn't* here; see "Two inboxes, one connector" below
 |---|---|---|
 | Name | Title | Full name |
 | Email | Text | Email address |
-| Source | Multi-select | `LinkedIn`, `YouTube`, `Personal`, `Referral`, `ABB`, `ABA Contact`, `ABA Discovery Call`, `Homepage Contact`. `Referral` = warm intro from an existing client, partner, or other contact (e.g., a current client introduces Shaw to an investor or peer). `ABA Contact` = aibuilder.academy contact form. `ABA Discovery Call` = direct Calendly booking on aibuilder.academy (no contact form first — they jumped straight to scheduling). `Homepage Contact` = shawhintalebi.com contact form. |
-| Status | Multi-select | `Pending Call`, `Booked Call`, `Outline Sent`, `Closed`, `Lost`, `Disqualified` |
+| Source | Multi-select | `LinkedIn`, `YouTube`, `Personal`, `Referral`, `ABB`, `ABA Contact`, `ABA Discovery Call`, `Homepage Contact`, `Event`, `Maven Waitlist`. `Event` = met at or attended an event; the tag names the category, so Context carries an `Event:` line naming the event and date. `Referral` = warm intro from an existing client, partner, or other contact (e.g., a current client introduces Shaw to an investor or peer). `ABA Contact` = aibuilder.academy contact form. `ABA Discovery Call` = direct Calendly booking on aibuilder.academy (no contact form first — they jumped straight to scheduling). `Homepage Contact` = shawhintalebi.com contact form. |
+| Status | Multi-select | `Pending Call`, `Booked Call`, `Proposal Sent`, `Closed`, `Lost`, `Disqualified`, `Nurturing` |
 | Company | Relation → Companies | The account this person belongs to, once it has a row. Blank for a solo operator, and for a lone lead whose company hasn't earned one — see "Companies, people, and who gets a CRM row" |
 | Last Contact? | Date | Date of most recent touchpoint |
 | Next Contact | Date | Date of next planned touchpoint. Structured replacement for "FU in April"-style notes. Workflow 1 uses this to surface what's due. See `references/follow-up-guidance.md` for cadence defaults by situation. |
@@ -97,7 +101,7 @@ explain what someone said, that clause belongs in Context.
 - Always append new entries; never overwrite existing notes
 - Use `(M/D)` date format
 - Common shorthands: `FU` = follow up, `BAMFAM` = book a meeting, from a meeting, `ABA` = AI Builder Academy, `ABB` = AI Builders Bootcamp
-- Only include: outreach that opens a thread, call dates, proposal/outline sent, responses, status changes. Follow-ups and nudges move the dates only
+- Only include: outreach that opens a thread, call dates, proposal/outline sent, responses, status changes, gives shared (`Shared G05 (6/2)`). Follow-ups and nudges move the dates only
 - Do NOT include: company details, team size, tech stack, budget info, call discussion topics, **lead role/title, intake form answers, how they heard about Shaw, links to their LinkedIn or website**. All of that lives in the page body's Context section.
 - **First Notes entry on a new lead is just the trigger.** A new Active Lead's first entry logs only the pipeline action that created the record (e.g. `Booked ABA Intro Call 6/2 (5/31).`, `ABA contact form (3/16). Replied, offered call (3/16).`, `Warm outreach DM (3/4).`). Background, role, company, and intake answers go in the Context section of the page body, not Notes.
 - **Compress multi-person replies.** When several stakeholders get cc'd in a single reply, log who acted and what happened — not every cc'd address, and not what was inside "next steps." Use shorter form: `[Lead Name] (CFO/COO) replied accepting, sent next steps (6/1).` Reserve full email addresses for the page body's Context/stakeholders list (and add them there once, the first time they appear).
@@ -112,24 +116,27 @@ explain what someone said, that clause belongs in Context.
 ## Sales Pipeline Stages
 
 ```
-Contact → Book Call → Attend Call → Send Outline/Proposal → Closed
+Contact → Book Call → Attend Call → Send Proposal → Closed
 ```
 
 Status should reflect the furthest confirmed stage reached:
 - **Pending Call** — call link sent or time proposed, awaiting confirmation
 - **Booked Call** — call confirmed on calendar
-- **Outline Sent** — proposal/outline sent after call
+- **Proposal Sent** — proposal sent after call. (`Outline Sent` is its predecessor from when every deal was a custom workshop; it survives only on archived rows.)
 - **Closed** — deal won
 - **Lost** — explicitly not moving forward (but may circle back later — set `Next Contact` to the re-engagement date)
 - **Disqualified** — not a fit at all (wrong audience, wrong ask, low-quality inbound). No re-engagement — leave `Next Contact` blank. Can be dual-tagged with `Lost` for view tidiness; the sync ignores them either way because their `Next Contact` is blank.
+- **Nurturing** — warm, but no live deal; kept in touch lightly rather than pushed through the stages
 
 ---
 
 ## Lead Archiving
 
-The **🧊 Archived Leads** database (sub-page of the CRM page) holds `Lost` and `Disqualified`
-leads that have aged out — Shaw periodically batch-moves them out of Active Leads to keep the
-working pipeline focused. Same schema as Active Leads minus formula columns; `Next Contact` is
+The **🧊 Archived Leads** database (sub-page of the CRM page) holds leads Shaw is done working —
+most often `Lost` or `Disqualified`, but any lead can go, and it keeps the status it had. Shaw
+periodically batch-moves them out of Active Leads to keep the working pipeline focused. Its
+`Status` options are a superset of Active Leads': every current option plus retired ones like
+`Outline Sent`, so old rows stay intact. Same schema as Active Leads minus formula columns; `Next Contact` is
 blank on every archived record (terminal, no re-engagement planned from this table — true
 re-engagements get re-added to Active Leads).
 
@@ -137,9 +144,9 @@ Archived Leads are a historical record, not a working queue. Don't draft follow-
 them, don't auto-fill `Next Contact`, and don't surface them in syncs as "due" or "worth
 reviewing". Do treat them as known not-orphans when reconciling ABA Calls — see Workflow 1.
 
-Lifecycle: **Active Leads (working pipeline) → status changes to `Lost` / `Disqualified` →
-stays in Active Leads with a re-engagement date or blank `Next Contact` → moved to Archived
-Leads manually when the re-engagement window has clearly closed.**
+Lifecycle: **Active Leads (working pipeline) → the lead stops being worked (usually `Lost` /
+`Disqualified`) → stays in Active Leads with a re-engagement date or blank `Next Contact` → moved
+to Archived Leads manually when the re-engagement window has clearly closed.**
 
 Archiving is a manual batch operation — no dedicated workflow.
 
@@ -340,6 +347,7 @@ Reserve Notes for things that change the relationship, or that the dates can't c
 - Expansion conversations and new opportunities surfaced
 - Engagement milestones (engagement started, wrapped, re-up)
 - Durable context worth remembering (a referral made, a notable outcome, why they paused)
+- Gives shared (`Shared G05 (6/2)`), so the next touch doesn't repeat one
 
 When a routine touchpoint happens, move the dates and leave Notes alone. When something
 relationship-level happens, add a short dated line.
@@ -373,25 +381,25 @@ the common case where someone brings Shaw *in*.
 | `Affiliate` | Shaw | Shaw | Routes Shaw clients, typically for a finder's fee. No split — they hand off and step out |
 | `Channel` | — | — | Owns an **audience** Shaw promotes into: a list, a community, an event, a podcast, a cohort. What's shared is attention, not client work |
 | `Partner` | **split** | **split** | Client ownership and delivery ownership sit on opposite sides, in *either* direction |
-| `Subcontractor` | Shaw | Shaw | Shaw owns both sides and hires them as help under his own name — capacity, not a separate scope |
+| `Freelancer` | Shaw | Shaw | An individual Shaw subcontracts or could, paid yet or not. They join Friends once qualified (a call, or clearly qualified on paper), including recruiting candidates. Capacity under his own name, not a separate scope |
 | `Family` | — | — | Relatives. Nothing flows commercially either way: sessions are free, carry no engagement ID, and are skipped in engagement syncs |
-| `Volunteer` | — | — | Helps in the room at Shaw's live workshops — wrangling attendees, floating during hands-on time. Nothing flows commercially either way |
+| `Volunteer` | — | — | Helps in the room at Shaw's live workshops — wrangling attendees, floating during hands-on time — or is on the bench to call on. A bench candidate carries a `Volunteer candidate` Context bullet and no `Next Contact`: no ask is owed. Nothing flows commercially either way |
 
-`Partner` is the one that carries real weight, so be precise about it: a partnership is any
-arrangement where **one side owns the client and the other owns delivery**. [Company] bringing Shaw in
+`Partner` is the one that carries real weight, so be precise about it: a partner is a **business**
+Shaw works with on an engagement, where **one side owns the client and the other owns delivery**.
+Partners are usually established firms. [Company] bringing Shaw in
 to train their clients is a partnership. Shaw handing the data-infrastructure workstream of his own
 engagement to someone else is also a partnership. Direction is irrelevant; the split is the whole
 definition.
 
-The line between `Partner` and `Subcontractor` is whether the other side owns a **distinct, visible
-scope**. A partner's work is legibly theirs — the client knows a second party is delivering
-something. A subcontractor is capacity behind Shaw's name: Shaw still owns the client *and* the
-deliverable, and is just buying hands.
+The line between `Partner` and `Freelancer` is **business vs. individual**. A partner is a firm whose
+work on the engagement is legibly its own. A freelancer is a person Shaw subcontracts: Shaw still
+owns the client *and* the deliverable, and is just buying hands.
 
 **The tag describes the deal, not the person.** The same contact can be a `Partner` on one
-engagement and a `Subcontractor` on another — someone running their own workstream this quarter and
+engagement and a `Freelancer` on another — someone running their own workstream this quarter and
 helping deliver Shaw's curriculum the next. When both are live, they carry both tags. Don't try to
-settle on one "true" label for a person; read the arrangement in front of you.
+settle on one "true" label for a person; read the arrangement in front of you. Freelancer is the exception: a qualified prospect carries the tag before any deal exists.
 
 `Channel` is easy to over-apply. It's specifically about **audience access** — if the thing being
 shared is attention rather than a client engagement, it's a Channel. A prime contractor with a
@@ -411,7 +419,7 @@ undefined label drifts into a catch-all.
 `## Calls` at the bottom. When the honest answer is "just a friend, nothing flows," write that
 plainly rather than manufacturing a commercial angle.
 
-**Partner and subcontractor records also carry deal-structure state in Context.** For a `Friend` or
+**Partner and freelancer records also carry deal-structure state in Context.** For a `Friend` or
 `Channel`, a line on what the relationship is *for* is usually enough. Once delivery is split, the
 arrangement has terms, and terms that aren't written down get renegotiated by default — usually
 mid-call, usually in the other party's favour, because they're the only one who remembers what was
@@ -435,7 +443,7 @@ isn't is worse than a sparse one, because the next session will brief Shaw off i
 surfaces before writing it.** Figures reliably live everywhere except the CRM: the Engagements
 DB row (`E0NN - <Company>`, with a `Price` property), the Stripe invoice, the outbound proposal
 email and its attached PDF, the executed agreement. A record can read scoped-but-unpriced while
-the number sits in three of those at once. So when a Partner, Subcontractor, or client record
+the number sits in three of those at once. So when a Partner, Freelancer, or client record
 lacks a figure the engagement clearly has, look there first and backfill with the source named.
 Only after that does `no figure recorded` become true rather than merely unsearched.
 
@@ -568,8 +576,7 @@ because the sync workflow treats each one differently.
   **Schema (refactored 9/18/26):** `Name`, `Date`, `Email`, `Call Type` (select), `Company`
   (relation → Companies, dual — Companies carries the reverse as `Calls`), `CRM` (url, pointing
   at the Active Leads *or* Clients row, same dodge Reviews/Referrals uses), `Friend` (relation →
-  Friends). `Call Type` options: `Intro Call` · `Check-in` · `Coffee Chat` · `Working Session` ·
-  `Partner` · `Wrap-Up` · `Audit / Roadmap`. Seven legacy Calendly-form properties (business,
+  Friends). `Call Type` is a select whose options change; read them off the data source. Seven legacy Calendly-form properties (business,
   topics, audience, audience size, how-they-heard, time zone, Result) were retired — their
   content now lives in a `## Context` section in each page body.
 - **ABA Trainings** — *delivery sessions only*. 1:1 workshops, trainings, ongoing engagements.
@@ -676,33 +683,27 @@ Two patterns to know:
 
 This is the canonical detection path for new bookings — but only for *detection*. A booking's
 liveness lives on the calendar: Calendly writes the Google Calendar event, so an event gone from
-the calendar was canceled on Calendly's side, whatever the inbox shows (cancellation notices can
+both calendars was canceled on Calendly's side, whatever the inbox shows (cancellation notices can
 route elsewhere or get cleaned up) — check the calendar before surfacing a "couldn't confirm
 cancellation" ask. A global scan for `from:notifications@calendly.com subject:"New Event" after:<last-sync-date>` catches brand-new leads who booked
 without an existing CRM entry.
 
 **Discovery-call bookings route to Workflow 7.** When a detected Calendly booking is a
-*discovery call* (event types per the Discovery Call SOP — `ABA Intro Call`, `AI Transformation`,
+*discovery call* (event types per the Intro Call SOP — `ABA Intro Call`, `AI Transformation`,
 `1:1 Claude Workshop (Discovery)`), hand it to **Workflow 7 (Discovery Call Intake)** rather
 than processing it piecemeal. Workflow 7 orchestrates CRM resolution, the ABA Calls page and
 brief, the FU task, and the confirmation email in one pass.
 
-### Two inboxes, one connector
+### Email and texts
 
-The Gmail MCP is bound to `shaw@aibuilder.academy`. It cannot switch accounts — there's no
-parameter for it, and `u/N` is a browser path, not something the API can address.
+Professional contacts — leads, clients, partners, professional friends — reach Shaw by work email
+(`shaw@aibuilder.academy`, the inbox the Gmail MCP is bound to) or by text. His personal Gmail is
+for family and personal friends, so CRM and Friends threads don't live there (the one exception is
+`Homepage Contact` form submissions — see Workflow 3).
 
-ABA sales activity does live in that inbox, but **the partner and referral network largely does
-not.** Shaw's personal account (`shawhintalebi@gmail.com`, `u/2`) carries years of it under the
-`stv/lead connections`, `stv/networking`, and `stv/collabs/*` labels — outbound referral intros,
-referral-fee agreements, peer calls. A partner can look like a nearly-empty row from this inbox
-while having a long history in that one.
-
-So an empty `search_threads` result means "not in this inbox," never "didn't happen." When other
-evidence says a relationship exists and the connector shows nothing, read the personal account via
-Claude in Chrome before concluding the record is thin — see `email-helper` → "Reading threads the
-Gmail MCP can't see." This matters most when auditing the Friends database, where outbound
-referral flow is the whole point of the row.
+Partners and peers often move to text, so an empty `search_threads` result means "not in email,"
+never "didn't happen." When a relationship is clearly live and email shows nothing, read the text
+thread (`text-helper`) before concluding the record is thin.
 
 ---
 
@@ -714,10 +715,10 @@ referral flow is the whole point of the row.
 - **Match Shaw's voice** — short, direct, friendly; no corporate filler
 - **Don't over-follow-up** — respect the cadence limits; after FU #2 on contact form leads, stop
 - **Blank `Next Contact` is assumed intentional** — not every lead needs an active follow-up date. `Next Contact` is the structured signal Workflow 1 sorts on, and Shaw leaves it blank deliberately when no follow-up is planned. If context strongly suggests a miss (e.g., an active lead with recent activity but no date), flag it in the summary as "worth reviewing" — but never auto-fill without Shaw's approval.
-- **Drafts aren't touchpoints — only sent is.** A drafted email sitting in Gmail is not a touchpoint until Shaw sends it. Update `Status`, `Last Contact?`, and `Next Contact` based only on actions that have actually happened — calls that took place, emails confirmed sent. When a workflow drafts a follow-up email in the same run as a CRM update, only update CRM for the action that actually occurred (e.g., the call). Leave email-dependent state changes (like advancing to `Outline Sent`, or the +2-day post-outline FU date) for a later update once Shaw confirms send — the next sync will pick up the send via Gmail signal anyway.
+- **Drafts aren't touchpoints — only sent is.** A drafted email sitting in Gmail is not a touchpoint until Shaw sends it. Update `Status`, `Last Contact?`, and `Next Contact` based only on actions that have actually happened — calls that took place, emails confirmed sent. When a workflow drafts a follow-up email in the same run as a CRM update, only update CRM for the action that actually occurred (e.g., the call). Leave email-dependent state changes (like advancing to `Proposal Sent`, or the +2-day post-proposal FU date) for a later update once Shaw confirms send — the next sync will pick up the send via Gmail signal anyway.
 - **Default to action** — when follow-ups are due, create Gmail drafts directly rather than presenting options. For LinkedIn-only leads, flag them in the summary for DM follow-up instead
 - **Always invoke email-helper before drafting an email** — every Gmail draft created during a CRM workflow goes through email-helper first. Skills compose: CRM owns the *who/when/why* of the follow-up; email-helper owns the *voice, threading, and Gmail mechanics*. Batched writes make the draft feel like one more parallel tool call, so the discipline is: if the next tool call is `create_draft` and email-helper isn't loaded in this turn, stop. Applies to every CRM step that creates a draft.
-- **Every call deserves a follow-up email** — whenever a call or meeting is logged (via Workflow 2) or detected (via Workflow 1), check whether a follow-up email was sent. If not, prompt Shaw or flag it. Sources to check: ABA Calls, ABA Trainings, CRM notes, and Google Calendar
+- **Every commercial call deserves a follow-up email** — whenever a call or meeting with a lead or client is logged (via Workflow 2) or detected (via Workflow 1), check whether a follow-up email was sent. If not, prompt Shaw or flag it. Sources to check: ABA Calls, ABA Trainings, CRM notes, and Google Calendar. A network call (a Friends coffee chat, a peer intro) owes a follow-up only when Shaw jotted one in its call page's Follow-up section; an empty section there means nothing is owed — the same "everyone else can wait" rule that governs non-ICP threads
 - **A clean search in one database only proves absence *there*.** People accumulate records across surfaces — Friends, Active Leads, Clients, Archived Leads, and every campaign tracker — and the same person routinely sits in three of them at once, filed under a shortened name, a different email, or their company. Before creating any record, search all of those by **name fragment *and* email domain**, and search Notion globally by name as a backstop; a query scoped to the destination database is the one search guaranteed not to find the duplicate. The same rule governs what you *write*: a note asserting "not yet in the CRM" is a claim about every surface, so don't write it off a single-database query.
 - **Verify a page is live before writing to it** — before editing a Notion page that an SOP names or a search surfaces — especially anything that looks like a "parent" or "index" page — confirm it's current by checking its date and surrounding context. Stale one-off pages (a past cohort, an old campaign round) can look like living indexes but aren't; appending new records to them is noise. If a workflow instruction points you at a specific page that turns out to be stale, treat that as a skill bug to flag — not a step to force through.
 

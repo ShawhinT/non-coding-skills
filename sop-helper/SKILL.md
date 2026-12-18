@@ -105,14 +105,14 @@ artifacts.
 
 - **Trigger** — what kicks this process off
 - **Setup**
-	- Sub-step (e.g. create the page in <mention-page url="..."/>, link the record)
+	- Sub-step (e.g. create the page in <mention url="..."/>, link the record)
 	- Sub-step
 - **Step in the middle**
 	- Detail / reference material used at this step
 	- Edge case: handled inline, where it comes up
 - **Final step**
 **Helpful Links**
-- <mention-page url="https://www.notion.so/<related-database-or-page-id>"/>
+- <mention url="https://www.notion.so/<related-database-or-page-id>"/>
 - [External tool](https://example.com)
 
 ---
@@ -138,7 +138,7 @@ Subject: <subject> *(... — Variant B, <short label>)*
 
 - **Short, imperative bullets.** "Export slides as PDF", not "The slides should be exported to
   PDF format."
-- **Link Notion pages *and databases* with `<mention-page url="..."/>`** — not Markdown
+- **Link Notion pages *and databases* with `<mention url="..."/>`** — not Markdown
   `[text](url)`. Link them inline at the step that touches them (the database a page gets
   created in, the record it links to), and also collect them under **Helpful Links**.
   External tools (Canva, Calendly, Drive) use Markdown links.
@@ -158,7 +158,7 @@ serves that is five sections:
 - `## How it works` — the framework itself, one `###` per component
 - `## Applying the framework` — a checklist to pressure-test real work against
 - A closing `Source:` line — external link with timestamps or page numbers, plus
-  `<mention-page>` links to companion resources
+  `<mention>` links to companion resources
 
 Content comes from the source only: where the source leaves something unexplained, leave it
 blank rather than filling it in.
@@ -176,7 +176,7 @@ banks, edge cases, helpful links. The **skill owns execution** — the *how*: to
 database IDs, payload shapes, the orchestration wiring between skills.
 
 Single source of truth: if a fact lives in the SOP, the skill references it ("do step 3 per
-the Discovery Call SOP") rather than restating it. Hard mechanics — IDs, payloads, codepoints
+the Intro Call SOP") rather than restating it. Hard mechanics — IDs, payloads, codepoints
 — live in exactly one place: the skill. When drafting or editing an SOP, keep mechanics out of
 it; if you notice mechanics that have crept in, propose moving them to the owning skill.
 
@@ -277,7 +277,7 @@ Use `notion-create-pages` with the SOPs page as the parent:
 Then update the SOPs parent page (`notion-update-page` with `command: "update_content"`) to
 add a link to the new SOP under the right category header. If there's already a placeholder
 bullet for this SOP (e.g., `- Course launch (free)` under Acquisition), replace the bullet
-text with a `<mention-page>` to the new SOP instead of adding a duplicate line.
+text with a `<mention>` to the new SOP instead of adding a duplicate line.
 
 ### Step 5: Confirm back to Shaw
 
@@ -382,7 +382,7 @@ business; changes should be intentional.
   radius, edit the owner SOP first, then propagate to its siblings.
 - **Check the SOP against the record** — once it has been run, the engagement record and the
   mail actually sent are better evidence than memory of it.
-- **Use `<mention-page url="..."/>` for internal Notion links** (pages and databases),
+- **Use `<mention url="..."/>` for internal Notion links** (pages and databases),
   Markdown for external ones.
 - **Preserve Shaw's shorthand** ("FU", "ID") — don't expand it.
 - **Keep nesting shallow** (two levels max unless the structure really needs more).

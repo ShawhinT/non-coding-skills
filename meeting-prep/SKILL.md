@@ -21,7 +21,7 @@ Decide this first: it sets *what* gets written, and the call type then sets *how
 
 A weekly retainer sync or standing team call already has its prep in the agenda. A Person/Company/Read brief on someone Shaw talks to every Tuesday restates what he knows, and Prioritized Questions compete with the agenda. Leave the page's existing structure as you found it — whatever sections it carries are the format — and leave the agenda to Shaw.
 
-The tell is cadence, not call type. What changed since last week still matters; it lands under the page's Call Notes, filtered, for Shaw to promote into the agenda and refine. For a Fractional AI Department weekly sync, `references/weekly-sync-frac-ai.md` covers what to gather and what earns a line.
+The tell is cadence, not call type. What changed since last week still matters; it lands on the Precall task page for Shaw to promote into the agenda. Prep stops there: updating the call page or agenda is a separate step. For a Fractional AI Department weekly sync, `references/weekly-sync-frac-ai.md` covers what to gather and what earns a line.
 
 ### Delivery sessions
 
@@ -42,11 +42,11 @@ Then add the standard **Agenda** section from the matching SOP. The Pre-session 
 
 Each maps to an event-type SOP. SOPs aren't hardcoded by ID — find the matching SOP on the SOPs page (its ID is in the SOPs row of `notion-helper/SKILL.md` → "Other Key Pages"; fetch it and match child pages by title), then read it when prepping.
 
-- **Discovery Call** — pre-sale conversation with a lead. Discovery-focused. The brief goes on an ABA Calls page. SOP: *Discovery Call*.
+- **Discovery Call** — pre-sale conversation with a lead. Discovery-focused. The brief goes on an ABA Calls page. SOP: *Intro Call*.
 - **1:1 Claude Workshop** (and other delivery sessions) — the paid 1:1 delivery session, or a team workshop / office hour on the ABA Trainings page. The brief goes on the Trainings page and is paired with Pre-session prep and an Agenda (see "Delivery sessions" above). SOP: per the page's `Call Type` — *1:1 Claude Workshop*, *Team Workshop* (or its function-specific spoke), *Office Hours*.
 - **Check-in Call** — a relational touchpoint with a client or warm lead. The base *Check-in Call* SOP carries the shared Setup, relational call bank, and post-call mechanics, plus the current list of variant spokes and what triggers each; read it to pick the spoke, since the set changes as offers change. The spoke governs the brief and the question bank. The brief goes on an ABA Calls page.
 - **Wrap-up Call** — end of a *group / multi-session training engagement*, days-to-weeks after it wraps, with company contacts (champion, buyer, leadership). Recommendations + the 4Rs. The brief goes on an ABA Calls page. SOP: *Wrap-up Call*.
-- **Partner / Channel Call** — a call with someone who is *not* a lead or client: a partner, channel, affiliate, or subcontractor (see `crm/SKILL.md` → "The Friends database" for what each type means), from the first exploratory conversation through every working sync after it. The other side is a peer splitting client and delivery, not a buyer, so the brief sources from the **Friends record** rather than the CRM. The brief goes on an ABA Calls page. SOP: *Partner Call*.
+- **Partner / Channel Call** — a call with someone who is *not* a lead or client: a partner, channel, or affiliate (see `crm/SKILL.md` → "The Friends database" for what each type means), from the first exploratory conversation through every working sync after it. The other side is a peer splitting client and delivery, not a buyer, so the brief sources from the **Friends record** rather than the CRM. The brief goes on an ABA Calls page. SOP: *Partner Call*.
 
 ### These five vs. the `Call Type` property
 
@@ -66,11 +66,11 @@ that set isn't fixed. Shaw retunes it in Notion as the work changes, so read `Ca
 current options off the data source rather than a copy kept here. A page still needs its
 `Call Type` set even when no brief is written.
 
-Values outside the table get no brief by default, and the reason is never the name — it's that
-something else already did the brief's job: an intake form collected the answers, or a standing
-agenda holds the prep (see "Recurring meetings" above). The exception is a page that already carries a
-`Pre-Call Research` heading. That's a request for one; fill it from whatever record exists —
-the Friends row, the last email thread, the text history — at the same 1-2 sentence discipline.
+Calls outside the table (coffee chats, peer catch-ups, podcasts, freelancer calls, which take `Call Type` `Freelancer`) get the same short brief as
+every other call (Step 6), sourced from whatever record exists: the Friends row, the DM or email
+thread that set up the call, their profile. Skip it only when something else already did its job:
+an intake form collected the answers, or a standing agenda holds the prep (see "Recurring
+meetings" above).
 
 ## Key Locations
 
@@ -78,7 +78,7 @@ Canonical Notion IDs for the main databases live in `notion-helper/SKILL.md` →
 
 - **Active Leads database** — CRM entries with status, notes, email, source
 - **Clients (Nurture) database** — past clients with engagement history, check-in cadence, and expansion signals
-- **Friends database** — the non-lead network (partners, channels, affiliates, subcontractors, friends), with deal-structure state in each record's Context. Documented in `crm/SKILL.md`
+- **Friends database** — the non-lead network (partners, channels, affiliates, freelancers, friends), with deal-structure state in each record's Context. Documented in `crm/SKILL.md`
 - **ABA Calls database** — call pages where pre-call briefs and notes live (Discovery, Check-in, Wrap-up, Partner)
 - **ABA Trainings database** — delivery sessions (1:1 workshops, trainings, engagements) with session content and notes
 - **Engagements database** — won-deal project ledger; a client's engagement row links the ABA Trainings pages that hold prior session context
@@ -99,7 +99,7 @@ Determine the call type from what the call *is*, cross-checked against where the
 - **A client in Clients (Nurture)**, and the call is a post-session or periodic nurture touch → **Check-in Call** (client context). The base *Check-in Call* SOP's Variants and Trigger sections decide which spoke; read what fired the call (a dated task, a `Next Contact` date, a BAMFAM booking) rather than inferring the spoke from elapsed time, which misreads any call that landed off its intended schedule.
 - **A lead in Active Leads with a check-in on the calendar** (warm but not converted — often pre-booked off a discovery call) → **Check-in Call** (lead nurture context) → *Check-in Call (Lead Nurture)*. No 4Rs, no engagement to pull from.
 - **The end of a group / multi-session training engagement**, with company contacts → **Wrap-up Call**.
-- **A contact in the Friends database**, or someone whose own business could plausibly deliver what Shaw sells, or a call Shaw frames as exploring a partnership → **Partner / Channel Call**. A firm that sells adjacent services is a partner candidate before it's a lead; if there's a real chance the conversation is about splitting client and delivery, prep it as a partner call even when a sale is also possible.
+- **A contact in the Friends database** (other than a `Freelancer`), or someone whose own business could plausibly deliver what Shaw sells, or a call Shaw frames as exploring a partnership → **Partner / Channel Call**. A firm that sells adjacent services is a partner candidate before it's a lead; if there's a real chance the conversation is about splitting client and delivery, prep it as a partner call even when a sale is also possible.
 - **Found in both Active Leads and Clients** → the Clients entry takes precedence. They're a past client, not a prospect.
 
 If the call type is genuinely ambiguous, or the person isn't in any database and Shaw hasn't pointed you to a source, ask rather than assuming. A call can also be *two* types at once — most often a partner call that might become a client conversation. Prep the partner framing and note the other possibility in the Read rather than forcing a single label.
@@ -123,6 +123,8 @@ anyone maintaining a list by hand.
 
 If the CRM notes reference earlier calls, or earlier ABA Calls / ABA Trainings pages exist for this person, read them. Previous call context is valuable — it means this isn't a cold conversation and you should understand what was discussed before so Shaw doesn't re-tread old ground. For client calls, the engagement row's linked ABA Trainings pages are the canonical record of what Shaw actually delivered. When those pages link call transcripts (Google Docs), read the transcripts, not just the page notes — for results-driven calls like wrap-ups and check-ins, the honest per-use-case numbers and quotable lines live in the transcript, while the notes only carry the gist.
 
+**For a referred lead, read the referrer's latest call too.** The person who sent them usually explained the referral on their own call with Shaw: who the person is to them, why they were sent, and what was offered. That is often the only record of whether this call is a sale, a partnership, or both. Read that call page and its transcript, not just a one-line mention of it in the notes.
+
 ### 4. Pull the Gmail thread
 
 Search Gmail for messages to/from the person's email address. Read the full thread. Email exchanges often contain context that the CRM notes compress out — tone, specific asks, how they described their situation in their own words.
@@ -133,7 +135,7 @@ Search Gmail for messages to/from the person's email address. Read the full thre
 
 ### 5. Web search the company and everyone on the call
 
-Do a quick web search on the company and on **every named attendee**, not just the primary contact. You're looking for:
+Start from the running file: the Companies row's `## Context` and each attendee's CRM or Friends `## Context` are what's already known about this account. Web search fills what they're missing and rechecks what drifts (role, headcount); don't re-derive what's already there. Cover the company and **every named attendee**, not just the primary contact. You're looking for:
 
 - **Company**: what they do, approximate size, business model, anything notable (acquisitions, funding, industry position). A few sentences, not a report.
 - **Each person**: role, title, brief career background. Just enough so Shaw knows who he's talking to without asking anyone to walk through their resume.
@@ -144,16 +146,19 @@ On a group call, who the contact chooses to bring is itself a signal — an IT o
 
 When you state someone's role, get it from the primary source — open and read their actual profile (usually LinkedIn). Titles pulled from search-result snippets, conference posts, or the search engine's own summary are point-in-time and drift; a role you saw in a two-year-old event blurb may be stale or belong to a different person who shares the name. LinkedIn is gated and JavaScript-rendered, so `web_fetch` comes back as an empty shell — use the Chrome browser tools (`navigate` then `get_page_text`) to read the page for real. **A browser tool reporting itself unavailable is worth one retry before you fall back** — the extension drops connection transiently and usually reconnects on the next call, so accepting the first failure trades a confirmed title for a search-engine guess. This matters most in an unattended scheduled run, where nobody is around to notice the brief quietly downgraded to "couldn't confirm." And read the role *body*, not just the headline title: what someone actually does day to day (their function) matters more for the call than their HR title, and the two often diverge — a "Director of X" whose work is really go-to-market, or vice versa. Characterizing someone from the title alone is how you produce a confident block that's quietly wrong. If you can only match a person by an email handle and can't open a profile to confirm, say "couldn't confirm role" rather than borrowing a plausible-looking title.
 
+**Research the subject of the call, not only the people on it.** When the call is about something with a public page (an event, a sponsorship package, a product, a pricing page), read the page and bring its facts into the brief. Once the page has answered the basics, the questions can focus on what it leaves out. A link sitting on the call page is not research, so open it.
+
 Don't try to draw deep conclusions from web research. The goal is factual background, not analysis. Insights about their pain points, goals, and motivations are for the call itself.
 
 ### 6. Write the brief to the call page
 
-**First, check whether the page already carries a complete, current brief — if it does, don't regenerate it.** This skill can run against the same page more than once: CRM Workflow 7 writes the brief at booking, and a morning call-research sweep can hit the same page again hours later. When the Pre-Call Research and Prioritized Questions are already present and still accurate, leave them in place and report the page as ready. Only refresh a section when something material changed since it was written — a new email thread, a reschedule, an added attendee, a corrected role, or — for a 1:1 Claude Workshop — a newly-submitted intake form (the page's use-case list and Read call depend on it, so a stale "intake not submitted" line is a strong signal to re-check the responses Sheet). Reproducing near-identical content wastes effort and risks clobbering hand-edits Shaw made on the page; this restraint is what makes a scheduled or repeat run safe.
+**First, check whether the page already carries a complete, current brief — if it does, don't regenerate it.** This skill can run against the same page more than once: CRM Workflow 7 writes the brief at booking, and a morning call-research sweep can hit the same page again hours later. When the Pre-Call Research and Prioritized Questions are already present and still accurate, leave them in place and report the page as ready. Only refresh a section when something material changed since it was written — a new email thread, a reschedule, an added attendee, a corrected role, or — for a 1:1 Claude Workshop — a newly-submitted intake form (the page's use-case list and Read call depend on it, so a stale "intake not submitted" line is a strong signal to re-check the responses Sheet). Reproducing near-identical content wastes effort and risks clobbering hand-edits Shaw made on the page; this restraint is what makes a scheduled or repeat run safe. "Complete" means the sources in Steps 3-5 were actually read. Having the sections present doesn't count: a brief written without the referrer's call or the linked public page is still unfinished, so fill that gap.
 
 **An ABA Calls page opens with `## Context`, above the brief.** That section is not yours to
-regenerate — it carries the durable intake facts (business, topics, audience, size, how they heard
-about Shaw) that used to be database properties before the 9/18/26 refactor. Write it when
-creating a page from fresh intake answers; otherwise leave it alone and add the brief beneath it.
+regenerate. It carries the durable facts (business, audience, size, how they heard about Shaw)
+that used to be database properties before the 9/18/26 refactor. Write it when creating a page;
+otherwise leave it alone and add the brief beneath it. The raw intake answers go in Pre-Call
+Research, not here (see below).
 `crm/references/context-sections.md` governs what goes inside.
 
 Do not confuse it with the **Context from prior touchpoints** block *inside* Pre-Call Research
@@ -163,15 +168,16 @@ separates them.
 
 Write the pre-call brief directly to the person's call page in Notion. The brief has two sections:
 
-**Pre-Call Research** — short blocks, glanceable before a call. Each block is **1-2 sentences flat** — no bullet lists of details, no quoted excerpts, no stacked interpretive paragraphs. If a block is growing into a sub-document, you've over-researched the page; compress.
+**Pre-Call Research** — short blocks, glanceable before a call. Each block is **one line of keyword fragments, not sentences**, led by a bold label (`**Person**:`, `**Read**:`), because Shaw skims by the labels. Link the person's LinkedIn on the Person line so he can dig in himself. Drop any block that has nothing to add; a 3-line brief is fine. No bullet lists of details, no quoted excerpts, no stacked interpretive paragraphs.
 
-- **Person**: who they are, their role, and background. On a multi-person call, give each additional attendee their own short block (name, role, and why they're likely in the room) held to the same 1-2 sentence discipline — for a 1:1 this is just the single block.
+- **Intake responses** (when a booking form or intake form exists): the first block, and the one exception to the one-line rule. Write one bullet per question, verbatim, in `Question? Answer` form, plus any guests they added and the source and date (`Calendly, 11/6`). These are their own words and the raw material for the questions below, so don't paraphrase or merge them into one line.
+- **Person**: who they are, their role, and background. On a multi-person call, give each additional attendee their own short block (name, role, and why they're likely in the room) held to the same one-line rule — for a 1:1 this is just the single block.
 - **Company**: what the company does, size, anything notable
 - **From emails**: what the email exchange revealed — what they asked for, how they described their situation, any signals worth noting
 - **Read**: a one-line take on what the research adds up to — the angle Shaw should walk in with, or the tension worth probing live. Skip if there's nothing useful to say.
 - **Context from prior touchpoints** (client check-ins and lead check-ins): for clients, what Shaw covered in prior sessions and where things left off (pull from ABA Trainings pages on the Engagements row); for leads, what came up in the discovery call and any prior conversations.
 
-The brief exists to be glanced at before a call, not studied. If something can be said in one sentence, don't use two.
+The brief exists to be glanced at before a call, not studied.
 
 **On a partner call the brief follows the *Partner Call* SOP's Pre-call research step**, which adds the prior touchpoint's outcome, Shaw's settled positions pulled forward from the Friends record, and the other side's unagreed assumptions. When the deal structure is still open, say so in the Read and name the live options; the questions then aim at closing that gap.
 
@@ -185,15 +191,15 @@ After writing to Notion, let Shaw know it's ready. He'll review it there and fol
 
 **Delivery sessions:** after the brief, add the Pre-session checklist and Agenda (see "Delivery sessions" above).
 
-### 7. Add Call Notes section
+### 7. Lay out the page
 
-Add a `Call Notes` section immediately after `Prioritized Questions`. Leave it blank — this is where Shaw will capture live notes during the call.
+Every call page carries the same skeleton, whether or not it got a brief, because it's the page Shaw runs the call from: a call with nothing written to ask has nothing steering it. In order:
 
-The organizer owns the transcript. When the event was created from someone else's account, Shaw's auto-transcription doesn't run on it, so the section opens with a bare reminder bullet — `‼️ Transcribe meeting` — above the blank space. Read the organizer off the calendar event rather than inferring it from who booked or who leads the relationship; a client contact who sends the invite is the common case. The bullet stays bare — naming whose invite it was explains something Shaw already knows.
+- `Prioritized Questions` — or an `Agenda` for a structured or recurring call (both when the call needs them)
+- `Call Notes` — blank, for live notes
+- `Follow-up` — blank, for next steps, action items, and proposals
 
-### 8. Add follow-up section
-
-Add a `Follow-up` section at the bottom of the call page (after `Call Notes`) with a blank space for Shaw to fill in during/after the call. This is where next steps, action items, and proposals go.
+The organizer owns the transcript. When the event was created from someone else's account, Shaw's auto-transcription doesn't run on it, so `Call Notes` opens with a bare reminder bullet — `‼️ Transcribe meeting` — and the page ends with a divider (`---`) and a `## Transcript` header where he'll drop it. Read the organizer off the calendar event rather than inferring it from who booked or who leads the relationship; a client contact who sends the invite is the common case. The bullet stays bare — naming whose invite it was explains something Shaw already knows.
 
 ## Question banks live in the SOPs
 
@@ -201,13 +207,15 @@ This skill used to carry the question banks inline. They now live in the event-t
 
 ## Principles
 
+**Research compounds in the record, not the call page.** The call-page brief is the disposable view for this call; a fact that lands only there is gone by the next run, which then starts back at surface level. So each run ends by writing back what will still be true at the next call: account facts (size, stakeholders, what they sell) to the Companies row, a person's facts (role, what they control) to their CRM or Friends row, per `crm/references/context-sections.md`. When sources disagree, what Shaw has said beats a database band or a search snippet, and a third-party figure says where it came from.
+
 **Research the overhead, not the insights.** The purpose of pre-call research is to cover the things that don't need to be discussed on the call — company background, person's role, what's already been said in emails. The call is for everything that can't be discovered through web search or talking to AI chatbots: their actual experience, their pain points, their goals in their own words.
 
 **Don't over-signal your research.** The brief is for Shaw's eyes, not the prospect's. But the suggested questions should still feel natural and curious — not like "I already know you have 300 employees, so let's talk about team training." Let the other person share context on their own terms.
 
 **Keep questions open-ended.** Good questions invite the person to share their world. Avoid leading questions that presume an answer or push toward a specific offering. If a question sounds like it's setting up a sales pitch, reframe it or drop it.
 
-**Confirm the outcome, not the mechanism.** A call page's prep notes often record who was supposed to do something — "[Person] owns the company-wide invite." That's an assumption captured at planning time, not a requirement. When you check the item, check whether the thing happened: the invite exists, the room is booked, the questions got asked. A deliverable met by a different route than the page guessed is still met, and reporting it as a gap sends Shaw chasing a problem that isn't there.
+**Confirm the outcome, not the mechanism.** A call page's prep notes often record who was supposed to do something — "[Person] owns the company-wide invite." That's an assumption captured at planning time, not a requirement. When you check the item, check whether the thing happened: the invite exists, the room is booked, the questions got asked. A deliverable met by a different route than the page guessed is still met, and reporting it as a gap sends Shaw chasing a problem that isn't there. The same holds for what's still open: an item left hanging on the last call is often settled by what was sent afterward (a one-pager, a proposal), so read that artifact before listing the item. Leave off work the other side owns outright — the agenda is what needs both people.
 
 The same restraint governs anything you couldn't find. "Couldn't confirm" is the honest output when a search comes back empty; "didn't happen" is a positive claim and needs a positive check behind it. This matters most in an unattended scheduled run, where nobody is around to catch a confident negative before it lands in the report as an action item.
 

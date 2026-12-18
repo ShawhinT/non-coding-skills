@@ -22,7 +22,7 @@ the memory.
 
 Each row's link holds the lead ID (`/sales/lead/ACwAA…`), and the tracker's
 `LinkedIn` field stores the same ID (`../campaign/tracker-setup.md`). Diff on
-it. Names carry prefixes, credentials and presence text ("Chef [Person]",
+it. Names carry prefixes, credentials and presence text ("[Person]",
 "[Person], Ph.D., PE") that make string matching unreliable. Where a row
 holds a public `/in/` URL instead, the join has nothing to match — fall back to
 names for that run, then fix the field, because every later sweep hits the same

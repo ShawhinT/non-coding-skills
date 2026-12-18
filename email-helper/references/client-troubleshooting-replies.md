@@ -16,7 +16,7 @@ goes :)", "Hope that helps :)". For a client inside an engagement with async acc
 ("Keep me posted and feel free to reach out with any questions any time :)"). When the answer is a
 call offer, the Calendly link and its escape hatch per SKILL.md.
 
-**P.S.** A resource link goes in a P.S. per SKILL.md's two-line budget after a list, and so does an
+**P.S.** A resource link goes in a P.S. per SKILL.md's closing-paragraph budget after a list, and so does an
 answer riding on an email about something else (a control a leader asked about, a tip from the
 last call).
 

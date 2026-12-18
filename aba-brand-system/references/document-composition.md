@@ -26,6 +26,7 @@ Editorial index: one column, each item a row of mono number, Manrope 800 name, a
 
 - Light page `#FAFAF7`, ink as `rgba(1,4,19,X)` (light-bg palette in `infographic-composition.md`).
 - `@page { size: Letter; margin: 0 }` with a fixed `8.5in × 11in` body; footer pinned with `margin-top: auto` in a flex column.
+- Multi-page: `@page { margin: …; background: #FAFAF7; @bottom-center { content: "aibuilder.academy"; … } }` instead of the fixed body and footer. A `position:fixed` footer lands at the top of later pages, and page margins render white without the `@page` background.
 - Render with headless Chrome, then rasterize to check:
   ```bash
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --no-pdf-header-footer --virtual-time-budget=5000 --print-to-pdf="out.pdf" page.html

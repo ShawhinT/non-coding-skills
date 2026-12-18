@@ -7,9 +7,15 @@ any Status. Run this at the start of every sweep and before writing any pre-draf
 ## 1. Reconcile
 
 1. **Query the default view once** (`notion-query-data-sources` in `mode: "view"`, `view_url` =
-   the database URL with `?v=` from SKILL.md). This is the only DB query the sync needs.
-2. **Read both form response sheets** (Drive `read_file_content`; IDs in SKILL.md). Match
-   submissions to rows by Name.
+   the database URL with `?v=` from SKILL.md). The view hides `Friend`, and `Friend` with
+   `CRM` decides whether a row has a sibling (step 3, §2.3), so pull `Name, CRM, Friend` in
+   one SQL select alongside it.
+2. **Read every review source**: both form response sheets (Drive `read_file_content`; IDs
+   in SKILL.md) and Trustpilot's new-review notifications in the work inbox
+   (`from:noreply.notifications@trustpilot.com` since the last run). The per-person Gmail
+   sweep in step 3 can't see these, since they don't come from the reviewer's address.
+   Match to rows by Name; Trustpilot names are often partial ("[First Name]", "[First Name] L."), so surface a
+   match you aren't sure of instead of advancing the row.
    - **Unprocessed submission:** row still `Not Asked`/`Asked`, or Timestamp newer than
      Last Contact with answers not captured → run `testimonial-ask.md` §3. A submission
      supersedes any pending nudge.

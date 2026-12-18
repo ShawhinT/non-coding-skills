@@ -28,9 +28,14 @@ const W = {
     [50, 200, 1.0], [30, 500, 0.8], [10, 29, 0.5], [501, 1000, 0.5], [1001, 5000, 0.3], [3, 9, 0.2], [5001, Infinity, 0.15], [0, 2, 0.05],
   ],
   sizeUnknown: 0.5,
-  // Investors are referral hubs: [Company], [Company] and [Company]
-  // all led to deals. [Company] (IT services) paid, so services aren't a dead end.
-  type: { b2bTech: 1.0, investor: 0.7, b2cTech: 0.6, techServices: 0.6, nonTechServices: 0.3, physical: 0.2, eduGovNonprofit: 0.1, unknown: 0.5 },
+  // Recalibrated Dec 2026 on paid engagements and open leads. B2B tech is still
+  // most revenue ([Company], [Company], [Company], [Company]). Physical
+  // industry paid and is expanding ([Company]) with three more open
+  // leads; non-tech services is six open workshop leads, no close yet (raise it to
+  // match physical once one closes); edu/gov/nonprofit paid ([Company]) and suits
+  // training. Investors are referral hubs ([Company], [Company], [Company]).
+  // Shaw's floor: no type below 0.5. Re-run this audit before changing by feel.
+  type: { b2bTech: 1.0, physical: 0.8, investor: 0.7, nonTechServices: 0.6, b2cTech: 0.6, techServices: 0.6, eduGovNonprofit: 0.5, unknown: 0.5 },
   geo: { full: 1.0, discounted: 0.5, zero: 0 },
 };
 
@@ -115,7 +120,11 @@ function score(rec) {
   const parts = { seat: seat(rec.title, rec.staff), size: size(rec.staff), type: companyType(rec.industries, rec.tagline, rec.company), geo: geo(rec.loc, rec.orgCountry) };
   const flags = Object.values(parts).map(p => p.flag).filter(Boolean);
   if (/stealth/i.test(rec.company || '')) flags.push('stealth company');
-  if (/\b(consultant|consulting|agency|recruit|freelance|fractional)\b/i.test(rec.title || '') && !flags.includes('possible seller')) flags.push('possible seller');
+  // A seller sells services to Shaw's buyers. A solo freelancer or independent
+  // consultant (no company, or one of two people) is talent, not a seller, so a
+  // consulting title only flags someone at a firm with staff behind them.
+  const solo = rec.staff == null || rec.staff <= 2;
+  if ((/\b(agency|recruit\w*|fractional)\b/i.test(rec.title || '') || (!solo && /\b(consultant|consulting)\b/i.test(rec.title || ''))) && !flags.includes('possible seller')) flags.push('possible seller');
   const fit = Math.round(100 * parts.seat.w * parts.size.w * parts.type.w * parts.geo.w);
   const breakdown = [['Seat', parts.seat], ['Company size', parts.size], ['Company type', parts.type], ['Geography', parts.geo]].map(([k, p]) => ({ factor: k, label: p.label, weight: p.w }));
   const path = rec.pathToBuyer ? 1.5 : 1;

@@ -27,6 +27,7 @@ tools, body formats), this skill answers it.
 | Database URL (default view `?v=[database-id]`) | https://www.notion.so/[page-id] |
 | Testimonial Ask SOP | `[page-id]` |
 | Referral Ask SOP | `[page-id]` |
+| Trustpilot review link | https://www.trustpilot.com/evaluate/aibuilder.academy |
 
 ### Form response sheets (Google Drive)
 
@@ -36,10 +37,17 @@ ask emails via `email-helper`.
 
 | Form | Response sheet ID | Public URL |
 |---|---|---|
-| 1:1 Claude Workshop - Testimonial | `[sheet-id]` | [form-url] |
-| ABA Training - Testimonial (group/team) | `[sheet-id]` | *not in use — recent group sends use the 1:1 URL above ([Person] / [Company], 6/30/26)* |
+| 1:1 Claude Workshop - Testimonial | `[sheet-id]` | [form-url] — 1:1 workshop participants only |
+| ABA Training - Testimonial (general) | `[sheet-id]` | [form-url] — everyone else, and the anonymized pivot on a Trustpilot-first ladder |
 
 Both share the 4-question spine: Before → Impact → Worth it? → Permission.
+
+The destination the initial ask carried decides which ladder the row runs. Trustpilot is the
+default (a public review Shaw can't post on their behalf), so the SOP's Trustpilot-first rungs
+first lower the bar, then move the ask to the general form where anonymity is possible, then
+pre-draft the anonymized quote. A form-first ask runs the shorter form ladder. The row's
+`## Context` records which destination went out, since that is what the sweep needs to pick
+the next rung.
 
 ### Related databases
 
@@ -159,7 +167,7 @@ not from a date on this row. Flow and templates in the Referral Ask SOP.
 
 ## Composition
 
-- `email-helper` — all drafts. `google-drive-helper` — form sheets, transcripts.
+- `email-helper` — all drafts. `google-helper` — form sheets, transcripts.
 - `crm` — CRM page lookup, referred-lead creation (its Workflow 3), touch ownership.
 - `engagements` — opens placeholder rows here at engagement creation (its Workflow 1);
   links this row under the engagement's Reviews 4R.

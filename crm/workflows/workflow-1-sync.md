@@ -96,7 +96,7 @@ Calendar events against the CRM. See SKILL.md's "Four Databases Show Up During C
 section for the distinction.
 
 1. Pull all ABA Calls entries from the last ~90 days plus any future-dated entries.
-2. Pull Google Calendar events for the same window using `gcal_list_events`. Match each event
+2. Pull events for the same window from both calendars (SKILL.md → Key Locations). Match each event
    against ABA Calls and ABA Trainings entries by attendee name. Flag any calendar events that
    have no corresponding Notion page — these are meetings that happened but were never logged.
    **Every ABA meeting gets an ABA Calls page** — leads, clients, partners, peers, coffee chats,
@@ -124,7 +124,7 @@ section for the distinction.
    previously triaged out (Lost / Disqualified, batch-archived) — it is **not an orphan**, just
    inactive. Do not flag Archived matches for new-lead creation; note them in the report as
    "matched in Archived Leads" so the main agent can skip them cleanly. Return true orphans (no
-   match in any of the three tables) as `{aba_call → proposed new CRM lead}` — but before
+   match in any of the three tables) as `{aba_call → proposed record}` — but before
    reporting one, fetch its page body: an explicit **"Intentionally no CRM record"** marker (or
    an equivalent statement that the relationship lives elsewhere, e.g. on a partner's Friends
    page) means the absence is deliberate. Report those as "intentional no-CRM (per page
@@ -187,7 +187,7 @@ Once the four sub-agents return, merge their reports and apply updates in this o
 
 **Discovery-call bookings route to Workflow 7.** Before working through the steps below, pull
 out any Calendly bookings Sub-agent A surfaced whose event type is a *discovery call* (per the
-Discovery Call SOP — `ABA Intro Call`, `AI Transformation`, `1:1 Claude Workshop (Discovery)`).
+Intro Call SOP — `ABA Intro Call`, `AI Transformation`, `1:1 Claude Workshop (Discovery)`).
 A first call booked by someone with no CRM or Friends record counts too, whatever the event name
 (see Workflow 7 → "Discovery-call event types").
 Each one is handled end-to-end by **Workflow 7 (Discovery Call Intake)**, which orchestrates
@@ -206,26 +206,32 @@ For each due record, also pull `Last Contact?`, `Status`, and the most recent li
 
 ### 1. Create missing ABA Calls entries
 
-This step covers **non-discovery sales calls only** — discovery-call bookings are already
-handled by Workflow 7 (see the routing note above), which creates their ABA Calls entry itself.
+Discovery-call bookings are excluded — Workflow 7 creates their ABA Calls entry itself (see the
+routing note above).
 
-For any Gmail signal that references a non-discovery **sales call** (follow-up call, proposal
-review, research chat) — or the calendar-confirmed next instance of an established recurring
-client series (copy the prior week's page pattern) — where no matching ABA Calls entry exists,
-create one. Set `Name`, `Email`,
+Every other ABA meeting without a matching ABA Calls entry gets one here: a non-discovery sales
+call surfaced in Gmail (follow-up call, proposal review, research chat), the calendar-confirmed
+next instance of an established recurring client series (copy the prior week's page pattern), and
+any meeting Sub-agent B's calendar audit flagged — Friends meetings included. Set `Name`, `Email`,
 `Date`, and `Call Type` (see the ABA Calls schema in `SKILL.md` for the option list). Also set
-`Company` when the attendee's email domain matches a Companies row, and `CRM` to the person's
-Active Leads or Clients page url — those two are what keep the account view complete.
+`Company` when the attendee's email domain matches a Companies row, and link the person's record —
+`CRM` to their Active Leads or Clients page url, or `Friend` for a Friends match — then add the
+page to that record's `## Calls` list. Report each page created under the summary's updates, not
+as an ask.
 
 Do NOT auto-create entries for delivery sessions (1:1 workshops, trainings) — those live in
 the ABA Trainings database and Shaw creates them himself (or Workflow 6 does it on onboarding).
 If a delivery session shows up in Gmail without a matching ABA Trainings page, just note it in
 the summary so Shaw can decide.
 
-### 2. Add missing CRM records
+### 2. Add missing records
 
-For any orphan ABA Calls entry (no matching CRM lead/client), create a new Active Lead using
-**Workflow 3**. Pull context from the ABA Calls page body and any matching Gmail threads.
+For any orphan ABA Calls entry (no record in any table), read the page and route by what the
+call is (SKILL.md → "Inbound isn't automatically a lead"): a sales conversation gets a new
+Active Lead via **Workflow 3**; a clearly non-commercial contact (a friend, peer, or network
+catch-up) gets a Friends row, linked through the page's `Friend` relation. When the page
+can't tell which, leave it and surface it as a decision. Pull context from the ABA Calls page
+body and any matching Gmail threads.
 
 Discovery-call bookings won't appear as orphans here — Workflow 7 creates their CRM record
 (via Workflow 3 internally) as part of the same pass.
@@ -271,7 +277,7 @@ flag for manual DM (no draft to gate).
 
 **Missing follow-up audit:** In addition to cadence-based follow-ups, check whether any
 recent calls or meetings (last 48 hours) are missing a follow-up email. Cross-reference
-calls found in ABA Calls, ABA Trainings, and Google Calendar (`gcal_list_events`) against
+calls found in ABA Calls, ABA Trainings, and Google Calendar (both calendars) against
 Gmail sent mail. **Use the actual session attendee's email** (from the ABA Trainings or
 ABA Calls page) — not the parent client's email — and search broadly:
 `from:shaw@aibuilder.academy to:<attendee-email> after:<call-date>`. Subject patterns vary
@@ -283,7 +289,9 @@ A follow-up is covered when it's sent, drafted, *or scheduled*. Calls usually sp
 own Follow-up notes often set a later check-in on purpose, so an empty sent folder after a
 call can be a plan rather than a miss. Before flagging a call, search ABA for a task
 linking that call page or naming the attendee; if one exists, the follow-up is covered.
-A call with no send and no task is the real gap. Surface it as "create the FU task?" when
+A call with no send and no task is the real gap — for lead and client calls. A Friends-linked
+call is a gap only when its page's Follow-up section lists something unhandled (SKILL.md →
+"Every commercial call deserves a follow-up email"). Surface it as "create the FU task?" when
 the call page's notes point to a later check-in, and as "draft a follow-up?" otherwise.
 
 Batch all genuine gaps into a single prompt at the end of the sync summary under a

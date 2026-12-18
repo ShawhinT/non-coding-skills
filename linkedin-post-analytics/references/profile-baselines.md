@@ -12,7 +12,8 @@ Both analytics charts expose every data point as an `aria-label`, so a weekly se
 
 - **Profile viewers** — `/analytics/profile-views/` (Premium), "Past 90 days". Labels read `Week from Sunday, Jul 19, 2026, 127. Viewers.` — already weekly. The last point is the in-progress week, and it can't be read as a partial count: on Sunday Oct 18 2026, the first day of its week, it already showed 100 viewers against a ~124 weekly median. Score only closed weeks.
 - **New followers** — `/analytics/creator/audience/?timeRange=past_90_days`. Labels read `Tuesday, Jul 14, 2026, 19. New followers.` and the values are **cumulative** across the range, not per day. Difference them at week boundaries (Saturday to Saturday, to line up with the viewers' Sunday weeks); the first bucket is partial.
-- **Connection requests** — no chart. Combine two Voyager calls (auth as in `linkedin-audience/scripts/recent-connections.js`):
+- **Post impressions** — `/analytics/creator/content/?metricType=IMPRESSIONS&timeRange=past_28_days`. Same `aria-label` read; values are **cumulative** like followers, so difference at week boundaries. This is the series to check before reading any in-test spike as lift (Oct 30 2026: +7.6k impressions in a day drove a follower jump).
+- **Connection requests** — no chart; `scripts/weekly-connection-requests.js` returns one week's counts in a single call. It combines two Voyager calls (auth as in `linkedin-audience/scripts/recent-connections.js`):
   - new connections by `createdAt` — `relationships/dash/connections?q=search&sortType=RECENTLY_ADDED`
   - still-pending received invites by `sentTime` — `relationships/invitationViews?q=receivedInvitation`
 

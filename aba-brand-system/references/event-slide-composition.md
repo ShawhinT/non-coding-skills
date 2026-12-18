@@ -41,7 +41,7 @@ Mirror the cover's circular avatar next to the "Led by / Name / Title" block:
 
 ## Location / platform line
 
-Echo the cover's "Hosted live from: …". For an online event, a small line under the date — a video-camera icon (Heroicons outline) + "Hosted live on Zoom" — does it. The platform's own brand color on its name (Zoom blue `#2D8CFF`) is an allowed product brand-mark, not a second accent, same rule as depicting Claude coral or Stripe purple.
+Echo the cover's "Hosted live from: …". For an online event, a small line under the date — a video-camera icon (Heroicons outline) + "Hosted live on Zoom" — does it. The platform's own brand color on its name (Zoom blue `#2D8CFF`) is an allowed product brand-mark, not a second accent, same rule as depicting Claude orange or Stripe purple.
 
 ## Accuracy small print
 

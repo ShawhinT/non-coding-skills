@@ -16,7 +16,7 @@ visible to Shaw in Slack — it's the API that strips it.
 
 1. Do **not** navigate to the `aibuilderacademy.slack.com/archives/...` permalink. It serves a
    "Launching AI Builder Academy… you will be redirected" interstitial and no content.
-2. Navigate instead to the web client: `https://app.slack.com/client/<team-id>/<channel_id>`
+2. Navigate instead to the web client: `https://app.slack.com/client/[team-id]/<channel_id>`
 3. The client hydrates asynchronously. `get_page_text` immediately after navigating often returns
    "No text content found" — that's the app still booting, not a failure. Call `read_page` first
    (which works earlier), or simply call `get_page_text` again.

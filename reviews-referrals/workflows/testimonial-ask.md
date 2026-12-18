@@ -32,8 +32,10 @@ when the participant list arrives.
    `../crm/references/context-sections.md`. A placeholder row with no session yet gets the
    heading and a single bullet naming what's still unknown.
 4. **Hand off to `email-helper`** for the Initial Ask per the SOP (training-specific variant
-   if one exists). Pass the row URL + the `forms.gle` URL for the training type (1:1 form for
-   individual workshops, ABA Training form for group/team).
+   if one exists). Pass the row URL + the destination: the Trustpilot link by default, or the
+   `forms.gle` URL when the row's Context says a public review won't fly (1:1 form for 1:1
+   workshop participants only, ABA Training form for everyone else). Note the destination in
+   `## Context` so the FU stages below know which ladder is live.
 5. **After the send:** Review Status → `Asked`, Last Contact = send date, Next Contact per
    the SOP cadence.
 6. **Take the next touch.** Open the sibling record (the `CRM` row, or the `Friend` row),
@@ -43,10 +45,13 @@ when the participant list arrives.
 
 ## 2. FU stages
 
-The sweep (`sync.md`) detects due rows and maps days-since-Last-Contact to FU1-FU3 per the
-SOP cadence. Every FU send: Last Contact = send date, Next Contact per the SOP, Review
-Status stays `Asked`. Any non-terminal reply restarts the cadence. Post-FU3 silence and
-active declines → `testimonial-approve.md` § Decline.
+The sweep (`sync.md`) detects due rows and maps days-since-Last-Contact to the SOP's rungs:
+form-first FU1-FU3, or Trustpilot-first FU1-FU4 (nudge with the before / after / impact
+format → pivot to the general form with the anonymized offer → pre-drafted anonymized quote →
+no-oriented close). The row's `## Context` says which ladder is live. Every FU send: Last
+Contact = send date, Next Contact per the SOP, Review Status stays `Asked`. Any non-terminal
+reply restarts the cadence; a form submission or a posted Trustpilot review ends it. Silence
+after the final rung and active declines → `testimonial-approve.md` § Decline.
 
 ## 3. Process a form submission
 
@@ -75,7 +80,7 @@ directly) — a submitted form supersedes a pre-draft.
 
 Ground the Before/After in primary records:
 
-- **Intake form** — via `google-drive-helper`; the time-spend columns are the quantified
+- **Intake form** — via `google-helper`; the time-spend columns are the quantified
   before-state.
 - **Session + check-in pages** — the person's ABA Trainings / ABA Calls pages
   (`notion-search` for "[Name] - 1:1 Claude Workshop" / "[Name] - Check-in").
@@ -83,7 +88,8 @@ Ground the Before/After in primary records:
   not just Shaw's.
 
 The check-in is where you learn whether the build stuck — draft to what's true there. If
-results are thin or no intake exists, go approach/mindset-focused or hold the ask.
+there are no results to draft from (no call, transcript, or reply naming a win, e.g. an event
+attendee with only a survey line), skip to the final rung per the SOP.
 
 **Every beat traces to something the client actually said.** Two drift modes: inventing the
 half they never stated (they gave the before but not the after → keep the after

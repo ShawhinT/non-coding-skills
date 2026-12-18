@@ -1,6 +1,6 @@
 ---
 name: "engagements"
-description: "Use this skill whenever Shaw mentions creating, updating, querying, or wrapping a paid client engagement. Triggers include: \"create an engagement for X\", \"X just paid the invoice\", \"log the engagement\", \"what's the engagement ID for Y\", \"wrap up [Client Name]'s intensive\", \"mark X as delivered\", \"X's session moved\", \"fill in Stripe data for E###\", \"update engagement status\", \"look up the engagement for X\", \"did X pay yet\". Also fires for auditing/syncing the ledger: \"audit/sync the engagements\", \"is the engagement data up to date\", \"reconcile E###\", or the daily scheduled sync. Also fires when a CRM workflow signals \"deal closed\" (kickoff for a new row), or when a new ABA Trainings/Calls page needs linking to an existing engagement. This skill governs the Engagements database in ABA (Master) — the project ledger that tracks one row per won, invoiced project. The CRM (Nurture) database tracks the relationship; this database tracks the work.\n"
+description: "Use this skill whenever Shaw mentions creating, updating, querying, or wrapping a paid client engagement. Triggers include: \"create an engagement for X\", \"X just paid the invoice\", \"log the engagement\", \"what's the engagement ID for Y\", \"wrap up [Client Name]'s intensive\", \"mark X as delivered\", \"X's session moved\", \"fill in Stripe data for E###\", \"update engagement status\", \"did X pay yet\". Also fires for auditing/syncing the ledger: \"audit/sync the engagements\", \"is the engagement data up to date\", \"reconcile E###\", or the daily scheduled sync. Also fires when a CRM workflow signals \"deal closed\" (kickoff for a new row), or when a new ABA Trainings/Calls page needs linking to an existing engagement. Also fires for an engagement's Opportunities database (client problems and their value): \"add an opportunity\", \"update the opportunities\". Governs the Engagements ledger in ABA (Master): one row per won, invoiced project; the CRM tracks the relationship, this tracks the work.\n"
 ---
 
 # Engagements Skill
@@ -149,8 +149,8 @@ Every engagement page body has these sections, in this order:
 ## Metrics
 <only for metric-graded engagements — see "Metrics" below>
 
-## Ideas & Parking Lot
-<ideas and open threads that surface mid-engagement; omit on short engagements>
+## Opportunities
+<inline Opportunities database — added when the first one surfaces; see references/opportunities.md>
 
 ---
 
@@ -175,8 +175,9 @@ _TBD at wrap_
 - **Champions and Attendees are different lists.** Champions are who bought and who to talk to; Attendees are who sits in the sessions. On a solo engagement they collapse into one line — omit Attendees. On a group or team workshop they diverge (a payer who never attends, five participants who never see an invoice), and the roster is load-bearing for the testimonial asks and the Sessions list, so it earns its own bullet.
 - **The engagement's notes stay on the engagement.** Don't relocate them to the CRM: the CRM `Notes` property is the *account* timeline, while these are *project* facts — why billing was structured this way, what went out when. Someone opening the row months later shouldn't have to read the account history to answer "why three invoices?"
 - **Two dividers.** One closes Context; one sits above `## 4Rs`, separating the live engagement from wrap-up material that gets filled once at the end.
-- **Calls before Sessions, side by side** in a two-column block. Calls first because the sales thread is what explains the engagement; Sessions fills in as delivery happens. Both keep their `## ` headings so append targets are unchanged.
-- **Program Scope** captures what was promised **at sale** — not what's actually being delivered. Pull defaults from `references/offer-scopes.md`. If a deal diverges from the canonical scope, write what Shaw confirms was sold.
+- **Calls before Sessions, side by side** in a two-column block. Both keep their `## ` headings so append targets are unchanged.
+- **Calls and Sessions hold only what happens within the engagement.** The call where it closed is the Context `Closed:` line, not a Calls entry; on a re-up that call belongs to the prior engagement.
+- **Program Scope** captures what was promised **at sale** — not what's actually being delivered. Pull defaults from `references/offer-scopes.md`. If a deal diverges from the canonical scope, write what Shaw confirms was sold. List deliverables as names and counts (`13 × weekly AI strategy call (30 min)`); cadence, attendees and specifics live in the SOW.
 - **Stripe link** stays one line, directly under the Context divider. If no Stripe invoice exists (paid via vendor portal, Venmo, etc.), italicize a one-line note explaining how it was paid. For installments, use the Payment Schedule table below instead.
 - **Sessions** lists ABA Trainings mention-pages chronologically with `(M/D — name)` annotation
 - **Calls** lists ABA Calls mention-pages chronologically with `(M/D — type)` annotation
@@ -195,7 +196,7 @@ retainers especially — are sold against an *outcome*: adoption hitting a thres
 activated. When that's the deal, the goal and its measurement method go in the body near the top,
 because session count stops being a meaningful progress signal and the Metrics section takes over.
 Lift the targets and the definitions verbatim from the proposal; a target the client didn't agree to
-isn't a target.
+isn't a target. Definitions go under the goals as a `Definitions:` bulleted list, each term bolded.
 
 Skip this section entirely on session-count offers — a 1:1 workshop doesn't have one.
 
@@ -225,7 +226,7 @@ side by side rather than as three long stacked lists:
 	</column>
 </columns>
 
-### Standing / One-Time
+### TODO
 - [ ] <one-time deliverable>
 ```
 
@@ -236,7 +237,7 @@ that already lives in the session page — it goes stale, and ticking a box adds
 doesn't say better.
 
 Checkboxes are right for deliverables with **no page of their own**: infra builds, "Slack channel
-set up", "skill library delivered". Those go in the third column and in `### Standing / One-Time`.
+set up", "skill library delivered". Those go in the third column and in `### TODO`.
 
 ### Metrics (metric-graded engagements only)
 
@@ -264,31 +265,26 @@ right default (self-contained records, and it matches how Shaw tracks experiment
 question ever becomes "adoption curves across all retainer clients," that wants one shared Metrics
 database with an Engagement relation instead.
 
-### Installment engagements (one row, several invoices)
+### Installment engagements (one row, one invoice, several payments)
 
-When the contract is billed in installments, the single `**Stripe link:**` line can't carry them.
-Replace it with a lead-in plus a schedule table, so the row shows at a glance what's been collected
-and what's still coming:
+When the contract is paid in installments, the single `**Stripe link:**` line can't show what's been
+collected. Replace it with a lead-in plus a schedule table, one row per payment:
 
 ```markdown
-**Stripe:** billed as **3 monthly invoices of $6,000**, not one — `Price` above is the $18,000
-contract value, so no single invoice matches it. Billed to <name> (<email>, `cus_...`).
+**Stripe:** billed as **1 invoice with a 3-payment plan of $6,000** (3 × $8,000 list less a coupon) —
+`Price` above is the $18,000 contract value. Billed to <name> (<email>).
 
 ### Payment Schedule
 
 | # | Amount | Due | Invoice | Sends | Status |
 | --- | --- | --- | --- | --- | --- |
 | 1 | $6,000 | Mon 8/10 | [in_xxxxx](https://dashboard.stripe.com/invoices/in_xxxxx) | sent 7/29 | Open — [pay](<hosted_invoice_url>) |
-| 2 | $6,000 | Thu 9/10 | [in_yyyyy](https://dashboard.stripe.com/invoices/in_yyyyy) | auto Thu 9/3 | Draft |
-| 3 | $6,000 | Sat 10/10 | [in_zzzzz](https://dashboard.stripe.com/invoices/in_zzzzz) | auto Fri 10/2 | Draft |
+| 2 | $6,000 | Thu 9/10 | same invoice | payment plan | Open |
+| 3 | $6,000 | Sat 10/10 | same invoice | payment plan | Open |
 ```
 
-Note the send dates explicitly — later invoices typically carry `automatically_finalizes_at`, so
-they email themselves without anyone acting, and a reader should be able to see that from the row.
-`stripe-helper` owns the mechanics.
-
-Once saved, Notion converts that markdown table into a `<table>`/`<td>` block, so any later edit to
-a cell has to target the XML form, not the pipes you wrote. See `notion-helper` → Connector quirks.
+Older rows (E013) were billed as N separate invoices, one link and send date per row; read them as
+that shape. `stripe-helper` owns the mechanics.
 
 ---
 
@@ -338,6 +334,7 @@ This is the load-bearing rule that determines what goes where.
 | Pricing Principles | Where price comes from + judgment rules that outlive a price change | `references/pricing-principles.md` |
 | Offer Scopes | Canonical deliverable shapes per offer (deliverables, bonuses, guarantees) | `references/offer-scopes.md` |
 | Reconciliation Checks | Canonical catalog of sync checks with auto/surface tiers, sources of truth, fixes, and traps | `references/reconciliation-checks.md` |
+| Opportunities | The per-engagement database of client problems and their value: schema, body, clustering, value rules. Read before any write to it | `references/opportunities.md` |
 
 ---
 

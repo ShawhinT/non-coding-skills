@@ -8,7 +8,7 @@ you're holding is whatever you loaded.
 
 ## 1. Find the transcript
 
-`google-drive-helper` owns this — a Meet Doc usually titled
+`google-helper` owns this (`references/transcripts.md`) — a Meet Doc usually titled
 `[Name] / Shaw - [Type] - YYYY/MM/DD HH:MM TZ - Transcript`, though group sessions title themselves
 less predictably. Search on the parts that hold: the trailing `- Transcript` and the date. Check
 `fileSize` only to tell a real transcript from a no-show stub — a stub is ~1 KB, and anything

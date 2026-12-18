@@ -9,6 +9,8 @@
 //   1. await window.__pullInvites()        — one call per 100 invites.
 //   2. await window.__locateInvites()      — one profile call per person;
 //      re-run until `remaining` is 0 (javascript_tool times out ~45s).
+//   3. await window.__pullSentInvites()    — Shaw's own pending requests, for
+//      the direction snapshot (see below).
 //
 // Pass 1: the invitationViews endpoint returns every pending invite, newest
 // first. Page and newsletter invites ride the same endpoint
@@ -82,6 +84,37 @@ window.__locateInvites = async (budgetMs = 38000, gapMs = 1300) => {
   localStorage.setItem('__aba_invites', JSON.stringify(window.__invites));
   return { done, limited, remaining: window.__invites.filter(x => !x.loc).length };
 };
+
+// Requests Shaw has sent that are still pending. Not a signal in itself: it is
+// half of the direction snapshot. A request is pending in exactly one of these
+// two lists until accepted, and an accepted connection carries no record of who
+// asked, so this week's lists are how next week's run knows. Both go into the
+// board's invites.json (build-board.js). The endpoint returns 100 at a time;
+// ids are harvested as both vanity slugs and ACoAA urns so either form matches.
+window.__pullSentInvites = async () => {
+  const H = __abaHeaders();
+  const ids = new Set();
+  for (let start = 0; start < 2000; start += 100) {
+    const r = await fetch(`/voyager/api/relationships/sentInvitationViewsV2?count=100&invitationType=CONNECTION&q=invitationType&start=${start}`,
+                          { headers: H, credentials: 'include' });
+    if (!r.ok) return { error: r.status, pulled: ids.size };
+    const j = await r.json();
+    const s = JSON.stringify(j.included || []);
+    for (const m of s.matchAll(/"publicIdentifier":"([^"]+)"/g)) ids.add(m[1]);
+    for (const m of s.matchAll(/ACoA[A-Za-z0-9_-]{20,}/g)) ids.add(m[0]);
+    if (((j.data || {}).elements || []).length < 100) break;
+    await new Promise(r => setTimeout(r, 400));
+  }
+  window.__sentInvites = [...ids];
+  localStorage.setItem('__aba_sentInvites', JSON.stringify(window.__sentInvites));
+  return { ids: ids.size };
+};
+
+// Snapshot for records.json: { received: [...], sent: [...] }.
+window.__inviteSnapshot = () => ({
+  received: (window.__invites || JSON.parse(localStorage.getItem('__aba_invites') || '[]')).map(x => x.slug),
+  sent: window.__sentInvites || JSON.parse(localStorage.getItem('__aba_sentInvites') || '[]'),
+});
 
 // After both passes: filter on location against the sweep's geography, e.g.
 //   const ok = /United States|Canada|United Kingdom|Germany|France|…/;

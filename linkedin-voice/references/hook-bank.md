@@ -1,6 +1,6 @@
 # Shaw's LinkedIn Hook Bank
 
-A labeled library of proven hooks to **retrieve and remix** instead of writing from scratch. 50 hooks total: **35 from Shaw** (real posts, Jul 2025–Jul 2026, with metrics) + **15 borrowed** from top creators (patterns to adapt, not copy).
+A labeled library of proven hooks to **retrieve and remix** instead of writing from scratch. **Part 1** is Shaw's own (real posts, Jul 2025–Jul 2026, with metrics). **Part 2** is borrowed from top creators (patterns to adapt, not copy), dated and sourced, and refreshed through `improvement/hook-refresh.md`.
 
 Metrics: `imp` = impressions (reach); `eng` = (reactions+comments+shares)/impressions. A hook is the **first two lines** — both sit above the "…see more" fold, and both must earn the expand (line 1 stops the scroll, line 2 re-hooks).
 
@@ -123,44 +123,54 @@ A question the reader answers in their head.
 
 ---
 
-# PART 2 — Borrowed hooks (15) from top creators
+# PART 2 — Borrowed hooks from top creators
 
-Patterns to adapt to your voice + avatar, not copy verbatim. Sourced from public teardowns and the creators' own posts; some are templates. The first three groups are **new mechanisms you don't currently use** — prime candidates for the rotation.
+Patterns to adapt to your voice and avatar, not copy verbatim. Each entry is a real post with author, date and reactions / comments / reposts (Nov 2026 refresh). Groups marked NEW are mechanisms you don't use yet, which makes them prime candidates for the rotation. Formats aimed at decisions, headcount, money and hiring reach founder-CEOs best; tool lists mostly reach builders.
 
-## 14. NEW — Norm-violation / expectation-break
-Open by admitting you broke an unwritten rule, so the reader must know why. (Lara Acosta's signature.)
-- "Hired a Gen-Z candidate without interviewing him." — Lara Acosta
-- "I use psychology in my writing, but no one can tell." — Lara Acosta
+## 14. Norm-violation / boss's-seat story
+Open by admitting you broke an unwritten rule, often a hiring call, so the reader has to know why. Everyone has an opinion on how bosses hire, so these split the comments.
+- "I hired someone with a four-year employment gap." — Rob Dance, Aug 2026 (2,935 / 701 / 168)
+- "I hired someone without reading their CV this year." — Lara Acosta, Sep 2026 (1,629 / 644 / 46)
+- "I've stopped hiring because of someone's CV, smarts and experience…" — Steven Bartlett, Nov 2025 (19,590 / 897 / 951)
 - *Your version: "I told a client to give Claude to his ops team before his engineers."*
 
-## 15. NEW — Credential-stacked authority + number
-Front-load the rep count as authority, then the payoff number. (Hormozi's core move.)
-- "I've hired 4,000 people — here are the 3 questions I ask every time." — Alex Hormozi
-- "I asked 100 of my customers why they paid me $2k+." — Lara Acosta
-- "I've used 100s of tools to grow my LinkedIn. Here are my 3 (free) must-use tools." — Lara Acosta
-- "I've written over [X] essays. These are the [N] formats that drove [%] of my growth." — Nicolas Cole [template]
+## 15. Credential count (or failure count) + payoff
+Front-load the rep count as authority, then the payoff. The failure version proves expertise without bragging.
+- "I've hired 90+ high performers in the last 3 years." — Matt Gray, Apr 2026 (2,861 / 449 / 186; a rerun of his Dec 2025 post)
+- "I've lost money on over 9,000 ads I personally wrote." — Alex Hormozi, Jul 2026 (11,138 / 998 / 242)
 - *Your version: "I've run 32 AI workshops with leaders. Here are the 3 things every one gets wrong."*
 
-## 16. NEW — Two-paths / aphoristic contrast triad
-Two mindsets or a 3-beat contrast that creates clean tension. (Sahil Bloom, Cole, Welsh.)
-- "Everyone's fighting for attention. Nobody's fighting for trust. That's your unfair advantage." — Nicolas Cole
-- "The 9-to-5 is getting pummeled. / The great resignation is growing faster than ever. / And I love it. Why?" — Justin Welsh (enemy → hero → teaser)
-- *Your version: "Two companies got the same AI budget. One 10x'd output. The other bought a faster status quo."*
+## 16. NEW — Named leadership dilemma
+Name a private tension executives feel, so they comment to show they're the ones who admit it.
+- "Every CEO faces the same impossible choice (but few admit it out loud):" — Eric Partaker, Jul 2026 (2,857 / 513 / 437)
+- *Your version: "Every CEO faces the same AI choice: train the team now or wait for better tools."*
 
-## NEW — Bold outcome claim + system promise
-State a big outcome or a flat verdict with no hedging, then promise the repeatable system behind it. The confidence *is* the appeal; hedging kills it. (Matt Gray's signature.)
-- "I built a [$X] business working [N] hours a day. Here's the system." — Matt Gray [template]
-- "Most people quit [X] in week one. Here are the [N] frames that get them to week ten 👇" [template]
-- *Your version: "Prompt engineering is a dying skill. Here are 7 principles for getting AI to do what you want that won't be obsolete in 3 months 👇"*
+## 17. NEW — Operator math: before → after
+Measure the change in headcount, hours or dollars, which is the language business leaders already use.
+- "What took 6 employees last year… Now takes 1 AI system running 24/7" — Zack Deris, 2026 (1,637 likes; comments inflated by a comment-to-get CTA)
+- "What took me a week to build out a year ago just took me about 15 seconds." — Allie K. Miller, Feb 2026 (~1.0K)
+- *Your version: build it on a real client figure (team size, hours, weeks), never an estimate.*
+
+## 18. NEW — News + hard number + twist
+Borrow the attention a headline already has, then give an executive a take to repeat. Only works while the news is days old.
+- "IKEA replaced 8,500 customer service roles with AI. And the company is now $1.4 billion richer…" — Chris Donnelly, Jun 2026 (3,806 / 431 / 245)
+
+## 19. NEW — "You can X, but if Y" diagnosis
+Grant the resource, then move the blame to the founder's own system. Uncomfortable, so it invites comments.
+- "You can hire a team of A-players, but if your delegation is vague, they can't move without you." — Matt Gray, Apr 2026 (1,302 / 497 / 71)
+- *Your version: "You can buy every exec a Claude seat, but if nobody owns a workflow, nothing changes."*
+
+## 20. Two-paths contrast pair
+Two mindsets in a clean, mirrored pair; the reader sorts themselves (or their boss) into one side.
+- "Rich is visible. Wealthy is invisible." — Justin Welsh, Jul 2026 (4,679 / 1,447 / 112)
+- "Micromanagement breeds compliance, not commitment." — Brigette Hyacinth, Jun 2026 (5,971 / 255 / 658)
+- *Your version: "Two companies got the same AI budget. One doubled its output. The other bought a faster status quo."*
 
 ## Reinforcers (mechanisms you already use, proven by others)
-- "The Icarus Paradox: What makes you successful can lead to your downfall." — Sahil Bloom (paradox → your myth-bust #11)
-- "The Smart Friends Razor: if your smartest friends are all into something, pay attention." — Sahil Bloom (named mental-model → #11)
-- "I cracked LinkedIn's code in 8 moves." — Justin Welsh (number + mastery → #1)
-- "X lessons I wish I knew before I [did Y]." — Justin Welsh [template] (regret/hindsight → #7)
-- "I learned this tactic from Eminem — and it makes sales way more effective." — Alex Hormozi (unexpected-source curiosity → #13)
-- "100 Viral Hooks from 100 Viral Posts." — Katelyn Bourgoin (mega-list tease → #1)
-- "Bad marketing talks at customers. Great marketing joins the conversation already in their head." — Katelyn Bourgoin (friction-first contrast → #4)
+- "Life hacks I know at 36, I wish I knew at 19:" — Matt Gray, Apr 2026 (3,580 / 458 / 300) (hindsight → #7)
+- "Unpopular opinion: Companies should ban their team members from writing important ideas with AI" — Steven Bartlett, Apr–May 2026 (12,749 / 1,156 comments) (labeled contrarian → #11)
+- "How to duplicate yourself into Claude in a weekend: (even if you've never written a prompt before)" — Ruben Hassid, May 2026 (3,099 / 207 / 204) (friction removed → #12)
+- "The calmest person in the room wins. (It's not even close.)" — Sahil Bloom, Jul 2026 (3,242 / 459 / 99) (bracketed aside raises the stakes → #3)
 
 ---
 
@@ -170,8 +180,8 @@ State a big outcome or a flat verdict with no hedging, then promise the repeatab
 
 **Reach vs engagement:** reach rewards broad/aspirational/curiosity hooks (receipts, "so back", salary-safety, milestones); engagement rewards opinion/identity hooks (#4, #6, #9, #13, norm-violation). Pick the lever before the mechanism.
 
-**Structural constants across the winners:** two-line shape (claim → turn, whitespace between); ellipsis open loop; first four words carry it; colloquial > corporate.
+**Structural constants across the winners:** two-line shape (claim → turn, whitespace between); first four words carry it; colloquial > corporate.
 
 **The borrowed half of a hook menu.** Every menu is 10 candidates: 5 in Shaw's voice, 5 in named creators' voices (see Hook process in `SKILL.md`). Pull the borrowed half from Part 2, and always name whose register each one is in — "more Matt Gray, less Hormozi" is a note Shaw can give in three words, but only if the attribution is on the page. State the tradeoff out loud too: these registers run guru-ward against Shaw's peer voice (Principle 3), so a borrowed hook buys punch and spends credibility. He can take that trade knowingly, and has, but it should be a choice rather than a drift.
 
-**Rotation rule:** no mechanism repeats within ~3–4 weeks. The three NEW mechanisms (14–16) exist so there's always a fresh lane to rotate into.
+**Rotation rule:** no mechanism repeats within ~3–4 weeks. The NEW mechanisms in Part 2 exist so there's always a fresh lane to rotate into.

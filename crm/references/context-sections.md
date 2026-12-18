@@ -6,9 +6,9 @@ rows, Engagements, and **ABA Calls pages** (added 9/18/26, when that database's 
 properties were retired into page bodies).
 
 **On an ABA Calls page, `## Context` sits above `## Pre-Call Research`, and the two divide by
-durability.** Context holds what is still true at the *next* call — intake answers, the
-business, the audience, how they found Shaw. Pre-Call Research holds disposable prep for *this*
-call — the Read, the fresh email thread, the questions. Without that line the two sections
+durability.** Context holds what is still true at the *next* call — the business, the
+audience, how they found Shaw. Pre-Call Research holds prep for *this* call — the verbatim intake
+answers (its first block, per `meeting-prep`), the Read, the fresh email thread, the questions. Without that line the two sections
 collide, because both answer "what do we know going in."
 
 One consequence worth stating: a fact that appears in both is not a defect to clean up. The

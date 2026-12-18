@@ -178,6 +178,11 @@ table.syllabus tr.spacer td {
     padding-top: 0.75em;
 }
 
+/* Semibold sub-label inside a syllabus cell, e.g. "1:1 workshops:" / "Team workshop:" */
+.sublabel {
+    font-weight: 600;
+}
+
 h2 + table {
     margin-top: 1.5em;
 }

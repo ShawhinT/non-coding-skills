@@ -44,22 +44,22 @@ CTAs read like **the next thing you'd say in person**, with a trailing `→` arr
 - Conversational: `"Let's talk."`
 - Mid-funnel CTA body: `"Book a 25-minute call. We'll find one workflow worth handing off this week."`
 - Footer microcopy: `"Free. No spam. Unsubscribe anytime."`
-- Newsletter heading (footer column): `STAY IN THE LOOP` (uppercase Manrope, `0.2em` tracking)
+- Newsletter heading (footer column): `STAY IN THE LOOP` (mono label: JetBrains Mono 11px uppercase, `0.14em` tracking, like every footer column label)
 
 ## The hero pattern
 
 Every marketing hero on the site uses the same four-part structure:
 
-1. **Eyebrow** — uppercase Manrope 600, `0.2em` tracking, color `#087CA7`. Examples: `TRANSFORM YOUR BUSINESS`, `LET'S TALK`, `TRUSTED BY LEADERS AND BUILDERS FROM`.
-2. **2-line H1 with one phrase highlighted.** The highlight is a manual underline rendered behind the text (the `.highlight` utility — primary-blue at 90% opacity, 0.25em tall, sits behind the baseline).
+1. **Eyebrow** — a short credential or context label. Homepage: a mono label pill, `Approved Claude SMB Trainer`. Section eyebrows are mono `SectionLabel`s (`OUR APPROACH`, `THE PROBLEM`, `LET'S TALK`); older landing pages use uppercase Manrope 600 in primary.
+2. **2-line H1 with one phrase highlighted.** The highlight is a thick underline rendered behind the text (the `marker` utility — primary-blue at 80% opacity).
 3. **1-sentence subhead** in body color at 60% opacity.
-4. **One primary CTA** — pill button with a trailing `→`. No secondary button on the hero.
+4. **One primary CTA** with a trailing `→`. At most one quiet secondary (a ghost button that anchors down the page, e.g. `See our approach`).
 
 ### Hero examples to lift
 
-- Headline: `"AI Lets Small Teams Do Big Things."` (highlight on `Big Things`)
-- Subhead: `"Stop researching AI tools. Start handing off work to them."`
-- Eyebrow: `TRANSFORM YOUR BUSINESS`
+- Headline: `"Install AI in your company, without hiring an internal team."` (highlight on `without hiring`)
+- Subhead: `"For B2B tech companies with 50 to 200 employees. Get every team automating their work with Claude without months of guesswork or making it your 2nd job."`
+- Eyebrow: `Approved Claude SMB Trainer`
 - CTA: `"Book intro call →"`
 
 ## Pain-point cards

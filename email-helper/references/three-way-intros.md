@@ -70,14 +70,14 @@ private copy; the entries below are placeholders showing the shape.
 
 ## Template
 
-Write **one email per consultant**. Do NOT change the first line or last three lines — they are fixed.
+Write **one email per consultant**. "Hey folks," and the last three lines are fixed. The opener's trailing clause is the one part that flexes (see rules).
 
 **Subject:** `[Lead First Name] <> [Consultant First Name]`
 
 ```
 Hey folks,
 
-I wanted to connect you two because I see the potential for a fruitful collaboration.
+I wanted to connect you two[ because I see the potential for a fruitful collaboration].
 
 [Lead Name], meet [Consultant Name]. [He's/She's/They're] the [Title] of [Company], [description of what they do].
 
@@ -92,6 +92,7 @@ Shaw
 **Rules:**
 - "Hey folks," — always exactly this, never change it
 - "Hope you two get a chance to connect :)" — always exactly this, never change it
+- The opener names why the two are meeting, and only when there is something true to name. The collaboration clause fits a commercial match (a lead meeting a consultant or trainer). On a mentoring or peer intro, a student meeting a PM, a friend meeting someone who has walked the same path, there is no collaboration to point at, so the line stops at "I wanted to connect you two."
 - Keep each person's blurb to 1–2 sentences max
 - Frame the lead's blurb as their specific need/opportunity (from the consultant's perspective)
 - Use `<>` in the subject line (e.g. `[Lead First Name] <> [Consultant First Name]`)
@@ -104,7 +105,7 @@ Shaw
 
 **Keep deal terms out.** Hours, rates, budget, and scope belong in the conversation the intro starts, not in the intro itself. A `(a few hours a week)` in the lead's blurb prices the engagement before the two of them have talked, and anchors a negotiation that isn't yours to run.
 
-**Scope the need to whoever actually has it.** Take the framing from the lead's own words, not from what the situation could scale to. One lead wrote "i was not able to use it and setup" — one person blocked — so the blurb is `looking for ongoing hands-on support to help him get up and running`, not `to get his team running`. Inflating an individual's blocker into a team rollout oversells the opportunity and misdescribes the work the other side would be signing up for.
+**Scope the need to whoever actually has it.** Take the framing from the lead's own words, not from what the situation could scale to. The lead wrote "i was not able to use it and setup" — one person blocked — so the blurb is `looking for ongoing hands-on support to help him get up and running`, not `to get his team running`. Inflating an individual's blocker into a team rollout oversells the opportunity and misdescribes the work the other side would be signing up for.
 
 ---
 
@@ -153,8 +154,6 @@ The roster above is for **build** work — a lead who needs something made route
 The template doesn't change. What changes is where the blurb comes from: search Gmail and Notion for that person, and build their description from how Shaw has introduced them before — his own prior intro is the most reliable source for how he frames someone. Confirm the reply-to address from a recent thread rather than assuming.
 
 ### Trainers Shaw has routed to
-
-This list is a **template** too; fill it in your own private copy.
 
 **[Trainer Name]** — `[email]` — Founder of [[Company]]([company-url]), experienced technical trainer, runs a recurring AI training series. Shaw has sent them trainer opportunities more than once (three separate leads between 5/31/26 and 8/1/26). Good fit when the lead wants recurring 1:1 or small-group training rather than a build.
 

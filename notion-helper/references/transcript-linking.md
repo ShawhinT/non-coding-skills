@@ -9,7 +9,7 @@ its matching ABA Calls (sales) or ABA Trainings (delivery) page, so the link liv
 and anything that reads the page later — `meeting-prep`, the daily briefing — picks it up
 for free.
 
-The *find* isn't this skill's job: it lives in `google-drive-helper` ("Find the transcript for a
+The *find* isn't this skill's job: it lives in `google-helper` → `references/transcripts.md` ("Find the transcript for a
 call"). This workflow owns the **match + Notion write** — don't restate the Drive query here,
 call it.
 
@@ -32,7 +32,7 @@ recent ABA Calls / ABA Trainings pages with neither a `docs.google.com` link nor
 
 1. **Derive the key** — person/company name from the page title, date from the page's `Date`
    property.
-2. **Find the transcript** via `google-drive-helper`. If it returns more than one for that day,
+2. **Find the transcript** via `google-helper`. If it returns more than one for that day,
    disambiguate with the matching Google Calendar event's start time.
 3. **Link it** — append a `## Transcript` line to the page body with the transcript's Drive
    `viewUrl` as a **plain external Markdown link**

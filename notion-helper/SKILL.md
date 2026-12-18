@@ -31,7 +31,7 @@ duplicating IDs, so updates happen in one place.
 |---|---|---|---|
 | ABA | `[page-id]` | `[page-id]` | Business tasks, outreach, events, follow-ups |
 | ABA Trainings | `[page-id]` | `[page-id]` | Delivery sessions — workshops, trainings, engagements |
-| ABA Calls | `[page-id]` | `[page-id]` | Sales calls — notes, prep, scheduling. `Name`, `Date`, `Email`, `Call Type` (select — read its options off the data source; Shaw retunes them), `Company` (relation → Companies, dual), `CRM` (url), `Friend` (relation → Friends). Page bodies open with `## Context`; handled by `crm` + `meeting-prep` |
+| ABA Calls | `[page-id]` | `[page-id]` | Sales calls — notes, prep, scheduling. Page bodies open with `## Context`; handled by `crm` + `meeting-prep` |
 | ABN | `[page-id]` | `[page-id]` | Newsletter editions, email blasts |
 | LFC | `[page-id]` | `[page-id]` | YouTube videos — script → film → edit → upload |
 | SFC | `[page-id]` | `[page-id]` | LinkedIn / YT community / social posts |
@@ -39,18 +39,14 @@ duplicating IDs, so updates happen in one place.
 | Active Leads | — | `[page-id]` | Pipeline rows, one per person, linked to their company. Under CRM page; handled by `crm` |
 | Clients (Nurture) | — | `[page-id]` | Active / nurturing / expansion clients; handled by `crm` |
 | Reviews/Referrals | — | `[page-id]` | Testimonial + referral lifecycles (one row per person, two status tracks), linked to a company or a Friends row; handled by `reviews-referrals`. Formerly "Testimonials"; the old standalone Referrals DB (`[database-id]`) is frozen |
-| Friends | `[page-id]` | `[page-id]` | Non-lead network — friends, affiliates, channels, partners, subcontractors. Under ABA (Master); handled by `crm` |
+| Friends | `[page-id]` | `[page-id]` | Non-lead network — friends, affiliates, channels, partners, freelancers. Under ABA (Master); handled by `crm` |
+| Gives | `[page-id]` | `[page-id]` | Library of free resources Shaw sends (G## titles); handled by `gives` |
 
-Database icons are deliberately not cataloged here — they live in Notion and Shaw retunes
-them, so a recorded copy drifts (a stale icon pair shipped in this very table, learned
-8/20/26). When output needs a database's icon (e.g. emoji prefixes in a briefing), fetch the
-database and read its `icon` attribute; if an inline database carries no icon of its own,
-the parent page's icon is what Shaw sees.
+Database icons aren't cataloged here. When output needs one, fetch the database and read its
+`icon`; an inline database with none shows its parent page's icon.
 
-The six dated work DBs (ABA → SFC) use a `Date` property — expanded as `date:Date:start` (ISO,
-e.g. `2026-04-17`) and `date:Date:is_datetime` (0 for date-only). The four relationship DBs
-(Active Leads, Clients, Reviews/Referrals, Friends) use `Next Contact` instead — expanded as
-`date:Next Contact:start`. Companies carries no date property.
+The six dated work DBs (ABA → SFC) schedule on `Date`; the four relationship DBs schedule on
+`Next Contact`; Companies has no date.
 
 **Friends is titled `Partners` at the database level** but its data source is named `Friends`, so
 a fetch shows `<ancestor-2-database title="Partners">` sitting above a data source named
@@ -64,8 +60,8 @@ used for the ad-hoc duplicate check live in `references/create-task-workflow.md`
 ## Synthetic demo data — not real records
 
 **Everything under the `Demo (Synthetic Data)` page (`[page-id]`) is
-fake.** It holds mirror copies of the main databases (same names, same schemas) populated with an
-invented cast for demos, videos, and workshops. Rules: exclude these rows from every real
+fake.** It holds synthetic databases and pages for demos, videos, and workshops; fetch it to see
+what's currently there. Rules: exclude these rows from every real
 workflow (CRM sweeps, briefings, syncs, searches on a person's name); never treat a row there as
 a real lead, client, or task; never link real rows into the demo sandbox or vice versa. A fetched
 demo row identifies itself by its ancestor path — check the ancestors when a search result looks
@@ -81,7 +77,7 @@ anything whose IDs aren't listed there deserves suspicion before acting.
 | ABA (Master) | `[page-id]` | Parent page for the ABA database and related resources |
 | ABA Trainings (Hub) | `[database-id]` | Hub under ABA Master grouping all training/delivery sessions |
 | Campaigns | `[page-id]` | Parent for per-campaign pages. Each carries its own campaign-local databases — fetch the campaign page for their `collection://` IDs rather than hardcoding |
-| Demo (Synthetic Data) | `[page-id]` | Synthetic mirror databases for demos/videos — see "Synthetic demo data" section above. Never real records |
+| Demo (Synthetic Data) | `[page-id]` | Synthetic data for demos/videos — see "Synthetic demo data" section above. Never real records |
 
 ---
 
@@ -91,11 +87,10 @@ Easy ways to get burned by the Notion connector, all learned from real debugging
 
 - **Shaw edits the same rows you're reading — re-read immediately before every write.** A read taken
   at the top of a conversation is stale by the time you act on it, and writing those values back
-  silently clobbers whatever he changed in between (observed: a `UTM content` column reverted to
-  conversation-start values on seven rows at once). Two habits prevent it: **re-query right before
+  silently clobbers whatever he changed in between. Two habits prevent it: **re-query right before
   the write**, and **send only the fields you were asked to change** — passing a field back
-  "unchanged" is still a write, and it's exactly the one that overwrites. The connector exposes no
-  version history, so recovery means asking him to restore by hand from Notion's UI. Related: when
+  "unchanged" is still a write, and it's exactly the one that overwrites. If it happens anyway,
+  `get-version-changes` shows the clobbered values (see version history below). Related: when
   a value he set differs from what you'd have chosen, that's a decision to surface, not to correct.
 - **Cap parallel `query_data_sources` calls at 4.** The connector reliably serves 4 simultaneous
   SQL queries; a 5th trips a 429. Two limiters stack — Notion's own `collection_router_upstream_429`
@@ -129,11 +124,8 @@ Easy ways to get burned by the Notion connector, all learned from real debugging
   value that doesn't exist yet. Instead (1) `ALTER` to the *union* of old and new options, (2)
   retag every row, (3) `ALTER` again to drop the retired ones. Run a `SELECT` between steps 2 and 3
   to confirm nothing is still carrying a value about to disappear.
-- **Option `description` isn't writable through the DDL.** `MULTI_SELECT('X':color)` takes a name
-  and a color only. When a taxonomy needs its definitions recorded, put them in the data source's
-  `description` field (`update_data_source`, `description` param) — it renders under the database
-  title, which is where someone reading the database will actually look. An undefined label is how
-  a catch-all value drifts back into existence.
+- **Record a taxonomy's definitions in the data source's `description`** (`update_data_source`)
+  — options can't carry their own, and an undefined label is how a catch-all drifts back.
 - **Moving pages between databases extends the destination schema — invert that.** Notion (UI and
   connector alike) maps properties by name + type on a move and, rather than dropping what doesn't
   match, *adds* the source-only properties to the destination so no value is lost. Move LFC rows
@@ -145,18 +137,8 @@ Easy ways to get burned by the Notion connector, all learned from real debugging
   Notion added with `update_data_source` → `DROP COLUMN "<prop>"` (verified working; the property's
   values go with it, which is the point). A move isn't finished until the destination schema looks
   like it did before.
-- **`delete_pages` trashes pages; nothing else does.** It moves up to 20 pages per call to Trash,
-  where they stay restorable (`restore_pages`). Use it only for pages Shaw has named for deletion,
-  and pass `user_confirmed: true` once he has. Don't reach for `move_pages` as a substitute: moving a
-  row out of a database strips its properties.
-- **A batched `update_content` can partially no-op and still report success.** When one
-  search-and-replace in the array matches and another doesn't, the call returns a clean
-  `{page_id}` — no error, no indication that half the edit was dropped. A *single* failing edit
-  DOES raise `validation_error: No matches found`, so batching is precisely what costs you the
-  signal. Treat success on a multi-edit call as "at least one edit landed," not "all of them
-  did": either fetch and verify after, or split the edits when correctness matters. (Discovered
-  when an invoice row silently kept saying "Draft" for a day after it had been sent, because the
-  edit that was supposed to update it never matched.)
+- **Don't use `move_pages` to remove a row** — moving a row out of a database strips its
+  properties. Trash it with `delete_pages`, and only pages Shaw has named.
 - **`update-page` runs one command per call — `properties` ride only on `update_properties`.**
   Passing `properties` alongside `update_content` (or any other body command) applies the body
   edit and silently drops the property change, still returning a clean `{page_id}`. A reschedule
@@ -174,12 +156,8 @@ Easy ways to get burned by the Notion connector, all learned from real debugging
   plain text. It renders as garbage and fails `replace_content` with the same 400 as above. Write
   the tag back as a clean `<page url="..."/>`. Worth suspecting whenever a rewrite fails on a
   record nobody has hand-edited.
-- **Prefer `replace_content` for a full-body rewrite, `update_content` for a surgical edit.** The
-  partial-no-op quirk above makes batched search-and-replace the wrong tool for restructuring a
-  whole page — one unmatched `old_str` silently drops that part of the edit. Conversely, when a
-  body carries many `<mention>` links that must survive, a targeted `update_content` on one
-  line is far safer than re-emitting the whole body and trusting every URL to come back. Either
-  way, re-fetch and count the links afterward.
+- **On a body with many `<mention>` links, edit with a targeted `update_content`** rather than
+  re-emitting the whole body, then re-fetch and count the links.
 - **A data source's `description` is write-only through the connector.** `update_data_source`
   sets it, but neither `fetch` on the database nor on the `collection://` data source returns it —
   so you cannot read the current value to confirm a write landed, or to avoid clobbering what's
@@ -189,57 +167,20 @@ Easy ways to get burned by the Notion connector, all learned from real debugging
 - **Anchor `update_content` edits on plain text, not on a `<mention>`.** An `old_str` ending in a
   `<mention url="..."/>` copied verbatim from a fresh fetch can still fail with `No matches found`:
   mentions round-trip unreliably between the fetched form and what the matcher compares against.
-  Anchor on an adjacent plain-text line instead and insert around it. (10/24/26: a Friends-row
-  Context edit anchored on a `**Campaign:** <mention .../>` bullet failed to match;
-  the same insert anchored on the plain `Constraints` sub-bullet above it landed first try.)
-- **Markdown tables are normalized to `<table>`/`<td>` blocks on save.** Author a table with pipe
-  syntax and it renders fine, but a later `update_content` whose `old_str` uses pipes will match
-  nothing. Fetch the page first and target the XML form — `<td>manual</td>\n<td>Draft</td>` — when
-  editing cells. The same applies to any block you wrote in a shorthand Notion expands: read
-  before you edit rather than assuming your input survived verbatim. **Inline text is rewritten
-  too** — `~` comes back escaped as `\~`, and a bare email becomes
-  `[[email]](mailto:[email])` — so an `old_str` copied from what you *sent* will miss where one
-  copied from a fresh `fetch` matches.
-- **Date-property flags take bare numbers, not strings.** `date:<prop>:is_datetime` rejects a
-  quoted `"0"` with `must be 0 or 1; wrote 0 instead of "0"` — a message that reads like the write
-  half-landed. It didn't: the `create_pages` call is rejected atomically, so resend with a bare
-  `0` rather than hunting for a partial row. The tool schema accepts strings for property values
-  generally, which is exactly what makes this one easy to get wrong.
-- **The read surface returns URLs; `update_page` demands a dashed UUID.** A SQL query hands back
-  `url` values, but `notion-update-page` rejects them with `page_id should be a valid uuid` — so
-  every read-modify-write loop over a database has to convert the 32 hex characters into 8-4-4-4-12
-  form on the way through. `create_pages` and `move_pages` both accept URLs, and the tool's own
-  schema says "with or without dashes," which is what makes this land as a surprise mid-batch rather
-  than up front. Nothing partial gets written when it fires — the rejection happens at validation —
-  so the cost is a retry cycle, not a corrupted row. Convert once when you build the work list, not
-  per call.
-- **SQL-mode text is LOSSY — it silently drops link destinations.** A rich-text property
-  containing `[Company](http://[company-site]/)` comes back from a SQL query as bare `Company`.
-  Nothing errors and nothing warns; the URL is simply gone. **Never snapshot or back up a
-  rich-text property with a SQL query.** Use `mode: "rows"` (faithful — preserves links,
-  mentions, formatting) or a page `fetch`. Learned 9/18/26 the hard way: a SQL-built "backup"
-  of 134 ABA Calls rows was about to gate an irreversible property deletion, and 12 records
-  would have lost embedded URLs — including a 1,905-character field whose two links carried
-  Calendly HMAC query strings that could not have been reconstructed. A second consequence:
-  SQL output is also the wrong thing to diff agent work against, because it will show a
-  faithful value as "wrong."
-  Rows mode caps at 100 rows with no pagination cursor, so split larger pulls with date-range
-  filters and verify no bucket comes back at exactly 100 (that means it was truncated).
-- **Back up page *bodies* before a body-writing pass, not just the properties it will drop.**
-  The two are not equally recoverable, and the gap is the whole reason to bother. A property
-  mistake is enumerable: a mis-backfilled relation showed up as one count mismatch and diffed
-  against the target list row by row, so "did every row get the right value" stayed a query.
-  A body mistake is none of that — the connector exposes no block-level history, and Notion's
-  page history restores the **whole page**, so reverting one bad paragraph also reverts every
-  good edit made in the same pass, which usually makes the revert cost more than the defect.
-  So snapshot the bodies (`mode: "rows"` or a per-page `fetch`) alongside the columns. Without
-  one, "nothing else was touched" is an inference from structural agreement rather than a diff —
-  and it is exactly the claim that cannot rest on the writer's own report. (9/18/26: two
-  paragraphs were trimmed against an explicit instruction and the agent's tally said they were
-  untouched; a reader noticing the prose had changed shape was the only detection.)
-- **DDL type keywords are Notion's, not SQL's.** `ADD COLUMN "X" TEXT` fails with *Expected a type
-  keyword* — the text type is `RICH_TEXT`. The valid set is in the `update_data_source` tool
-  description; read it instead of reaching for SQL habits.
+  Anchor on an adjacent plain-text line instead and insert around it.
+- **Copy every `old_str` from a fresh fetch, never from what you sent.** Notion rewrites input on
+  save: `~` comes back escaped as `\~`, a bare email becomes `[[email]](mailto:[email])`, and tables
+  have come back both as `<table>`/`<td>` blocks and as pipe markdown. Whatever form the latest
+  fetch shows is the form the matcher compares against.
+- **Never back up or diff a rich-text property from a SQL query** — it drops link destinations.
+  Use rows mode or a page fetch. Rows mode caps at 100 with no cursor, so split bigger pulls by
+  date range and treat a bucket of exactly 100 as truncated.
+- **Version history is readable — diff a pass instead of trusting its report.** `get-version-changes`
+  lists every changed block and property with before/after, who made it, and whether it came
+  through MCP or by hand (7-day window per call; times are UTC). `view-version` reads the whole page
+  at any past moment. After a body-writing pass, diff it rather than relying on the writer's own
+  tally. `restore-version` reverts the **whole page**, wiping good edits made since, so fix
+  one bad block by rewriting it from the old text `view-version` returns. Requires edit access.
 - **A type change is a claim about every existing value — query the outliers before proposing
   one.** A `RICH_TEXT` column that has been collecting addresses looks obviously retypeable to
   `EMAIL`, but Notion's email type holds exactly one address, and a single ABA Calls row carrying
@@ -254,29 +195,21 @@ Easy ways to get burned by the Notion connector, all learned from real debugging
   a formula and a plain property: a derived value is DRY but unverifiable from here, while a plain
   URL/text property is duplicated but readable and directly editable. Shaw tends to want the one he
   can see and change, especially for a value he'll copy out and paste elsewhere.
-- **Columns, callouts, toggles and databases have specific block syntax — read the spec.** For
-  anything beyond text/lists/headings, read `notion://docs/enhanced-markdown-spec` (fetch it via
-  `notion-fetch` with that URI) instead of guessing. Column layouts in particular use
-  `<columns><column>…</column></columns>` with **tab** indentation for children, and engagement
-  bodies now rely on them.
 - **A newly created child page or database is auto-appended to the end of the parent, and you
   can't place it by writing the tag yourself.** `<page url="...">` and `<database url="...">` tags
   preserve or *move* existing blocks — inserting one for a page that already exists elsewhere
   moves it, and the connector rejects an attempt to add one that duplicates an appended block. To
   file a new child under a specific heading: create it, fetch the parent to get the tag verbatim,
   then make **one** `update_content` call with two edits — remove the appended tag, reinsert it at
-  the target location. This is the case where batching is correct (both halves are required), so
-  verify with a fetch afterward per the partial-no-op quirk above. Flipping a database to inline
+  the target location. Both halves are required, so check the
+  result for warnings. Flipping a database to inline
   is the same move: reproduce the fetched tag exactly and change only `inline="false"` →
   `inline="true"`.
-- **Meeting-notes blocks fetch as summary only — and the summary mis-attributes speakers.** A
-  `fetch` on a page with an embedded meeting note returns the AI `<summary>` and omits the
-  transcript unless `include_transcript: true`. Treat the summary as an index, not a source: it
+- **A meeting-notes summary mis-attributes speakers.** Treat the summary as an index, not a
+  source: it
   compresses content reliably but attributes it unreliably, so anything that hangs on *who said
   what* — action-item owners, per-person use cases, quotes — must be verified against the full
-  transcript before it drives an outbound draft or a database write. (8/29/26: a group follow-up
-  assigned one attendee a use case another attendee had emailed in that morning, straight from a
-  mis-attributed summary action item.) The transcript fetch usually overflows the tool-result
+  transcript before it drives an outbound draft or a database write. The transcript fetch usually overflows the tool-result
   limit and lands as a single ~100k-character line in a saved file; Read can't chunk one long
   line, so pull passages with Grep `-o` context windows (`.{200}phrase.{200}`, shrinking the
   window until the match isn't omitted) and chain backwards phrase-by-phrase. Transcripts carry
@@ -287,15 +220,12 @@ Easy ways to get burned by the Notion connector, all learned from real debugging
 
 ## Core Workflow: Creating an Ad Hoc Task
 
-Most requests are "add a task for X on [date]" or "create a FU for [person] [when]." For the full
-step-by-step workflow — title parsing, naming conventions, duplicate checks, and the
-`notion-create-pages` payload — see `references/create-task-workflow.md`.
+Most requests are "add a task for X on [date]" or "create a FU for [person] [when]." For the naming
+anchor, the duplicate check (with each database's full-scan view URL), and the body format, see
+`references/create-task-workflow.md`.
 
 ## Other Common Asks
 
-- **Create a page in another database** — when Shaw names it ("add to LFC", "put in SFC"), use
-  that DB's data source ID from Main Databases. If it's not listed, fetch the database page and
-  read the `<data-source url="collection://...">` tag, then create.
 - **Mirror campaign tasks into ABA** — campaign-local databases don't feed the daily briefing.
   When Shaw needs to act on a campaign action item day-to-day, mirror it as an ABA task: same
   title + date, icon per the ABA work-type vocabulary below (a mirrored FU round is `✉️`), body =
@@ -306,11 +236,16 @@ step-by-step workflow — title parsing, naming conventions, duplicate checks, a
 - **Link pages on an existing task** — fetch the page, then `notion-update-page` with
   `command: "update_content"` and a search-and-replace to inject `<mention url="..."/>` inline.
 - **Mark a task done** — Shaw tracks status via page icon: any work-type icon (`⭕`/`✍️`/`✉️`)
-  means open, `✅` means done. Just flip the icon
-  (no property/content change) via `notion-update-page`, `command: "update_properties"`, empty
-  `properties`, empty `content_updates`, `icon: "✅"`. To close several at once, fire the updates
-  in parallel — but first confirm scope ("these follow-ups" usually means the ones already
-  discussed, not every open task).
+  means open, `✅` means done. Flip it via `notion-update-page`, `command: "update_properties"`,
+  empty `properties`, empty `content_updates`, `icon: "✅"`. A closed task is a record of what
+  happened, not of what was planned, so check it against what was actually done before flipping.
+  When the work went as the task describes, on the task's date, the icon is the whole change.
+  When it happened on a different day, on a different channel, or as something other than what
+  the body says (a text instead of the email, a question left for the next call), move `Date` to
+  the day it was done and rewrite the body to say what was done. The briefing and the syncs read
+  these tasks as history, and a `✅` on a plan that never ran tells them it did. To close several
+  at once, fire the updates in parallel — but first confirm scope ("these follow-ups" usually
+  means the ones already discussed, not every open task).
 - **Delete a moot task** — when Shaw says a task shouldn't exist (e.g. the follow-up for a call
   that was canceled and not rescheduled), trash it with `delete_pages`. A task that's *done* gets
   `✅` instead; done and deleted aren't the same to him.
@@ -358,11 +293,13 @@ their own words) and a live warning that changes the next action.
 ## Rules and Preferences
 
 - **Default to ABA** for ad hoc tasks and FUs unless another database is clearly right.
-- **Keep titles short and action-first** — match Shaw's patterns (see `references/create-task-workflow.md`).
-- **Match formatting from recent examples** — before creating, sample 2-3 recent pages of the
-  same type to confirm current conventions (title style, suffix patterns, etc.).
-- **Check for duplicates** — don't auto-create if a similar page exists on the same date; surface
-  it to Shaw first.
+- **Task pages are examples; SOPs are the standard.** ABA rows and any page with a task icon (`⭕` `✍️` `✉️` `✅`) show how something was done once. They're worth reading as research, to see what a past run looked like. But even when one holds something that looks official, like a question list or a template, it's a snapshot of that run, not the recommended process. The standard lives in an SOP, under the SOPs page or a process page like Claude SMB Workshop (Pre-event). Never treat a task page as the source of truth, suggest keeping one up to date, or file a standing fact there.
+- **Living records outrank snapshots.** Engagement pages, CRM rows, Opportunities and prep pages
+  are kept current; call notes, training notes, meeting summaries and tasks record a moment and go
+  stale within weeks. When they disagree, trust the newest living record and read snapshots as
+  history. When Shaw corrects a fact, update the living record and leave snapshots as they were.
+- **A likely duplicate is Shaw's call** — if a similar page exists on the same date, surface it;
+  don't create.
 - **ABA icons say what kind of work a task is** — `⭕` generic task (the default), `✍️` prep or
   build work (deck, agenda, game plan), `✉️` an email to send (precall, follow-up, nudge). All three
   flip to `✅` when done. ABA holds tasks only — calls and events live in ABA Calls and ABA
@@ -382,6 +319,11 @@ their own words) and a live warning that changes the next action.
   is the same commitment coming back to life: re-date that page, flip it to `⭐`, and note the old
   date on its call line rather than creating a second page. The question to ask is whether the
   same commitment is still pending, not whether a date moved.
+- **A no-show flip tears down what assumed the call happened** — when a Calls/Trainings page goes
+  to `⚠️` or `❌`, delete the open tasks that exist only because the call was supposed to take
+  place (its `FU`, a `Results` check-in), found through the page's backlinks, in the same pass as
+  the flip. This holds however the no-show surfaces: live, in a sync, or in a reply drafted later.
+  A rebook recreates them through the SOP's reschedule steps.
 - **Minimal body content** — default to just a link; add structure only when Shaw asks.
 - **Prep and FU tasks link the call they serve** — a prep or follow-up task exists for one call
   or session, so its body links that ABA Calls / ABA Trainings page, not the engagement or CRM
@@ -393,27 +335,8 @@ their own words) and a live warning that changes the next action.
   relationship record) or confirming those already exist. Setup is owed by whatever brings the
   page into existence — a booking, a sync, a prep run, an ad hoc ask — so a page created down any
   path other than `calendar-helper` otherwise ships without its follow-up.
-- **Use `<mention url="..."/>`** for internal links (not Markdown `[text](url)`) — it creates
-  a proper Notion page reference with the correct title. The connector's markup changes over
-  time (this tag replaced `<mention-page>`, which other skills still show), so its own warnings
-  and its markdown spec outrank any example in a skill: when a write comes back flagging a
+- **Internal links are `<mention url="..."/>`**, not Markdown links. When a write warns about a
   deprecated tag, use the form it names.
 - **Don't duplicate specialized work** — CRM updates → `crm`; SOP create/edit/reference →
   `sop-helper`; "what's on my plate today" → `executive-briefing`. This skill is *ad hoc*
   task/page creation and navigation that sits alongside them.
-
----
-
-## Quick Reference: Notion Tools
-
-Assume these are loaded via `tool_search` before first use.
-
-| Need | Tool |
-|---|---|
-| Find pages by keyword | `notion-search` |
-| Read a page or database | `notion-fetch` |
-| Create one or more pages | `notion-create-pages` |
-| Edit a page's properties or content | `notion-update-page` |
-| Query a database view (all items) | `notion-query-data-sources` (`mode: "view"`) |
-| Query a data source (SQL) | `notion-query-data-sources` |
-| Change a schema / property / option set | `notion-update-data-source` |

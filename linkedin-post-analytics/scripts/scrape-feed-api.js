@@ -40,16 +40,16 @@ await (async () => {
   const qid  = window.__QID || 'voyagerFeedDashProfileUpdates.<queryId-hash>';
   if (!csrf) return JSON.stringify({ error: 'no JSESSIONID cookie — are you logged in?' });
 
-  // Own profile URN. LinkedIn has been removing identity from the rendered
-  // HTML, so the scrape is the fast path and /voyager/api/me is the reliable
-  // one. Ask the API rather than failing when the match comes up empty.
-  let prof = (document.documentElement.innerHTML.match(/urn:li:fsd_profile:[A-Za-z0-9_-]+/) || [])[0];
-  if (!prof) {
-    const me = await fetch('/voyager/api/me', {
-      headers: { 'csrf-token': csrf, 'x-restli-protocol-version': '2.0.0' }, credentials: 'include'
-    });
-    if (me.ok) prof = (JSON.stringify(await me.json()).match(/urn:li:fsd_profile:[A-Za-z0-9_-]+/) || [])[0];
-  }
+  // Own profile URN. /voyager/api/me is authoritative, so ask it first. The
+  // page HTML is only a fallback: in a freshly loaded tab it can carry another
+  // member's fsd_profile URN before yours, and the feed then silently returns
+  // someone else's posts (or none of yours) with no error.
+  let prof = null;
+  const me = await fetch('/voyager/api/me', {
+    headers: { 'csrf-token': csrf, 'x-restli-protocol-version': '2.0.0' }, credentials: 'include'
+  });
+  if (me.ok) prof = (JSON.stringify(await me.json()).match(/urn:li:fsd_profile:[A-Za-z0-9_-]+/) || [])[0];
+  if (!prof) prof = (document.documentElement.innerHTML.match(/urn:li:fsd_profile:[A-Za-z0-9_-]+/) || [])[0];
   if (!prof) return JSON.stringify({ error: 'could not resolve profileUrn from page HTML or /voyager/api/me' });
 
   const tsOf = id => Number(BigInt(id) >> 22n);             // activity ID -> creation ms
@@ -87,6 +87,10 @@ await (async () => {
       const thread = sd.match(/fsd_socialDetail:\(urn:li:(activity|ugcPost):(\d+)/);
       const ugc = thread && thread[1] === 'ugcPost' ? thread[2] : null;
       const quotesOther = !!(thread && thread[1] === 'activity' && thread[2] !== id);
+      // A post made inside a LinkedIn group threads under urn:li:groupPost and its
+      // counts are keyed there. Its audience is the group, not the feed, so it is
+      // excluded from the window rather than surfacing as `unmatched`.
+      const inGroup = /urn:li:groupPost:/.test(sd);
       // A plain repost (no commentary) can carry neither flag above: its thread
       // is the original's ugcPost, which reads exactly like this post's own
       // second urn. What gives it away is authorship — the update's actor is
@@ -107,7 +111,7 @@ await (async () => {
       // Poll votes are not reactions, comments or shares, so the rate below
       // excludes them. Carry the count so a poll can be read beside its rate.
       const votes = ct.pollComponent ? (votesBy[ct.pollComponent['*pollSummary']] ?? null) : null;
-      acc[id] = { id, ugc, ts: tsOf(id), isReshare: !!e.resharedUpdate || quotesOther || repostHeader, byOther, media, votes, im: c.im ?? null, re: c.re ?? null, co: c.co ?? null, sh: c.sh ?? null, preview: comm };
+      acc[id] = { id, ugc, inGroup, ts: tsOf(id), isReshare: !!e.resharedUpdate || quotesOther || repostHeader, byOther, media, votes, im: c.im ?? null, re: c.re ?? null, co: c.co ?? null, sh: c.sh ?? null, preview: comm };
     });
     // next-page token lives in the response metadata
     return (((((j.data || {}).data || {}).feedDashProfileUpdatesByMemberShareFeed || {}).metadata) || {}).paginationToken || null;
@@ -132,7 +136,8 @@ await (async () => {
   const all = Object.values(acc);
   const authorCheck = all.filter(r => r.byOther).length <= all.length / 2;
   all.forEach(r => { if (authorCheck && r.byOther) r.isReshare = true; });
-  const inWin = all.filter(r => !r.isReshare && r.ts >= startMs && r.ts <= endMs);
+  const inWin = all.filter(r => !r.isReshare && !r.inGroup && r.ts >= startMs && r.ts <= endMs);
+  const groupPosts = all.filter(r => r.inGroup && r.ts >= startMs && r.ts <= endMs).length;
   const unmatched = inWin.filter(r => r.im == null).map(r => r.id);
   let rows = inWin.filter(r => r.im != null);
   rows.forEach(r => {
@@ -156,6 +161,7 @@ await (async () => {
     window: [new Date(startMs).toISOString().slice(0, 10), END],
     byMedia,   // [format, n, avg engagement rate %]
     unmatched, // original posts in the window with no counts under either urn — should be empty
+    groupPosts, // posts made inside LinkedIn groups, excluded from the window
     authorCheck, // false = actor field no longer names you; reposts without commentary may show up as unmatched
     note: 'rows saved to window.__feed and localStorage.__feedData — dump in slices of ~10 with previews capped to ~50 chars'
   });

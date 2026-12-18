@@ -1,6 +1,6 @@
 ---
 name: "calendar-helper"
-description: "Create, reschedule, and delete events on Shaw's Google Calendar — and keep the matching Notion page in sync when one exists. Use this skill whenever Shaw wants to put something on the calendar, move an existing event, or cancel one. Triggers include: \"schedule X\", \"create an event for\", \"put X on my calendar\", \"book a call with Y next Tuesday\", \"set up a 1:1 with\", \"another session with X next Saturday\", \"follow-up call with X\", \"reschedule the X meeting\", \"move my X call to Friday\", \"cancel the X event\", \"delete that meeting\", or any casual phrasing that implies adding/changing a calendar block (e.g., \"let's do another one with [First Name]\", \"block off Wednesday morning for the workshop\"). Even when Shaw doesn't say \"calendar\" explicitly, this skill should fire if the request is about scheduling. This skill also creates the paired Notion page in ABA Calls or ABA Trainings for every business-calendar invite."
+description: "Create, reschedule, and delete events on Shaw's Google Calendar — and keep the matching Notion page in sync when one exists. Use this skill whenever Shaw wants to put something on the calendar, move an existing event, or cancel one. Triggers include: \"schedule X\", \"create an event for\", \"put X on my calendar\", \"book a call with Y next Tuesday\", \"set up a 1:1 with\", \"follow-up call with X\", \"pick times to propose\", \"reschedule the X meeting\", \"move my X call to Friday\", \"cancel the X event\", \"delete that meeting\", or any casual phrasing that implies adding/changing a calendar block (e.g., \"let's do another one with [First Name]\", \"block off Wednesday morning for the workshop\"). Even when Shaw doesn't say \"calendar\" explicitly, this skill should fire if the request is about scheduling. This skill also creates the paired Notion page in ABA Calls or ABA Trainings for every business-calendar invite."
 ---
 
 # Calendar Helper Skill
@@ -148,9 +148,9 @@ In Step 4 you'll execute this Setup in full — not just the paired page.
 
 **Match the SOP by the call's purpose, not by which SOP has a Setup.** Each SOP opens with a
 `**Context**:` line defining the call it covers; confirm the event fits that definition before
-running its Setup. A call booked as the next step of a prior call (a BAMFAM) is owned by the
-*prior* call's SOP — e.g. the proposal walkthrough booked off a discovery call is set up per the
-Discovery Call SOP as a `Follow-up`, not as a Check-in. A Check-in is a relational catch-up
+running its Setup. A call booked as the next step of a prior call (a BAMFAM) is a `Follow-up`, not
+a Check-in, owned by its own SOP when one exists and by the *prior* call's SOP otherwise. E.g. the
+proposal walkthrough booked off a discovery call is set up per the Proposal Walkthrough SOP. A Check-in is a relational catch-up
 triggered by a cadence; a Follow-up exists to discuss something specific from a prior call.
 Reaching for the nearest SOP that happens to have a Setup is how a follow-up gets mislabeled.
 
@@ -160,7 +160,7 @@ and live in the **base "Check-in Call"** SOP; the specific spoke governs only pr
 templates, not Setup. So for calendar setup, read the base "Check-in Call" Setup — the spoke
 doesn't change what gets created in Notion.
 
-**Discovery calls are the carve-out.** The Discovery Call SOP's execution layer is **CRM
+**Discovery calls are the carve-out.** The Intro Call SOP's execution layer is **CRM
 Workflow 7** (it orchestrates `meeting-prep`, `notion-helper`, and `email-helper` together
 — too involved to inline here). For a Calendly-sourced discovery call, create the calendar
 event and hand the Notion side off to Workflow 7 — don't run the SOP yourself. Every other
@@ -198,7 +198,7 @@ in Step 3.5), execute the SOP's Setup section in full. That typically means:
   one-line link to the record that owns the relationship (`CRM:` or `Company:`, see below)
   plus a single short time-of-day line; not empty.
 - **Create the FU task** if the SOP calls for one (it usually does — `FU - [First Name]` in
-  ABA, dated call date + 1, icon `✉️`). Every delivery session gets a follow-up email, so the
+  ABA, dated per the SOP, icon `✉️`). Every delivery session gets a follow-up email, so the
   FU task is the norm for trainings, not an extra.
 - **Append the bidirectional link** — a `## Calls` line pointing at the new page on the record
   that owns the relationship, where that record has a `## Calls` section (see below).
@@ -384,7 +384,9 @@ already settled.
 2. **Update the event** with `update_event` — change `startTime` / `endTime`, keep everything
    else (attendees, Meet URL, description). Skip this step entirely when the event already
    sits at the target date/time (the Calendly case above) — there's nothing to write, and the
-   real work is the Notion cascade below.
+   real work is the Notion cascade below. `update_event` can't turn an all-day event into a
+   timed one: it moves the date, drops the times, and still reports success. Delete and
+   recreate instead.
 3. **Apply the reschedule cascade — SOP first when one exists.** A reschedule is rarely
    just a calendar move: any paired call/session carries date-anchored infrastructure that
    breaks when the date changes. As a general default, a call may have a
@@ -435,8 +437,19 @@ on Friday", "drop tomorrow's training"):
 1. **Find the event** the same way as for reschedule.
 2. **Confirm before deleting** if the event has external attendees — they'll get a
    cancellation email. For solo blocks, delete without asking.
-3. **Delete** with `delete_event`, sending `ALL` notifications if there are external
-   attendees.
+3. **Cancel where the booking lives.** Only some of Shaw's calls are booked through Calendly;
+   the rest are invites he or the other side created by hand. Check the event before choosing
+   a tool.
+   - **Calendly booking** (the description carries Calendly cancel/reschedule links): cancel
+     it in Calendly with the Calendly connector's `meetings-cancel_event`, passing Shaw's
+     reason in his words. Calendly emails the invitee and rewrites the calendar event to
+     `Canceled: <title>`, so don't also call `delete_event`. If the connector isn't loaded,
+     the event's own cancel link in the browser does the same thing.
+   - **Everything else:** `delete_event`, sending `ALL` notifications if there are external
+     attendees.
+   - **The other side's booking** (their Calendly, or their invite): Shaw can't cancel it from
+     his account. Decline the invite, and draft a note through `email-helper` if a reason is
+     owed.
 4. **Hand off to `notion-helper`** to archive the corresponding Notion page (flip the icon
    to `🗑️` or move it to an archive — `notion-helper` will know the right convention).
 5. **Report back** with confirmation.
@@ -462,7 +475,7 @@ That tells Shaw to double-check.
 
 Before picking times, decide whether to propose specific times at all. **The default is to send the appropriate Calendly link** — see email-helper's "Calendly Links and When to Use Them." Only fall back to manually proposed times when the recipient is a senior leader, exec, or busy person who'd treat a Calendly click as friction.
 
-When manual proposal is the right call, don't just offer a generic afternoon window. Pull up the relevant days, look at what's already booked, and cluster proposed times around those anchors. Scattered meetings across an empty day cost more focus than a tight 3-call block.
+When manual proposal is the right call, don't just offer a generic afternoon window. Pull up the relevant days on all three calendars (business, general, personal), look at what's already booked, and cluster proposed times around those anchors. Scattered meetings across an empty day cost more focus than a tight 3-call block. Peer calls and invites booked through other people's Calendly land on general, so a day counts as open only after all three are checked. Events marked free (e.g. the recurring "Notion + Email" block) don't count as busy.
 
 **Principles:**
 
@@ -472,13 +485,11 @@ When manual proposal is the right call, don't just offer a generic afternoon win
 
 - **Buffer by call type, not duration.** Sales calls, check-ins, wrap-ups, and other higher-stakes conversations get a 30-min buffer after them — they often run long, and Shaw usually needs immediate post-call work time. Coffee chats, casual catch-ups, and low-priority calls can stack back-to-back with no buffer.
 
-- **Empty days get a default spread.** When a day has no anchor meetings, fall back to a compact mid-afternoon window (e.g., 2/3/4 PM) rather than offering the entire 12–5 block.
+- **Match the slot's value to the call's.** Shaw's attention is freshest early in the day and early in the week, so those slots are worth the most. High-value calls take them: clients, prospects, mentors, and anyone whose time zone forces an early slot (e.g. Europe). Low-value calls go to afternoons and late in the week (Thu–Sat): volunteers, students, most coffee chats. Judge value by the person, not the call type; a coffee chat with a mentor is high value. Mondays are a focus day, so never propose them. 10 AM CT is the earliest slot unless the recipient's time zone forces earlier. This is the ground to stand on when a day has no anchors to cluster around.
 
-- **Respect Shaw's day shape.** Before 10 AM CT is sacred focus time — never propose it. Exception: when the recipient's known time zone doesn't allow a slot after 10 AM. From 10 AM onward, any slot is fair game: rank candidates by the other principles here (clustering, buffers), not by time of day. (This supersedes an earlier 8 AM–1 PM focus block + midday-break rule — Shaw confirmed 10 AM is the only protected line.)
+- **Re-offer times that already worked.** A slot both sides have met at needs no negotiating. When rescheduling, keep the original slot's time of day among the options. When proposing to anyone Shaw has met before, pull their past events from all three calendars by attendee email and favor those times of day, especially one that also clusters with the day's anchors. Times offered in earlier emails don't count unless a meeting actually happened there; an unaccepted offer is a time that didn't land. (This is the general form of email-helper's coffee-chat anchoring note.)
 
-- **Re-offer the time of day that already worked.** When rescheduling, the call already had a time both sides agreed to, so include that slot's time of day among the options on the new day whenever it's open — e.g., a 10 AM call that moves keeps 10 AM as one of the proposed times. The same logic extends to anyone Shaw has met with before: when proposing new times to them, include the time-of-day of the last meeting with that person — a slot that already worked once needs no negotiating. (This is the general form of email-helper's coffee-chat anchoring note.)
-
-- **Narrow to the three best options.** After applying the principles above, propose the three strongest times, not every open slot. More than three turns an easy reply into a decision. Rank by fit (cluster + day-shape + original-slot match) and offer the top three.
+- **Narrow to the three best options.** After applying the principles above, propose the three strongest times, not every open slot. More than three turns an easy reply into a decision. Rank by fit (cluster + slot value + original-slot match) and offer the top three.
 
 Once times are picked, invoke the `email-helper` skill to draft the email — don't reach for `create_draft` directly. This applies to *any* email that comes out of a calendar-helper workflow (time proposals, reschedule notices, post-create follow-ups), not just time-proposal emails. email-helper owns voice, HTML formatting, threading, and Gmail mechanics; calendar-helper stays in charge of the scheduling decision.
 
@@ -539,6 +550,7 @@ Assume these tools are loaded via `tool_search` before first use.
 | Reschedule / update an event | `update_event` |
 | Delete an event | `delete_event` |
 | Suggest open times | `suggest_time` |
+| Cancel a Calendly-booked call | Calendly `meetings-cancel_event` (find it with `meetings-list_events` by invitee email) |
 
 **Notion:**
 
@@ -564,6 +576,10 @@ rather than calling `notion-update-page` directly — `notion-helper` owns that 
   one or the meeting runs on another platform (e.g. Zoom). The connector can attach Meet but
   not detach it, so create a non-Meet event without Meet rather than converting it afterward;
   converting an existing invite means removing Meet in the Calendar UI
+- **In-person events get a 1-hour buffer on each side** — workshops, trainings, anything Shaw
+  travels to. Two solo blocks against the hold, titled `Buffer – ` (en dash) + the hold's title
+  minus `[HOLD] `, notifications `NONE` — e.g. `Buffer – Claude SMB Workshop @ [Company]`
+  around `[HOLD] Claude SMB Workshop @ [Company]`. They move or get deleted with the event.
 - **Share event links scoped to the business account** — when giving Shaw a calendar event
   link, insert the `/u/1/` account-index path so it opens his business account
   (shaw@aibuilder.academy): `https://www.google.com/calendar/u/1/event?eid=<eid>`. The raw

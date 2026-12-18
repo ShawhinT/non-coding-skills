@@ -1,8 +1,11 @@
 ## Presentation Style Guide
 
+These are defaults. When a deck is being styled to a named brand system, that system's fonts and colors override the visual specs below, including the black text and the citation font. Positions, structure, and content patterns still apply.
+
 ### Visual Design
 - **White background, black text, always.** No gradients, no colored backgrounds, no dark themes.
 - Heavy-weight sans-serif font. Titles are huge and bold.
+- **One text box per element.** A title, a body line, a time label and a caption each get their own box, never paragraphs stacked in one box. Separate boxes can be moved, built and restyled one at a time. When editing a deck that stacks them, split them (see SKILL.md).
 - Monochrome by default — color only enters via emojis, screenshots, logos, or occasional accent text (red/green for pros/cons).
 - Author name in small bold at bottom-left of title slides, centered footer on content slides. Bracketed references `[1-3]` in bottom-left.
 

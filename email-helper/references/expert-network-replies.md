@@ -166,8 +166,3 @@ All good, there is a tentative plan to do another series on AI for customer acqu
 
 Follow SKILL.md "Batch Outreach Workflow" for the general mechanics (one consistent template, present before creating drafts, reply on the original thread). The only addition here: **group respondents by response category first** (the five categories above), then draft. Most people in a batch get the clean template with no personalization — that's fine.
 
----
-
-## Evolving This File
-
-As Shaw runs more expert network campaigns (different topics, different asks), add new subsections or templates here. The categories above (good fit, timing uncertain, not a fit, confused, self-selected out) should remain stable — what changes is the specific content within each template (workshop topic, series name, timeline, redirect destination).

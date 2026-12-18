@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Place overlay MP4s as connected clips above an existing FCPXML spine.
+"""Place overlays (video, still images, sound effects) as connected clips on an existing FCPXML spine.
 
 Thin emitter — overlay timeline positions are decided upstream by a Claude
 sub-agent reading the script + transcript and written to a placements.json:
@@ -12,6 +12,23 @@ sub-agent reading the script + transcript and written to a placements.json:
 
 `start` is the absolute timeline position in seconds. `duration` is optional;
 omitted means "use the asset's natural render length" (probed via ffprobe).
+
+The asset's file type decides what is emitted:
+
+- video (.mp4/.mov/...)  -> <asset-clip lane="1">, as above.
+- still (.png/.jpg/.tif/.heic) -> <video lane="1" start="3600s">. `duration`
+  defaults to 5 s. Optional `position` [x, y] and `scale` (number or [x, y])
+  become a static <adjust-transform> — no keyframes, so it stays easy to
+  nudge in the inspector. FCP position units: frame height = 100, origin at
+  centre, y up. WebP is rejected (Final Cut can't import it; convert to PNG).
+- audio (.mp3/.wav/.m4a/.aif) -> <asset-clip lane="-1" audioRole="effects">.
+  Optional `in` (source in-point, seconds), `duration`, and `volume` (dB).
+
+    {"asset": "/abs/thumb.png", "start": 659.13, "duration": 5.6,
+     "position": [54.7, 0.7], "scale": 0.33},
+    {"asset": "/abs/pop.mp3", "start": 659.07, "in": 0.5, "duration": 0.4, "volume": -8}
+
+`lane` overrides the default lane for any kind.
 
 For each placement this script: finds the primary spine clip containing
 `start`, computes the local source-time offset, and inserts a connected
@@ -28,6 +45,49 @@ import xml.etree.ElementTree as ET
 
 # Media suffixes accepted as auto-wrap input (anything else assumed to be FCPXML).
 MEDIA_SUFFIXES = {".mp4", ".mov", ".mkv", ".m4v"}
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".heic"}
+AUDIO_SUFFIXES = {".mp3", ".wav", ".m4a", ".aif", ".aiff"}
+DEFAULT_STILL_DURATION_S = 5.0
+STILL_START = "3600s"   # FCP's conventional in-point for a still image clip
+
+
+def asset_kind(path: Path) -> str:
+    suf = path.suffix.lower()
+    if suf == ".webp":
+        raise SystemExit(f"{path.name}: Final Cut can't import WebP — convert to PNG first "
+                         f"(sips -s format png in.webp --out out.png)")
+    if suf in IMAGE_SUFFIXES:
+        return "image"
+    if suf in AUDIO_SUFFIXES:
+        return "audio"
+    return "video"
+
+
+def ffprobe_image(path: Path):
+    """Return (width, height) of a still image."""
+    out = subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=width,height", "-of", "json", str(path)])
+    s = json.loads(out)["streams"][0]
+    return int(s["width"]), int(s["height"])
+
+
+def ffprobe_audio(path: Path):
+    """Return (duration_s, sample_rate, channels) of an audio file."""
+    out = subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "a:0",
+        "-show_entries", "stream=sample_rate,channels",
+        "-show_entries", "format=duration", "-of", "json", str(path)])
+    j = json.loads(out)
+    s = j["streams"][0]
+    return float(j["format"]["duration"]), int(s["sample_rate"]), int(s["channels"])
+
+
+def pair(v):
+    """Format a transform value: 0.33 -> '0.33 0.33', [54.7, 0.7] -> '54.7 0.7'."""
+    if isinstance(v, (int, float)):
+        return f"{v:g} {v:g}"
+    return f"{v[0]:g} {v[1]:g}"
 
 
 def parse_rational(s: str) -> float:
@@ -146,14 +206,22 @@ def main():
     resolved = []
     for p in placements:
         path = Path(p["asset"])
-        dur_s, w, h, fps_num, fps_den = ffprobe(path)
-        tl_dur = p.get("duration", dur_s)
-        resolved.append({
-            "path": path, "start": float(p["start"]), "duration": float(tl_dur),
-            "asset_render_dur": dur_s,
-            "w": w, "h": h, "fps_num": fps_num, "fps_den": fps_den,
-        })
-        print(f"  {path.name:42s} tl={p['start']:7.2f}s dur={tl_dur:.2f}s")
+        kind = asset_kind(path)
+        r = {"path": path, "start": float(p["start"]), "kind": kind, "spec": p}
+        if kind == "image":
+            r["w"], r["h"] = ffprobe_image(path)
+            tl_dur = p.get("duration", DEFAULT_STILL_DURATION_S)
+        elif kind == "audio":
+            r["asset_render_dur"], r["rate"], r["channels"] = ffprobe_audio(path)
+            tl_dur = p.get("duration", r["asset_render_dur"] - float(p.get("in", 0.0)))
+        else:
+            dur_s, w, h, fps_num, fps_den = ffprobe(path)
+            tl_dur = p.get("duration", dur_s)
+            r.update({"asset_render_dur": dur_s, "w": w, "h": h,
+                      "fps_num": fps_num, "fps_den": fps_den})
+        r["duration"] = float(tl_dur)
+        resolved.append(r)
+        print(f"  {path.name:42s} tl={p['start']:7.2f}s dur={tl_dur:.2f}s  [{kind}]")
 
     # Allocate resource IDs, declaring one <format> per unique shape
     resources = root.find("resources")
@@ -167,7 +235,22 @@ def main():
 
     fmt_by_shape = {}
     for p in resolved:
+        if p["kind"] == "audio":
+            continue
+        if p["kind"] == "image":
+            key = (p["w"], p["h"], "still")
+            if key not in fmt_by_shape:
+                fid = next_rid()
+                fmt_by_shape[key] = fid
+                ET.SubElement(resources, "format", {
+                    "id": fid, "name": "FFVideoFormatRateUndefined",
+                    "width": str(p["w"]), "height": str(p["h"]),
+                    "colorSpace": "1-13-1",
+                })
+            p["fid"] = fmt_by_shape[key]
+            continue
         key = (p["w"], p["h"], p["fps_num"], p["fps_den"])
+        p["fid"] = None
         if key not in fmt_by_shape:
             fid = next_rid()
             fmt_by_shape[key] = fid
@@ -181,11 +264,31 @@ def main():
             })
 
     # Add <asset> resources
+    rid_by_path = {}
     for p in resolved:
-        fid = fmt_by_shape[(p["w"], p["h"], p["fps_num"], p["fps_den"])]
-        p["rid"] = next_rid()
-        asset_dur = to_frame_str(p["asset_render_dur"], p["fps_den"] * 100, p["fps_num"] * 100)
+        if str(p["path"]) in rid_by_path:          # same file placed twice -> one asset
+            p["rid"] = rid_by_path[str(p["path"])]
+            continue
+        p["rid"] = rid_by_path[str(p["path"])] = next_rid()
         src_url = "file://" + urllib.parse.quote(str(p["path"]), safe="/:")
+        if p["kind"] == "image":
+            asset_el = ET.SubElement(resources, "asset", {
+                "id": p["rid"], "name": p["path"].stem, "start": "0s", "duration": "0s",
+                "hasVideo": "1", "format": p["fid"], "videoSources": "1",
+            })
+            ET.SubElement(asset_el, "media-rep", {"kind": "original-media", "src": src_url})
+            continue
+        if p["kind"] == "audio":
+            asset_el = ET.SubElement(resources, "asset", {
+                "id": p["rid"], "name": p["path"].stem, "start": "0s",
+                "duration": f"{round(p['asset_render_dur'] * p['rate'])}/{p['rate']}s",
+                "hasAudio": "1", "audioSources": "1",
+                "audioChannels": str(p["channels"]), "audioRate": str(p["rate"]),
+            })
+            ET.SubElement(asset_el, "media-rep", {"kind": "original-media", "src": src_url})
+            continue
+        fid = fmt_by_shape[(p["w"], p["h"], p["fps_num"], p["fps_den"])]
+        asset_dur = to_frame_str(p["asset_render_dur"], p["fps_den"] * 100, p["fps_num"] * 100)
         asset_el = ET.SubElement(resources, "asset", {
             "id": p["rid"], "name": p["path"].stem,
             "start": "0s", "duration": asset_dur,
@@ -216,14 +319,36 @@ def main():
                   f"({host.attrib.get('name','?')})")
 
         local_off = host_s + (p["start"] - host_o)
-        overlay_el = ET.Element("asset-clip", {
-            "ref": p["rid"], "lane": "1",
+        spec = p["spec"]
+        common = {
             "offset": to_frame_str(local_off, seq_num, seq_den),
             "name": p["path"].stem,
-            "start": "0s",
             "duration": to_frame_str(p["duration"], seq_num, seq_den),
-            "format": fmt_by_shape[(p["w"], p["h"], p["fps_num"], p["fps_den"])],
-        })
+        }
+        if p["kind"] == "image":
+            overlay_el = ET.Element("video", {
+                "ref": p["rid"], "lane": str(spec.get("lane", 1)),
+                "start": STILL_START, **common})
+            xf = {}
+            if "position" in spec:
+                xf["position"] = pair(spec["position"])
+            if "scale" in spec:
+                xf["scale"] = pair(spec["scale"])
+            if xf:
+                ET.SubElement(overlay_el, "adjust-transform", xf)
+        elif p["kind"] == "audio":
+            overlay_el = ET.Element("asset-clip", {
+                "ref": p["rid"], "lane": str(spec.get("lane", -1)),
+                "start": to_frame_str(float(spec.get("in", 0.0)), seq_num, seq_den),
+                "audioRole": "effects", **common})
+            if "volume" in spec:
+                ET.SubElement(overlay_el, "adjust-volume", {"amount": f"{spec['volume']:g}dB"})
+        else:
+            overlay_el = ET.Element("asset-clip", {
+                "ref": p["rid"], "lane": str(spec.get("lane", 1)),
+                "start": "0s", **common,
+                "format": fmt_by_shape[(p["w"], p["h"], p["fps_num"], p["fps_den"])],
+            })
         insert_at = len(list(host))
         for i, ch in enumerate(list(host)):
             if ch.tag in TRAILING_TAGS:
@@ -231,12 +356,18 @@ def main():
                 break
         host.insert(insert_at, overlay_el)
 
-    # Rename event/project to output stem
+    # Rename the project to the output stem. A project exported from a Final Cut
+    # library carries a uid; drop it so the import lands as a new project instead
+    # of colliding with the one it was exported from. An event that carries a uid
+    # is a real library event — leave it alone so the project imports into it.
     out_name = args.output.stem
-    for tag in (".//project", ".//event"):
-        el = root.find(tag)
-        if el is not None:
-            el.attrib["name"] = out_name
+    project = root.find(".//project")
+    if project is not None:
+        project.attrib["name"] = out_name
+        project.attrib.pop("uid", None)
+    event = root.find(".//event")
+    if event is not None and "uid" not in event.attrib:
+        event.attrib["name"] = out_name
 
     ET.indent(tree, space="    ")
     body = ET.tostring(root, encoding="unicode")

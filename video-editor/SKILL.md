@@ -1,6 +1,6 @@
 ---
 name: video-editor-v3
-description: Edit a single video for Shaw's YouTube channel by transcribing it, planning cuts with a multi-agent pipeline, writing an EDL JSON, and generating an FCPXML project file for Final Cut Pro. Use when the user asks to edit a video, cut a voiceover, or produce an FCPXML from a raw recording. Never renders or overwrites the original video file.
+description: Edit a single video for Shaw's YouTube channel by transcribing it, planning cuts with a multi-agent pipeline, writing an EDL JSON, and generating an FCPXML project file for Final Cut Pro. Use when the user asks to edit a video, cut a voiceover, or produce an FCPXML from a raw recording, and also when he asks to build the final edit from a draft or add overlays, thumbnails, titles or sound effects to an existing cut. The deliverable is always an FCPXML; never renders an MP4 or overwrites the original video file.
 ---
 
 # Video Editor Skill (v3)
@@ -234,7 +234,7 @@ uv run scripts/build_dedup_context.py \
     -o <project_dir>/chunks/dedup_context.txt
 ```
 
-Then spawn a dedup sub-agent (Sonnet). Pass it:
+Then spawn a dedup sub-agent (Sonnet) — or, when `dedup_context.txt` is short enough to read in one pass (a few hundred lines), read it in the parent session instead, which also covers the 5a seams and gives you the end-to-end continuity read first-hand. Either way, apply the same mandate. Pass the sub-agent:
 
 - The path to `dedup_context.txt` (one segment per line with `[idx NNN | start-end]` prefix).
 - The editorial brief from the dispatch prompt, verbatim, if one was provided — dedup should also drop content the brief excludes.
@@ -254,11 +254,23 @@ uv run scripts/assemble_edl.py \
     -o <project_dir>/edl.json
 ```
 
-Removes dedup drops, merges segments with small gaps, tightens interior dead air, applies lead-in/tail pad, drops sub-second keeps, clamps, and validates the schema before writing. Prints `{edl, n_segments, n_internal_splits, retention_pct}`.
+Removes dedup drops, merges segments with small gaps, tightens interior dead air, applies lead-in/tail pad, drops wordless slivers, clamps, and validates the schema before writing. Prints `{edl, n_segments, n_internal_splits, n_short_kept, retention_pct}`.
+
+**The assembler never changes which words survive.** That decision belongs to the chunk editors; assembly only stitches and pads. With `--transcript`, it will not merge two keeps across a word the edit cut, it stops each lead-in/tail pad at the edge of an adjacent cut word (a cut "uh" sitting flush against a kept word is otherwise pulled back in and the splice plays a doubled word), and a short piece that carries a kept word stays as its own clip (`n_short_kept`) instead of being dropped.
 
 Four knobs control how aggressively the assembler stitches, tightens, and pads: `--merge-gap` (merge two adjacent kept segments separated by less than this many seconds), `--lead-in` (audio padding before each segment), `--tail-pad` (after), and `--max-internal-gap` (split a kept segment wherever an interior word-gap exceeds this many seconds). The defaults `0.3 / 0.08 / 0.15 / 0.6` are the type-agnostic starting point (tuned on voiceover). The routed reference specifies the override values for its type and the rationale — use those when editing that type.
 
 **Interior dead-air tightening.** Merge/pad only close gaps *between* kept segments; a breath or thinking-pause *inside* a multi-sentence keep range survives untouched, and the viewer hears it as dead air. Pass `--transcript` so the assembler splits each kept range at interior word-gaps over `--max-internal-gap`, dropping the silence while landing every cut on a real word boundary. This automates a human editor's single most common tightening move — closing pauses inside otherwise-good takes — so `n_internal_splits` will normally be well above zero on a real edit. Omitting `--transcript` reverts to the old between-segment-only behavior. Raise `--max-internal-gap` toward `1.0` if the cut starts to feel clipped/breathless, lower it toward `0.4` for tighter pacing.
+
+**Verify the words (required).** After assembling, and again after any hand edit to `edl.json`, confirm the EDL holds exactly the kept words:
+
+```
+uv run scripts/verify_edl_words.py <project_dir>/edl.json \
+    <project_dir>/chunks/all_segments_validated.json <transcript_path> \
+    --dedup-drops <project_dir>/chunks/dedup_drops.json
+```
+
+It lists `leaked` words (in the EDL but cut by the editors) and `lost` words (kept by the editors but missing), and exits non-zero if either list is non-empty. Both must be empty before Step 7; a non-empty list means the assembly changed the edit, so fix that rather than shipping it.
 
 Check `retention_pct` against the expected range in the routed reference file. If out of range, revisit the cuts (drop more in `dedup_drops.json`, or re-dispatch a chunk) and re-run the assembler — do not ship a misaligned edit.
 
@@ -281,7 +293,9 @@ Prints `{fcpxml, n_clips, timeline_duration_s, source_duration_s}`.
 
 ### Step 8 — Place overlay assets (optional)
 
-Use when the script has `[CARD]` / `[ANIMATION]` callouts and the corresponding MP4s already exist (built via `animation-builder` or supplied by the user). Places each MP4 on lane 1 above the spine. Works on either the freshly-generated FCPXML (Step 7) or a hand-edited FCPXML the user produced in Final Cut.
+Use when the script has `[CARD]` / `[ANIMATION]` callouts and the corresponding MP4s already exist (built via `animation-builder` or supplied by the user), or when the user asks for anything laid over an existing cut: thumbnails, titles, sound effects. Places each asset as a connected clip on the spine. Works on either the freshly-generated FCPXML (Step 7) or a hand-edited FCPXML the user produced in Final Cut.
+
+**A "final edit" request is this step, and the deliverable is an FCPXML.** When Shaw asks for the final from a draft ("add these to the draft", "make the final edit", "use the draft as base"), the source is the draft's exported timeline, `2-drafts/<video>/<video>_draft.fcpxmld/Info.fcpxml`, so his cuts stay untouched and every clip stays editable; fall back to the draft MP4 only when no export exists. Write `3-final/<video>/<video>_final.fcpxml` (the output stem becomes the project name). Do not render an MP4 with ffmpeg, even to preview: he finishes in Final Cut, and a baked file is not something he can adjust.
 
 **Placement is a Claude judgment task, not a phrase-match arithmetic.** The script and the transcript diverge (the user ad-libs, restates, skips, reorders mid-recording). The "right" timeline position for each overlay depends on cadence, breath, where the spine cut landed, the energy of the spoken line, and how the line relates to the on-screen beat — none of which a deterministic Python rule can decide from a single trigger phrase. So in this skill, a Claude sub-agent reads the script + transcript + spine and decides timeline positions; the Python emitter just translates those decisions into valid FCPXML. (Same pattern as Step 3 chunk sub-agents: judgment in Claude, structure in Python.)
 
@@ -322,7 +336,7 @@ No `phrase`, no `kind`, no `lead_in` — those were the old phrase-match scheme.
 uv run scripts/place_overlays.py <existing.fcpxml> <project_dir>/placements.json -o <project_dir>/<name>_overlays.fcpxml
 ```
 
-The emitter probes each asset shape via ffprobe, declares a `<format>` resource per unique (width, height, fps) combination, finds the primary spine clip containing each `start` position, and inserts the overlay as a connected `<asset-clip lane="1">` nested inside that host clip in DTD-correct position. Prints one line per overlay (`tl=<seconds> dur=<seconds>`) and flags any placement that fell outside every spine clip (likely a sub-agent timestamp error — re-dispatch or hand-correct that entry).
+The emitter probes each asset shape via ffprobe, declares a `<format>` resource per unique (width, height, fps) combination, finds the primary spine clip containing each `start` position, and inserts the overlay as a connected `<asset-clip lane="1">` nested inside that host clip in DTD-correct position. A still image (`.png`/`.jpg`) becomes a connected `<video>` clip that takes optional `position` and `scale` (a static transform, no keyframes); an audio file (`.mp3`/`.wav`) goes on lane -1 with the effects role and takes optional `in`, `duration` and `volume` (dB). The script's docstring has the full placement fields. Prints one line per overlay (`tl=<seconds> dur=<seconds>`) and flags any placement that fell outside every spine clip (likely a sub-agent timestamp error — re-dispatch or hand-correct that entry).
 
 **Placing overlays against a rendered MP4 (not an FCPXML).** If the source is a flat cut — the editor handed you an MP4, the cut originated outside this skill, or the upstream FCPXML's spine and the rendered MP4 have drifted apart — pass the media file directly as the first argument. The emitter detects `.mp4` / `.mov` / `.mkv` / `.m4v` and auto-wraps it as a single-spine sequence before placing overlays:
 
@@ -334,11 +348,13 @@ The reason this matters: FCPXML durations are frame-aligned rationals like `1913
 
 See `references/fcpxml-format.md` ("Connected Clips and Lanes", "DTD Content Order", "Mixed Formats") for the structural rules the emitter enforces.
 
+**Previous-video thumbnails.** When Shaw calls out an earlier video on camera, its thumbnail pops in with a pop sound. Which callouts qualify, the exact timing, size and placement are in **`references/video-callouts.md`**.
+
 **Intro name title.** Shaw's videos open with a standing lower-third over "Hey everyone, I'm Shaw". The asset already exists; place it as a Step 8 overlay rather than rebuilding it. Path, placement timing and the re-render recipe are in **`references/intro-title.md`**.
 
 **"Coming up" pre-roll (on request).** When the user wants a ~30 s teaser of later lines at the head of the video, follow **`references/coming-up.md`**: the register-by-register research process, the storytelling judgment (open a loop, credibility, struggle, permission, thesis), RMS-snapped cut points, and the editable deliverable (pre-roll prepended to the EDL as separate clips, title as a Step 8 overlay).
 
-**Redaction (on request only).** When the user asks to obscure something visible on screen — emails, PII, keys, or a *category* like "client names" with no list — follow **`references/redaction.md`**: scoping the brief (which categories are sensitive vs. the demo itself), OCR discovery (`scripts/ocr_frames.swift`), exposure mapping, word-level patch design, the still-image→ProRes-alpha detour (the emitter takes video assets only), fan-out across sub-agents, spine micro-cuts, verification and the deliverable map all live there. Never run it as a default step.
+**Redaction (on request only).** When the user asks to obscure something visible on screen — emails, PII, keys, or a *category* like "client names" with no list — follow **`references/redaction.md`**: scoping the brief (which categories are sensitive vs. the demo itself), OCR discovery (`scripts/ocr_frames.swift`), exposure mapping, word-level patch design, the full-frame ProRes-alpha patch render, fan-out across sub-agents, spine micro-cuts, verification and the deliverable map all live there. Never run it as a default step.
 
 ### Step 7-alt — Dual-source picture-in-picture (rare)
 
